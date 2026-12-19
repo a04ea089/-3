@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ジグソーパズル</title>
+<meta name="claude:search" content="子どもも遊べるジグソーパズルのゲーム。お城とさくら、夏まつり、うみのなかま、うちゅうの絵か、自分の写真を選び、6〜48ピースから数を決めて、指でピースを動かして組み立てる。本物のようなでっぱりのある形のピース、見本の表示、タイムとベスト記録、完成時の紙吹雪がある。木の机のような温かいデザイン。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#7a4b26;--wood:#8f5c31;--paper:#fff8ec;--ink:#3a2410;--mut:#8a6a4a;--red:#e0503a;--gold:#ffc23c;--green:#3aa56b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-linear-gradient(92deg,#ffffff08 0 3px,transparent 3px 22px,#00000010 22px 24px,transparent 24px 60px);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",sans-serif;overflow-x:clip;min-height:100vh}
+button,label.btn{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2{margin:0;line-height:1.1}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:99px;border:0;background:var(--gold);color:#3a2400;font-weight:800;font-size:15px}
+.btn.ghost{background:#fff8ecdd;color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.menu h1{font-size:clamp(34px,10vw,52px);font-weight:800;color:var(--paper);text-align:center;text-shadow:0 3px 0 #4a2a10;margin:10px 0 4px}
+.menu>p{text-align:center;color:#f3dcc0;margin:0 0 14px}
+.seg{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.seg button{min-height:44px;min-width:64px;padding:0 10px;border-radius:99px;border:0;background:#fff8ec55;color:var(--paper);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--gold);color:#3a2400}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pic{display:grid;gap:4px;padding:8px;border-radius:16px;border:0;background:var(--paper);text-align:left;box-shadow:0 5px 0 #00000033;color:var(--ink)}
+.pic img,.pic .up{width:100%;aspect-ratio:4/3;border-radius:10px;display:block;object-fit:cover}
+.pic .up{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#f3e3c8 0 10px,#fbf1df 10px 20px);border:3px dashed #c9a57a;font-size:40px;color:#b08550}
+.pic b{font-size:16px;font-weight:800;padding:0 4px}.pic small{color:var(--mut);padding:0 4px;font-size:13px}
+.pic input{position:absolute;opacity:0;width:1px;height:1px}
+.pic:hover{transform:translateY(-2px)}
+</style>
+<main id="app"><section class="menu"><h1>ジグソーパズル</h1><p>じゅんびちゅう…</p></section></main>
+
+<style>
+.gh{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 10px;padding:0 0 8px}
+.gh .tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gh .info{flex:1;color:var(--paper);font-weight:800;font-size:15px;line-height:1.3}
+.gh .info span{display:block;font-size:13px;font-weight:500;color:#f3dcc0}
+.gh .btn{min-height:42px;padding:6px 12px;font-size:14px}
+.gh .btn[aria-pressed=false]{opacity:.6}
+#wrap{position:relative}
+#cv{display:block;width:100%;touch-action:none;border-radius:14px}
+#fx{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.zoom{display:flex;gap:6px;margin-left:auto}.zoom #zi,.zoom #zo{min-width:44px;font-size:20px;padding:0}
+.howto{color:#f3dcc0;font-size:13px;text-align:center;margin:8px 0 0}
+.done{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--paper);border-radius:22px;padding:18px 22px;text-align:center;box-shadow:0 10px 30px #0006;width:min(88%,340px);animation:pop .5s}
+.done h2{font-size:38px;color:var(--red);font-weight:800}
+.done p{margin:4px 0}.done .t{font-size:28px;font-weight:800}
+.done .new{color:var(--green);font-weight:800}
+.done .row{display:grid;gap:8px;margin-top:12px}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let best=LS('jig-best')||{},COUNT=LS('jig-count')||12;
+const GRID={6:[3,2],12:[4,3],24:[6,4],48:[8,6],108:[12,9],192:[16,12]};
+
+/* ---------- 絵（オリジナルのイラスト） ---------- */
+const rng=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
+function svgShiro(){const R=rng(7);let pet='';for(let i=0;i<40;i++)pet+=`<ellipse cx="${R()*400}" cy="${R()*300}" rx="3" ry="2" fill="#ffc4d8" transform="rotate(${R()*180} 0 0)"/>`;
+ const tree=(x,y,s)=>`<rect x="${x-4*s}" y="${y}" width="${8*s}" height="${34*s}" fill="#7a4a2a"/>${[[-18,0],[18,0],[0,-14],[-10,-24],[12,-22],[0,4]].map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${16*s}" fill="${R()<.5?'#ffb6cf':'#ff9fc0'}"/>`).join('')}`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="a" x2="0" y2="1"><stop offset="0" stop-color="#6fc2f0"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient></defs>
+ <rect width="400" height="300" fill="url(#a)"/><circle cx="345" cy="48" r="26" fill="#ffd84a"/>
+ <g fill="#fff"><ellipse cx="80" cy="50" rx="40" ry="14"/><ellipse cx="105" cy="40" rx="24" ry="14"/><ellipse cx="250" cy="70" rx="34" ry="11"/></g>
+ <path d="M0 170L60 110L120 160L190 90L260 150L320 105L400 160V300H0Z" fill="#9cc9a0"/><path d="M178 102L190 90L202 102L196 106L190 100L184 106Z" fill="#fff"/>
+ <path d="M0 210Q100 185 200 205T400 200V300H0Z" fill="#7cc46a"/>
+ <path d="M0 268Q120 240 200 262T400 250V300H0Z" fill="#4aa3e0"/><path d="M40 270q30-8 60 0M240 262q30-8 60 0" stroke="#bfe6ff" stroke-width="3" fill="none"/>
+ <path d="M150 266Q200 232 250 262" stroke="#d6322a" stroke-width="7" fill="none"/><path d="M160 260v12M180 250v16M200 246v18M220 249v16M240 256v12" stroke="#d6322a" stroke-width="3"/>
+ <path d="M146 236H254L242 200H158Z" fill="#8a8f99"/><path d="M152 222h96M156 210h88M180 200v36M220 200v36" stroke="#6e737c" stroke-width="2"/>
+ <rect x="164" y="170" width="72" height="31" fill="#f8f6f0"/><path d="M148 173H252L234 156H166Z" fill="#3b4552"/>
+ <rect x="175" y="136" width="50" height="21" fill="#f8f6f0"/><path d="M160 138H240L224 121H176Z" fill="#3b4552"/>
+ <rect x="185" y="105" width="30" height="17" fill="#f8f6f0"/><path d="M170 107H230L214 88H186Z" fill="#3b4552"/>
+ <path d="M188 88q-4-10 4-12M212 88q4-10-4-12" stroke="#e8b83a" stroke-width="4" fill="none"/>
+ <g fill="#3b4552"><rect x="172" y="180" width="8" height="10"/><rect x="190" y="180" width="8" height="10"/><rect x="208" y="180" width="8" height="10"/><rect x="224" y="180" width="6" height="10"/><rect x="186" y="142" width="7" height="9"/><rect x="207" y="142" width="7" height="9"/><rect x="196" y="110" width="8" height="8"/></g>
+ ${tree(55,196,1.1)}${tree(110,212,.8)}${tree(300,206,.9)}${tree(355,192,1.2)}${pet}</svg>`}
+function svgMatsuri(){const R=rng(11);let st='';for(let i=0;i<60;i++)st+=`<circle cx="${R()*400}" cy="${R()*150}" r="${R()*1.5+.4}" fill="#fff"/>`;
+ const fw=(x,y,r,c)=>Array.from({length:18},(_,i)=>{const a=i/18*6.283;return `<path d="M${x+Math.cos(a)*r*.25} ${y+Math.sin(a)*r*.25}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="3" fill="${c}"/>`}).join('');
+ const lan=Array.from({length:8},(_,i)=>{const x=25+i*50,y=48+Math.sin(i*1.3)*5;return `<ellipse cx="${x}" cy="${y}" rx="15" ry="19" fill="${i%2?'#fff3d6':'#ff5a3c'}"/><rect x="${x-9}" y="${y-22}" width="18" height="5" fill="#2a1a10"/><rect x="${x-9}" y="${y+17}" width="18" height="5" fill="#2a1a10"/>`}).join('');
+ const stall=(x,c)=>`<rect x="${x}" y="215" width="110" height="60" fill="#6b3f22"/><rect x="${x+8}" y="228" width="94" height="30" fill="#ffe9b8"/>${Array.from({length:6},(_,i)=>`<path d="M${x-6+i*20} 190h20v22q-10 10-20 0z" fill="${i%2?'#fff':c}"/>`).join('')}<rect x="${x-8}" y="184" width="126" height="8" fill="#3a2410"/><circle cx="${x+30}" cy="243" r="9" fill="${c}"/><circle cx="${x+55}" cy="243" r="9" fill="#ffd23c"/><circle cx="${x+80}" cy="243" r="9" fill="#5fd17a"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="b" x2="0" y2="1"><stop offset="0" stop-color="#0b1240"/><stop offset="1" stop-color="#3a3488"/></linearGradient></defs>
+ <rect width="400" height="300" fill="url(#b)"/>${st}<circle cx="350" cy="110" r="20" fill="#fff6c8"/>
+ ${fw(110,115,48,'#ff6ad5')}${fw(270,90,40,'#ffd23c')}${fw(195,150,30,'#6ae0ff')}
+ <path d="M0 32Q200 62 400 32" stroke="#5a4a2a" stroke-width="2" fill="none"/>${lan}
+ <rect y="268" width="400" height="32" fill="#2a1e3a"/>${stall(10,'#e0382f')}${stall(145,'#3a7bd5')}${stall(280,'#e0382f')}</svg>`}
+function svgUmi(){const R=rng(23);let bub='';for(let i=0;i<26;i++)bub+=`<circle cx="${R()*400}" cy="${R()*230}" r="${R()*6+2}" fill="none" stroke="#e8fbff" stroke-width="1.5" opacity=".8"/>`;
+ const fish=(x,y,s,c,f)=>`<g transform="translate(${x} ${y}) scale(${f?-s:s} ${s})"><path d="M14 0L26-10V10Z" fill="${c}"/><ellipse rx="18" ry="11" fill="${c}"/><path d="M-4-10q4 10 0 20" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><circle cx="-9" cy="-3" r="3" fill="#fff"/><circle cx="-9" cy="-3" r="1.5" fill="#222"/></g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="c" x2="0" y2="1"><stop offset="0" stop-color="#5ed6f5"/><stop offset="1" stop-color="#0d5a96"/></linearGradient></defs>
+ <rect width="400" height="300" fill="url(#c)"/><g fill="#fff" opacity=".12"><path d="M60 0h40L40 260H0Z"/><path d="M200 0h30L180 260h-40Z"/><path d="M320 0h40L330 260h-40Z"/></g>
+ <g transform="translate(110 75)"><path d="M70-6Q100-30 104-6Q96 0 84 4" fill="#3a6fc4"/><ellipse rx="80" ry="38" fill="#3a6fc4"/><path d="M-80 0Q0 50 80 6Q40 38-40 34Z" fill="#cfe6ff"/><circle cx="-48" cy="-8" r="5" fill="#fff"/><circle cx="-48" cy="-8" r="2.5" fill="#222"/><path d="M-30-38q0-20-10-26M-30-38q4-20 14-24" stroke="#bfe6ff" stroke-width="4" fill="none"/></g>
+ ${bub}
+ <path d="M0 250Q60 232 120 248T240 244T400 240V300H0Z" fill="#f2d59a"/>
+ <path d="M30 252q-10-40 6-70M30 252q10-36-4-60M42 252q8-30 0-50" stroke="#2fa66a" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M340 248q-6-30 4-60M352 248q10-40-2-70" stroke="#2fa66a" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M250 250v-30m0 10l-14-16m14 6l14-20m-14 30l20-6" stroke="#ff6f8a" stroke-width="7" stroke-linecap="round" fill="none"/>
+ <path d="M150 262l6-12 6 12 13 1-10 8 4 13-13-7-12 7 4-13-10-8z" fill="#ffb03a"/>
+ <g transform="translate(300 205)"><ellipse rx="26" ry="22" fill="#e8503a"/>${[-20,-10,0,10,20].map(a=>`<path d="M${a} 16q${a/2} 18 ${a*1.4} 24" stroke="#e8503a" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="-8" cy="-2" r="5" fill="#fff"/><circle cx="8" cy="-2" r="5" fill="#fff"/><circle cx="-8" cy="-1" r="2.5" fill="#222"/><circle cx="8" cy="-1" r="2.5" fill="#222"/></g>
+ ${fish(270,70,1,'#ffd23c')}${fish(320,120,.8,'#ff7a3c',1)}${fish(80,170,.9,'#ff5ab0',1)}${fish(200,190,1.1,'#7a5cff')}${fish(130,230,.7,'#ffd23c')}${fish(360,40,.7,'#5fe0a0',1)}</svg>`}
+function svgUchu(){const R=rng(31);let st='';for(let i=0;i<90;i++)st+=`<circle cx="${R()*400}" cy="${R()*300}" r="${R()*1.6+.3}" fill="#fff" opacity="${R()*.6+.4}"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070a2a"/><stop offset="1" stop-color="#3a1a6a"/></linearGradient><radialGradient id="e" cx=".35" cy=".35"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#e0782a"/></radialGradient></defs>
+ <rect width="400" height="300" fill="url(#d)"/>${st}
+ <g transform="translate(300 80) rotate(-18)"><ellipse rx="78" ry="16" fill="none" stroke="#ffe2a8" stroke-width="7"/><circle r="44" fill="url(#e)"/><path d="M-40-12h80M-42 6h84M-34 22h68" stroke="#c9602a" stroke-width="5" opacity=".6"/><path d="M-78 0A78 16 0 0 0 78 0" fill="none" stroke="#ffe2a8" stroke-width="7"/></g>
+ <circle cx="70" cy="230" r="34" fill="#3a8be0"/><path d="M48 214q14-8 22 4t-10 18q-14 0-12-22zM80 236q10-6 16 4-4 12-16 8z" fill="#4fc36a"/>
+ <circle cx="80" cy="60" r="24" fill="#d8d8e0"/><circle cx="72" cy="54" r="5" fill="#b8b8c4"/><circle cx="88" cy="68" r="4" fill="#b8b8c4"/><circle cx="86" cy="50" r="3" fill="#b8b8c4"/>
+ <g transform="translate(190 170) rotate(35)"><path d="M-14 50q14 34 28 0" fill="#ffb03a"/><path d="M-8 50q8 20 16 0" fill="#ffe46a"/><path d="M-20 20l-14 30h14zM20 20l14 30H20z" fill="#e0382f"/><path d="M0-56Q24-30 20 50H-20Q-24-30 0-56z" fill="#f4f4fa"/><path d="M0-56Q14-44 18-30H-18Q-14-44 0-56z" fill="#e0382f"/><circle cy="0" r="11" fill="#5ec8ff" stroke="#9aa" stroke-width="4"/></g>
+ <g transform="translate(300 225)"><ellipse rx="56" ry="15" fill="#9aa4b8"/><path d="M-24-6q24-40 48 0z" fill="#9ef0d0" opacity=".85"/><circle cy="-14" r="10" fill="#6ad86a"/><circle cx="-4" cy="-16" r="3" fill="#fff"/><circle cx="4" cy="-16" r="3" fill="#fff"/><circle cx="-4" cy="-16" r="1.5" fill="#222"/><circle cx="4" cy="-16" r="1.5" fill="#222"/><path d="M-4-24l-4-8M4-24l4-8" stroke="#6ad86a" stroke-width="2"/>${[-36,-12,12,36].map(x=>`<circle cx="${x}" cy="4" r="4" fill="#ffd23c"/>`).join('')}</g></svg>`}
+const PICS=[{id:'shiro',n:'おしろと さくら',svg:svgShiro()},{id:'matsuri',n:'なつまつり',svg:svgMatsuri()},{id:'umi',n:'うみの なかま',svg:svgUmi()},{id:'uchu',n:'うちゅう',svg:svgUchu()}];
+for(const p of PICS)p.url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(p.svg);
+const loadImg=url=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});
+
+/* ---------- メニュー ---------- */
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function menu(){G=null;
+ app.innerHTML=`<section class="menu"><h1>ジグソーパズル</h1><p>えを えらんで、ピースを ならべよう</p>
+ <div class="seg" role="group" aria-label="ピースの かず">${[6,12,24,48,108,192].map(n=>`<button data-n="${n}" aria-pressed="${n===COUNT}">${n}まい</button>`).join('')}</div>
+ ${COUNT>48?'<p style="text-align:center;color:#ffe2b8;margin:-6px 0 12px;font-size:14px">おおきい パズルは、ゆびで ひろげて あそぶよ</p>':''}<div class="pics">${PICS.map(p=>`<button class="pic" data-id="${p.id}"><img src="${p.url}" alt=""><b>${p.n}</b><small>${best[p.id+COUNT]?'ベスト '+fmt(best[p.id+COUNT]):'まだ クリアしていない'}</small></button>`).join('')}
+ <label class="pic"><span class="up" aria-hidden="true">＋</span><b>しゃしんで つくる</b><small>すきな しゃしんを えらぶ</small><input type="file" accept="image/*" id="file"></label></div></section>`;
+ app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{COUNT=+b.dataset.n;LS('jig-count',COUNT);menu()});
+ app.querySelectorAll('.pic[data-id]').forEach(b=>b.onclick=async()=>{const p=PICS.find(x=>x.id===b.dataset.id);start(await loadImg(p.url),p.id,p.n)});
+ $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{start(await loadImg(URL.createObjectURL(f)),'photo','しゃしん')}catch(err){alertBox('この しゃしんは よみこめませんでした')}};}
+function alertBox(t){const p=document.createElement('p');p.style.cssText='text-align:center;color:#fff;font-weight:800';p.textContent=t;app.append(p)}
+
+/* ---------- パズル ---------- */
+let G=null,cv,cx,DPR=1;const HIT=document.createElement('canvas').getContext('2d');
+function start(img,id,name){
+ const[cols,rows]=GRID[COUNT],big=COUNT>48;
+ app.innerHTML=`<div class="gh"><button class="btn ghost" id="back">← もどる</button><div class="info">${name}・${COUNT}まい<span id="st">のこり ${COUNT}まい・0:00</span></div>
+ <div class="tools"><button class="btn ghost" id="hint" aria-pressed="true">みほん</button><button class="btn ghost" id="mix">まぜる</button>${COUNT>=24?'<button class="btn ghost" id="edge">はしを まえに</button>':''}
+ ${big?'<span class="zoom"><button class="btn ghost" id="zi" aria-label="おおきく">＋</button><button class="btn ghost" id="zo" aria-label="ちいさく">－</button><button class="btn ghost" id="zf">ぜんたい</button></span>':''}</div></div>
+ <div id="wrap"><canvas id="cv" aria-label="パズルの ばん"></canvas><canvas id="fx"></canvas></div>
+ ${big?'<p class="howto">2本ゆびで ひろげると おおきくなるよ。なにもない ところを ゆびで うごかすと、ばんが うごくよ。</p>':''}`;
+ cv=$('#cv');cx=cv.getContext('2d');
+ const T={};for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){T['h'+r+'_'+c]=Math.random()<.5?1:-1;T['v'+r+'_'+c]=Math.random()<.5?1:-1}
+ G={img,id,name,cols,rows,big,tabs:T,pieces:[],hint:true,t0:performance.now(),done:false,drag:null,V:{z:1,px:0,py:0},ptr:new Map()};
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)G.pieces.push({r,c,placed:false,fx:0,fy:0});
+ layout(true);
+ $('#back').onclick=menu;
+ $('#hint').onclick=e=>{G.hint=!G.hint;e.currentTarget.setAttribute('aria-pressed',G.hint);draw()};
+ $('#mix').onclick=()=>{scatter(G.pieces.filter(p=>!p.placed));draw()};
+ if($('#edge'))$('#edge').onclick=()=>{scatter(G.pieces.filter(p=>!p.placed),true);draw()};
+ if(big){const S=()=>[G.S.w/2,G.S.h/2];$('#zi').onclick=()=>zoomAt(...S(),1.35);$('#zo').onclick=()=>zoomAt(...S(),1/1.35);$('#zf').onclick=()=>{fit();draw()};
+  cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=spt(e);zoomAt(x,y,e.deltaY<0?1.15:1/1.15)},{passive:false})}
+ cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ clearInterval(G.tick);G.tick=setInterval(()=>{if(!G||G.done)return;const left=G.pieces.filter(p=>!p.placed).length;$('#st').textContent=`のこり ${left}まい・${fmt((performance.now()-G.t0)/1000)}`},500);}
+
+function layout(first){
+ const wrap=$('#wrap');DPR=Math.min(2,devicePixelRatio||1);
+ const w=wrap.clientWidth,top=wrap.getBoundingClientRect().top+scrollY,h=Math.max(440,innerHeight-top-(G.big?56:12));
+ G.S={w,h};cv.width=w*DPR;cv.height=h*DPR;cv.style.height=h+'px';const fx=$('#fx');fx.width=w*DPR;fx.height=h*DPR;
+ if(first||!G.big){
+  if(!G.big){const bh=Math.min((w-24)*.75,h*.52),bw=bh/.75;G.L={W:w,H:h,bw,bh,bx:(w-bw)/2,by:10,pw:bw/G.cols,ph:bh/G.rows};
+   G.L.m=Math.ceil(Math.max(G.L.pw,G.L.ph)*.3);G.L.trayTop=G.L.by+bh+12}
+  else{const p=64,m=Math.ceil(p*.3),pad=28,bw=G.cols*p,bh=G.rows*p,W=bw+pad*2,cell=p+m*1.1,per=Math.floor((W-pad)/cell),tr=Math.ceil(G.pieces.length/per);
+   G.L={W,bw,bh,bx:pad,by:pad,pw:p,ph:p,m,trayTop:pad+bh+pad,H:pad+bh+pad+tr*cell+pad}}
+  G.R=DPR;
+  const L=G.L,s=document.createElement('canvas');s.width=Math.round(L.bw*G.R);s.height=Math.round(L.bh*G.R);const sc=s.getContext('2d'),im=G.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  const k=Math.max(s.width/iw,s.height/ih);sc.drawImage(im,(s.width-iw*k)/2,(s.height-ih*k)/2,iw*k,ih*k);G.src=s;
+  for(const p of G.pieces)cut(p);
+  if(first)scatter(G.pieces);
+  else for(const p of G.pieces){if(p.placed){p.x=L.bx+p.c*L.pw;p.y=L.by+p.r*L.ph}else{p.x=p.fx*(L.W-L.pw);p.y=L.trayTop+p.fy*(L.H-L.trayTop-L.ph)}}}
+ if(G.big){if(first)fit();else clampV()}
+ if(G.done){G.V={z:Math.min(G.S.w/G.L.W,G.S.h/G.L.H),px:0,py:0}}
+ draw()}
+addEventListener('resize',()=>{if(G&&!G.drag&&$('#cv'))layout(false)});
+
+/* 表示の拡大・移動 */
+function fit(){const L=G.L,S=G.S,z=Math.min(S.w/L.W,S.h/L.H);G.zmin=z*.9;G.V={z,px:(S.w-L.W*z)/2,py:(S.h-L.H*z)/2}}
+function clampV(){const V=G.V,L=G.L,S=G.S;
+ V.px=L.W*V.z<=S.w?(S.w-L.W*V.z)/2:Math.min(30,Math.max(S.w-L.W*V.z-30,V.px));
+ V.py=L.H*V.z<=S.h?(S.h-L.H*V.z)/2:Math.min(30,Math.max(S.h-L.H*V.z-30,V.py))}
+function zoomAt(sx,sy,f){const V=G.V,wx=(sx-V.px)/V.z,wy=(sy-V.py)/V.z;V.z=Math.min(1.8,Math.max(G.zmin,V.z*f));V.px=sx-wx*V.z;V.py=sy-wy*V.z;clampV();draw()}
+const spt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const toW=(x,y)=>[(x-G.V.px)/G.V.z,(y-G.V.py)/G.V.z];
+
+function edge(P,ax,ay,bx,by,d){if(!d){P.lineTo(bx,by);return}
+ const dx=bx-ax,dy=by-ay,nx=-dy,ny=dx,Q=(u,v)=>[ax+dx*u-nx*v*d,ay+dy*u-ny*v*d];
+ P.lineTo(...Q(.37,0));P.bezierCurveTo(...Q(.43,.02),...Q(.40,.12),...Q(.37,.16));P.bezierCurveTo(...Q(.32,.25),...Q(.68,.25),...Q(.63,.16));P.bezierCurveTo(...Q(.60,.12),...Q(.57,.02),...Q(.63,0));P.lineTo(bx,by)}
+function cut(p){const{pw,ph,m}=G.L,{r,c}=p,T=G.tabs,cols=G.cols,rows=G.rows,R=G.R;
+ const top=r>0?-T['h'+(r-1)+'_'+c]:0,right=c<cols-1?T['v'+r+'_'+c]:0,bot=r<rows-1?T['h'+r+'_'+c]:0,left=c>0?-T['v'+r+'_'+(c-1)]:0;
+ const P=new Path2D();P.moveTo(m,m);edge(P,m,m,m+pw,m,top);edge(P,m+pw,m,m+pw,m+ph,right);edge(P,m+pw,m+ph,m,m+ph,bot);edge(P,m,m+ph,m,m,left);P.closePath();p.path=P;
+ const o=p.cv||document.createElement('canvas');o.width=Math.ceil((pw+2*m)*R);o.height=Math.ceil((ph+2*m)*R);const g=o.getContext('2d');g.setTransform(R,0,0,R,0,0);
+ g.save();g.clip(P);g.drawImage(G.src,m-c*pw,m-r*ph,G.L.bw,G.L.bh);g.restore();
+ g.lineWidth=2.5;g.strokeStyle='rgba(0,0,0,.35)';g.stroke(P);g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.7)';g.stroke(P);p.cv=o}
+const isEdge=p=>p.r===0||p.c===0||p.r===G.rows-1||p.c===G.cols-1;
+function scatter(list,edgesFirst){const{W,H,pw,ph,trayTop,m}=G.L,n=list.length;if(!n)return;
+ const tw=W-pw-m,th=Math.max(0,H-trayTop-ph-m),cols=Math.max(1,Math.round(Math.sqrt(n*(tw+pw)/(th+ph)))),rows=Math.ceil(n/cols);
+ let cells=[...Array(cols*rows).keys()];if(!edgesFirst)cells.sort(()=>Math.random()-.5);
+ if(edgesFirst)list=[...list].sort((a,b)=>(isEdge(b)-isEdge(a))||(Math.random()-.5));
+ list.forEach((p,i)=>{const k=cells[i],cc=k%cols,rr=Math.floor(k/cols);
+  const fx=(cc+.5+(Math.random()-.5)*.5)/cols,fy=(rr+.5+(Math.random()-.5)*.5)/rows;
+  p.x=m*.5+fx*tw;p.y=trayTop+m*.5+fy*th;p.fx=p.x/(W-pw);p.fy=(p.y-trayTop)/Math.max(1,H-trayTop-ph)});
+ const order=new Map(list.map((p,i)=>[p,i]));G.pieces.sort((a,b)=>(b.placed-a.placed)||((order.get(b)??0)-(order.get(a)??0)))}
+
+function draw(){if(!G||!cx)return;const L=G.L,{m,pw,ph}=L,V=G.V,S=G.S;
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,S.w,S.h);
+ cx.setTransform(DPR*V.z,0,0,DPR*V.z,DPR*V.px,DPR*V.py);
+ const vx0=-V.px/V.z-m-pw,vy0=-V.py/V.z-m-ph,vx1=(S.w-V.px)/V.z+m,vy1=(S.h-V.py)/V.z+m;
+ cx.fillStyle='#5e3a1c';cx.beginPath();cx.roundRect(0,L.trayTop-6,L.W,L.H-L.trayTop+6,14);cx.fill();
+ cx.fillStyle='#ffffff10';for(let x=12;x<L.W;x+=28)cx.fillRect(x,L.trayTop,2,L.H-L.trayTop);
+ cx.save();cx.shadowColor='#0007';cx.shadowBlur=14;cx.shadowOffsetY=5;cx.fillStyle='#f6ead4';cx.fillRect(L.bx-6,L.by-6,L.bw+12,L.bh+12);cx.restore();
+ if(G.done){cx.drawImage(G.src,L.bx,L.by,L.bw,L.bh);return}
+ if(G.hint){cx.globalAlpha=.28;cx.drawImage(G.src,L.bx,L.by,L.bw,L.bh);cx.globalAlpha=1}
+ cx.strokeStyle='#c9ae86';cx.lineWidth=1/V.z;cx.setLineDash([3/V.z,5/V.z]);cx.beginPath();for(let c=1;c<G.cols;c++){cx.moveTo(L.bx+c*pw,L.by);cx.lineTo(L.bx+c*pw,L.by+L.bh)}for(let r=1;r<G.rows;r++){cx.moveTo(L.bx,L.by+r*ph);cx.lineTo(L.bx+L.bw,L.by+r*ph)}cx.stroke();cx.setLineDash([]);
+ const vis=p=>p.x>vx0&&p.x<vx1&&p.y>vy0&&p.y<vy1;
+ for(const p of G.pieces)if(p.placed&&vis(p))cx.drawImage(p.cv,p.x-m,p.y-m,pw+2*m,ph+2*m);
+ const sh=!G.big;cx.save();if(sh){cx.shadowColor='#0008';cx.shadowBlur=6;cx.shadowOffsetY=3}
+ for(const p of G.pieces)if(!p.placed&&vis(p)&&p!==G.drag?.p)cx.drawImage(p.cv,p.x-m,p.y-m,pw+2*m,ph+2*m);
+ const d=G.drag?.p;if(d){cx.shadowColor='#0009';cx.shadowBlur=16;cx.shadowOffsetY=9;cx.drawImage(d.cv,d.x-m,d.y-m,pw+2*m,ph+2*m)}
+ cx.restore()}
+const req=()=>{if(!G.raf)G.raf=requestAnimationFrame(()=>{G.raf=0;draw()})};
+
+function pick(wx,wy){const{m,pw,ph}=G.L,pad=10/G.V.z;
+ for(let i=G.pieces.length-1;i>=0;i--){const p=G.pieces[i];if(p.placed)continue;
+  if(HIT.isPointInPath(p.path,wx-p.x+m,wy-p.y+m)||(wx>p.x-pad&&wx<p.x+pw+pad&&wy>p.y-pad&&wy<p.y+ph+pad))return i}return -1}
+function down(e){if(!G||G.done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const[sx,sy]=spt(e);G.ptr.set(e.pointerId,[sx,sy]);
+ if(G.big&&G.ptr.size===2){if(G.drag)drop();G.pan=null;const[a,b]=[...G.ptr.values()];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+  G.pinch={d0:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:G.V.z,w:toW(mx,my)};return}
+ if(G.ptr.size>1)return;
+ const[wx,wy]=toW(sx,sy),i=pick(wx,wy);
+ if(i>=0){const p=G.pieces.splice(i,1)[0];G.pieces.push(p);G.drag={p,ox:wx-p.x,oy:wy-p.y,id:e.pointerId,sx,sy};if(G.big)edgeLoop();draw()}
+ else if(G.big)G.pan={sx,sy,px:G.V.px,py:G.V.py}}
+function follow(){const d=G.drag,L=G.L,[wx,wy]=toW(d.sx,d.sy);
+ d.p.x=Math.min(Math.max(wx-d.ox,-L.pw*.4),L.W-L.pw*.6);d.p.y=Math.min(Math.max(wy-d.oy,-L.ph*.4),L.H-L.ph*.6)}
+function move(e){if(!G||!G.ptr.has(e.pointerId))return;const[sx,sy]=spt(e);G.ptr.set(e.pointerId,[sx,sy]);
+ if(G.pinch&&G.ptr.size>=2){const[a,b]=[...G.ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,V=G.V;
+  V.z=Math.min(1.8,Math.max(G.zmin,G.pinch.z0*d/G.pinch.d0));V.px=mx-G.pinch.w[0]*V.z;V.py=my-G.pinch.w[1]*V.z;clampV();req();return}
+ const d=G.drag;if(d&&d.id===e.pointerId){d.sx=sx;d.sy=sy;follow();req();return}
+ if(G.pan){G.V.px=G.pan.px+sx-G.pan.sx;G.V.py=G.pan.py+sy-G.pan.sy;clampV();req()}}
+function edgeLoop(){const d=G.drag;if(!d)return;const S=G.S,V=G.V,e=44,sp=9;let dx=0,dy=0;
+ if(d.sx<e)dx=sp;else if(d.sx>S.w-e)dx=-sp;if(d.sy<e)dy=sp;else if(d.sy>S.h-e)dy=-sp;
+ if(dx||dy){const ox=V.px,oy=V.py;V.px+=dx;V.py+=dy;clampV();if(V.px!==ox||V.py!==oy){follow();draw()}}
+ requestAnimationFrame(edgeLoop)}
+function drop(){const d=G.drag;G.drag=null;const p=d.p,L=G.L,tx=L.bx+p.c*L.pw,ty=L.by+p.r*L.ph;
+ if(Math.hypot(p.x-tx,p.y-ty)<Math.max(14,Math.min(L.pw,L.ph)*.32)){p.x=tx;p.y=ty;p.placed=true;snd(1);const V=G.V;spark((tx+L.pw/2)*V.z+V.px,(ty+L.ph/2)*V.z+V.py)}
+ else{p.fx=p.x/(L.W-L.pw);p.fy=(p.y-L.trayTop)/Math.max(1,L.H-L.trayTop-L.ph)}
+ draw();if(G.pieces.every(q=>q.placed))finish()}
+function up(e){if(!G)return;G.ptr.delete(e.pointerId);
+ if(G.drag&&G.drag.id===e.pointerId)drop();
+ if(G.ptr.size<2)G.pinch=null;if(!G.ptr.size)G.pan=null}
+
+/* ---------- 音とエフェクト ---------- */
+let AC=null;function snd(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;
+ (k?[660,990]:[523,659,784,1047]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*(k?.05:.12);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+(k?.18:.5));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.6)})}catch(e){}}
+let parts=[],fxRaf=0;
+function spark(x,y,n=14,conf){const C=['#ffc23c','#ff6a5a','#5fd17a','#4fb3ff','#c77dff','#fff'];
+ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=conf?2+Math.random()*5:1.5+Math.random()*3;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(conf?4:1),life:conf?140:40,c:C[i%C.length],s:conf?6:4,rot:Math.random()*6})}
+ if(!fxRaf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)fxRaf=requestAnimationFrame(fxLoop)}
+function fxLoop(){const f=$('#fx');if(!f){parts=[];fxRaf=0;return}const g=f.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,f.width,f.height);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.99;p.life--;p.rot+=.2;g.globalAlpha=Math.min(1,p.life/30);g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}
+ parts=parts.filter(p=>p.life>0);g.globalAlpha=1;fxRaf=parts.length?requestAnimationFrame(fxLoop):0}
+
+function finish(){G.done=true;clearInterval(G.tick);const sec=(performance.now()-G.t0)/1000,key=G.id+COUNT,nb=!best[key]||sec<best[key];if(nb){best[key]=Math.round(sec);LS('jig-best',best)}
+ snd(0);if(G.big){const L=G.L,S=G.S,z=Math.min(S.w/(L.bw+40),S.h*.6/(L.bh+40));G.V={z,px:(S.w-L.bw*z)/2-L.bx*z,py:20-L.by*z+10}}draw();const S=G.S;for(let k=0;k<4;k++)setTimeout(()=>spark(S.w*(.2+Math.random()*.6),S.h*.35,40,1),k*250);
+ $('#st').textContent=`かんせい！・${fmt(sec)}`;
+ const d=document.createElement('div');d.className='done';
+ d.innerHTML=`<h2>かんせい！</h2><p class="t">${fmt(sec)}</p>${nb?'<p class="new">ベスト きろく！</p>':`<p>ベスト ${fmt(best[key])}</p>`}<div class="row"><button class="btn" id="again">もういちど</button><button class="btn ghost" id="other">ほかの え</button></div>`;
+ $('#wrap').append(d);const img=G.img,id=G.id,name=G.name;
+ $('#again').onclick=()=>start(img,id,name);$('#other').onclick=menu;$('#again').focus()}
+
+menu();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

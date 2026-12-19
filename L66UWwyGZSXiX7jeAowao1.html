@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>パパの まちがいさがし</title>
+<meta name="claude:search" content="こども向けの まちがいさがしゲーム。めがねの パパの かおの えが ふたつ ならび、ちがう ところを タッチして さがす。かんたん3こ・ふつう5こ・むずかしい7こ・げきむず9こ。ちがいの こうほは 24しゅるいで 毎回 かわる。ヒント、ほしと さいそく タイムの きろく、みつけた かずで あがる しょうごう。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: わくわく さがす、あたたかい おうちの あそび
+   IDEA: えほんの まちがいさがしの ページ。2まいの パパの えが みひらきに ならぶ
+   PICTURE: めがねの パパ（ほかの パパゲームと おなじ かお）の えが 2まい
+   COLOUR and TYPE: あさの きいろの 地、えらんだ ところは みどりの まる、はずれは あかの ばつ／M PLUS Rounded 1c
+   LAYOUT: タイトル と レベル → 2まいの え → のこりの かず・ヒント */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1a1710);--card:light-dark(#fff,#272216);--ink:light-dark(#2a2416,#f6efdc);--soft:light-dark(#76694a,#c4b693);--line:light-dark(#f0e2bd,#463c25);--ac:#f2641f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1{font-weight:800;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,28px) max(4vw,12px) 36px}
+.btn{background:var(--card);border:3px solid var(--line);border-bottom-width:6px;border-radius:16px;padding:8px 16px;font-weight:800;min-height:48px}
+.btn.pri{background:var(--ac);border-color:#b8481a;color:#fff}.btn.on{border-color:var(--ac)}.btn:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.back{color:var(--soft);text-decoration:none;font-weight:800}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.top h1{font-size:clamp(30px,5.5vw,46px)}.top h1 span{color:var(--ac)}
+.lv{display:flex;flex-wrap:wrap;gap:8px}.lv small{color:#f2a31f;margin-left:4px}
+</style>
+<a class="back" href="index.html">← パパゲーム</a>
+<div class="top"><h1>パパの <span>まちがいさがし</span></h1><div class="lv" id="lv"></div></div>
+
+<style>
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,20px)}
+@media (max-width:560px) and (orientation:portrait){.pics{grid-template-columns:minmax(0,1fr)}}
+.pic{position:relative;background:var(--card);border:4px solid var(--line);border-radius:22px;overflow:hidden}
+.pic b{position:absolute;left:10px;top:8px;font-size:14px;color:#76694a;z-index:1}
+.pic svg{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.hit{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.miss{animation:fade 0.9s forwards}@keyframes fade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.hint{animation:blink .45s 4 alternate}@keyframes blink{to{opacity:.15}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0}
+.left{font-size:24px;font-weight:800}.left i{font-style:normal;color:var(--ac)}
+.found{display:flex;flex-wrap:wrap;gap:6px}.found span{background:#d6f2dd;color:#13361f;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:800}
+.msg{background:var(--card);border-radius:18px;padding:14px 18px;font-size:18px;line-height:1.7;text-align:center}.msg:empty{display:none}
+.msg .st{font-size:40px;color:#f2a31f;display:block}
+</style>
+<div class="pics">
+  <div class="pic"><b>A</b><svg id="sa" viewBox="0 0 200 240" aria-label="パパの え A"></svg></div>
+  <div class="pic"><b>B</b><svg id="sb" viewBox="0 0 200 240" aria-label="パパの え B"></svg></div>
+</div>
+<div class="bar"><span class="left">のこり <i id="nl">0</i> こ</span><span id="mc" style="color:var(--soft)"></span><button class="btn" id="hb">💡 ヒント</button><button class="btn" id="nw">🔄 あたらしい もんだい</button></div>
+<div class="found" id="fd"></div>
+<div class="msg" id="ms"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=[['かんたん',3],['ふつう',5],['むずかしい',7],['げきむず',9]];
+let ST={};try{ST=JSON.parse(localStorage.getItem('papa-mc')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('papa-mc',JSON.stringify(ST))}catch(e){}};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+/* ちがいの こうほ：id・なまえ・ばしょ（x,y,はんけい） */
+const POOL=[['brow','まゆげ',77,95,16],['lens','めがねの いろ',77,118,19],['wink','ウインク',123,119,18],['mouth','くち',100,157,17],['mole','ほくろ',131,146,10],['ear','みみ',44,116,14],['hair','かみのけ',114,16,15],['cheek','ほっぺ',64,144,12],['temple','めがねの つる',150,108,10],['nose','はな',100,134,10],['sweat','あせ',164,66,12],['pen','ペンの いろ',139,206,12],['btn','ボタン',100,222,9],['star','ほし',28,30,15],['heart','ハートの いろ',174,30,15],['flower','おはな',24,212,15],['cloud','くも',172,170,15],['brow2','みぎの まゆげ',123,95,16],['shirt','ふくの いろ',60,226,14],['bird','とり',190,120,12],['moon','つき',22,78,12],['mustache','ひげ',100,149,12],['lens2','みぎの めがねの いろ',123,118,19],['tooth','は',100,160,9]];
+const TT=[[0,'さがし はじめ'],[20,'みつけ じょうず'],[60,'めいたんてい'],[120,'まちがい はかせ'],[250,'めの たつじん']];
+function face(ch){const h=id=>ch.has(id);let s='<rect width="200" height="240" fill="#fff4d6"/>';
+ if(!h('star'))s+='<polygon points="28,15 32,26 44,26 34,33 38,45 28,38 18,45 22,33 12,26 24,26" fill="#f2c230"/>';
+ s+=`<path d="M174 42C160 32 162 18 170 18C174 18 174 22 174 24C174 22 174 18 178 18C186 18 188 32 174 42Z" fill="${h('heart')?'#4f8be0':'#ef5b7a'}"/>`;
+ if(!h('cloud'))s+='<g fill="#d9ecfb"><circle cx="166" cy="172" r="9"/><circle cx="178" cy="168" r="11"/><circle cx="188" cy="174" r="8"/><rect x="160" y="172" width="34" height="9" rx="4"/></g>';
+ if(!h('flower'))s+='<g><circle cx="24" cy="204" r="5" fill="#f28bb4"/><circle cx="32" cy="212" r="5" fill="#f28bb4"/><circle cx="24" cy="220" r="5" fill="#f28bb4"/><circle cx="16" cy="212" r="5" fill="#f28bb4"/><circle cx="24" cy="212" r="4" fill="#f2c230"/></g>';
+ s+=`<rect x="88" y="166" width="24" height="26" fill="#e2a87e"/><path d="M38 240Q42 196 84 186L100 194L116 186Q158 196 162 240Z" fill="${h('shirt')?'#2d5fa8':'#18181c'}"/><path d="M84 186L100 204L116 186" stroke="#3a3a42" stroke-width="3" fill="none"/>`;
+ if(!h('btn'))s+='<circle cx="100" cy="222" r="3.5" fill="#6a6a72"/>';
+ s+=`<rect x="128" y="206" width="24" height="15" rx="4" fill="#2a2a31"/><rect x="134" y="198" width="6" height="14" rx="2" fill="${h('pen')?'#2f6fd6':'#c0392b'}"/>`;
+ if(!h('ear'))s+='<circle cx="44" cy="116" r="12" fill="#e2a87e"/>';
+ s+='<circle cx="156" cy="116" r="12" fill="#e2a87e"/><ellipse cx="100" cy="114" rx="56" ry="62" fill="#e9b58d"/><path d="M74 156Q100 186 126 156" fill="#5b4a44" opacity=".14"/>';
+ s+='<path d="M42 108Q34 60 66 40Q100 18 140 30Q172 42 166 92Q164 104 158 110Q154 80 136 72Q120 64 100 66Q76 66 62 80Q50 92 50 112Z" fill="#1c1a20"/><g fill="none" stroke="#4a4552" stroke-width="3" stroke-linecap="round"><path d="M70 50Q96 36 126 42"/><path d="M64 64Q92 48 132 56"/><path d="M140 40Q158 52 160 76"/></g><path d="M120 68Q134 82 126 100" stroke="#1c1a20" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ if(h('hair'))s+='<path d="M106 32Q100 10 122 6Q112 14 114 30" fill="#1c1a20"/>';
+ s+=`<g fill="none" stroke="#1c1a20" stroke-width="6" stroke-linecap="round"><path d="${h('brow')?'M64 90Q77 80 90 88':'M64 94L90 102'}"/><path d="${h('brow2')?'M110 90Q123 80 136 88':'M110 102L136 94'}"/></g><path d="M100 92V104" stroke="#b77d58" stroke-width="2.5"/>`;
+ s+='<ellipse cx="77" cy="119" rx="4.5" ry="3" fill="#1c1a20"/>';
+ s+=h('wink')?'<path d="M116 121Q123 114 130 121" stroke="#1c1a20" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<ellipse cx="123" cy="119" rx="4.5" ry="3" fill="#1c1a20"/>';
+ s+=`<g stroke="#141418" stroke-width="6"><rect x="58" y="102" width="38" height="32" rx="13" fill="${h('lens')?'#4f9be6':'#cfe3f0'}" fill-opacity="${h('lens')?.6:.3}"/><rect x="104" y="102" width="38" height="32" rx="13" fill="${h('lens2')?'#f0a84f':'#cfe3f0'}" fill-opacity="${h('lens2')?.6:.3}"/></g>`;
+ s+=`<path d="M96 112Q100 107 104 112M58 110L44 108${h('temple')?'':'M142 110L156 108'}" stroke="#141418" stroke-width="4" fill="none"/><circle cx="62" cy="105" r="2.6" fill="#d9ad52"/><circle cx="138" cy="105" r="2.6" fill="#d9ad52"/>`;
+ if(!h('nose'))s+='<path d="M100 126Q95 140 102 143" stroke="#c48660" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ s+=h('mouth')?'<path d="M84 153Q100 172 116 153Z" fill="#7a3d2e"/>':'<path d="M86 159Q100 153 114 159" stroke="#7a3d2e" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(h('mustache'))s+='<path d="M84 150Q92 142 100 147Q108 142 116 150Q108 148 100 151Q92 148 84 150Z" fill="#1c1a20"/>';
+ if(h('tooth')&&!h('mouth'))s+='<rect x="96" y="156" width="8" height="7" rx="1.5" fill="#fff" stroke="#7a3d2e" stroke-width="1.2"/>';
+ if(h('bird'))s+='<path d="M180 122q5-6 10 0q5-6 10 0" stroke="#4a4552" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ if(!h('moon'))s+='<path d="M26 68a11 11 0 1 0 6 20a9 9 0 1 1 -6 -20Z" fill="#f2d260"/>';
+ if(h('mole'))s+='<circle cx="131" cy="146" r="3" fill="#3a2a22"/>';
+ if(h('cheek'))s+='<ellipse cx="64" cy="144" rx="10" ry="6" fill="#ef7f7f" opacity=".6"/>';
+ if(h('sweat'))s+='<path d="M164 56Q156 68 160 73Q164 78 168 73Q172 68 164 56Z" fill="#6cc0f0"/>';
+ return s+'<g class="ov"></g>'}
+let lv=0,diffs=[],found=new Set(),miss=0,hints=0,over=false;
+function pick(k){const out=[];for(const d of shuffle(POOL)){if(out.every(o=>Math.hypot(o[2]-d[2],o[3]-d[3])>o[4]+d[4]&&!(o[0]+d[0]).match(/^(lenslens2|lens2lens)$/)))out.push(d);if(out.length===k)break}return out}
+function lvBar(){const tot=ST.tot||0,t=TT.filter(r=>tot>=r[0]).pop(),nx=TT.find(r=>r[0]>tot);$('#lv').innerHTML=LV.map(([n,k],i)=>`<button class="btn ${i===lv?'on':''}" data-i="${i}">${n}（${k}こ）<small>${stars(ST[i]||0)}${ST['t'+i]?' ⏱'+ST['t'+i]+'びょう':''}</small></button>`).join('')+`<div style="width:100%;font-size:14px;opacity:.85">みつけた かず ${tot}こ ・ しょうごう「${t[1]}」${nx?`（あと ${nx[0]-tot}こ）`:''}</div>`;document.querySelectorAll('#lv .btn').forEach(b=>b.onclick=()=>{lv=+b.dataset.i;start()})}
+let T0=0;
+function start(){diffs=pick(LV[lv][1]);T0=Date.now();found=new Set();miss=0;hints=0;over=false;
+ const ch=new Set(diffs.map(d=>d[0])),side=Math.random()<.5;
+ $('#sa').innerHTML=face(side?ch:new Set());$('#sb').innerHTML=face(side?new Set():ch);lvBar();upd();$('#ms').innerHTML=''}
+function upd(){$('#nl').textContent=diffs.length-found.size;$('#mc').textContent=miss?`はずれ ${miss}かい`:'';$('#fd').innerHTML=diffs.filter(d=>found.has(d[0])).map(d=>`<span>✓ ${d[1]}</span>`).join('')}
+function mark(cls,x,y,r){document.querySelectorAll('.ov').forEach(g=>{const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.setAttribute('class',cls);n.style.transformOrigin=`${x}px ${y}px`;
+ n.innerHTML=cls==='miss'?`<path d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}" stroke="#d8452f" stroke-width="5" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="${cls==='hint'?'#f2a31f':'#2b9650'}" stroke-width="4.5"/>`;
+ g.appendChild(n);if(cls!=='hit')setTimeout(()=>n.remove(),1800)})}
+function tap(e){if(over)return;const sv=e.currentTarget,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());
+ const d=diffs.find(d=>!found.has(d[0])&&Math.hypot(d[2]-p.x,d[3]-p.y)<=d[4]+7);
+ if(d){found.add(d[0]);mark('hit',d[2],d[3],d[4]);upd();if(found.size===diffs.length)win()}
+ else{miss++;mark('miss',p.x,p.y);upd()}}
+function win(){over=true;const pen=miss+hints*2,s=pen<=1?3:pen<=4?2:1,sec=Math.round((Date.now()-T0)/1000),rec=!ST['t'+lv]||sec<ST['t'+lv];if(s>(ST[lv]||0))ST[lv]=s;if(rec)ST['t'+lv]=sec;ST.tot=(ST.tot||0)+diffs.length;save();lvBar();
+ $('#ms').innerHTML=`<span class="st">${stars(s)}</span><b>ぜんぶ みつけた！ パパも びっくり！</b><br><small>はずれ ${miss}かい・ヒント ${hints}かい・タイム ${sec}びょう${rec?'（さいそく きろく！）':''}</small><br><button class="btn pri" id="ag">つぎの もんだい</button>`;$('#ag').onclick=start}
+$('#sa').addEventListener('pointerdown',tap);$('#sb').addEventListener('pointerdown',tap);
+$('#hb').onclick=()=>{if(over)return;const d=diffs.find(d=>!found.has(d[0]));if(!d)return;hints++;mark('hint',d[2],d[3],d[4])};
+$('#nw').onclick=start;start();
+}
+</script>
+</body>
+</html>

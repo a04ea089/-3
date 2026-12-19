@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百人一首かるた</title>
+<meta name="claude:search" content="百人一首の かるた あそびと れんしゅう。よみあげを きいて ふだを とる（パパと たいせん）、おぼえる カード、したのく・きまりじ・さくしゃの 3つの クイズ。おぼえた うたは 100しゅ ずかんに たまる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* VOICE: たたみの へやで しずかに きく、はりつめた たのしさ。
+   IDEA: たたみの うえに ならべた とりふだ。よみあげを きいて すばやく とる。
+   PICTURE: みどりの ふちの とりふだが たたみに ならび、うえに よみふだの ことばが ながれる。
+   COLOUR and TYPE: たたみの きみどり、ふだの きなり、ふちの こいみどり、しゅいろの あいず。Klee One（ふでもじ ふう）＋Zen Maru Gothic。
+   LAYOUT: うえに タブ（とる／おぼえる）、まんなかに たたみ、したに ボタン。 */
+:root{color-scheme:light dark;--bg:light-dark(#f3ecd9,#1b1913);--tatami:light-dark(#cdbf86,#4a4528);--tat2:light-dark(#c1b278,#413c22);--fuda:#fbf6e6;--edge:#2f6b3f;--ink:light-dark(#2b2418,#f2ead6);--soft:light-dark(#6f6450,#b7ab90);--shu:#c8442f;--panel:light-dark(#fffaf0,#26231b);--line:light-dark(#e2d6bb,#3c372a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Klee One",serif;font-weight:600;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+[hidden]{display:none!important}
+.poem{font-family:"Klee One",serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--edge);color:#fff}
+.top h1{font-size:clamp(24px,4.4vw,34px)}
+.tabs{display:flex;gap:6px;background:#ffffff22;padding:4px;border-radius:99px}
+.tabs button{border:0;background:none;color:#fff;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:700}
+.tabs button.on{background:var(--fuda);color:var(--edge)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(12px,2.6vw,24px) max(4vw,14px) 28px}
+.grp{margin-bottom:16px}.grp h2{font-size:20px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:700;padding:6px 10px;line-height:1.3}
+.opt small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--edge);background:var(--edge);color:#fff}
+.opt[aria-pressed=true] small{color:#d8eadc}
+.go{display:block;width:min(100%,420px);margin:12px auto 0;min-height:62px;border:0;border-radius:99px;background:var(--shu);color:#fff;font-weight:700;font-size:22px;box-shadow:0 5px 0 #8f2e1f}
+.lead{color:var(--soft);margin:0 0 16px}
+</style>
+<header class="top"><h1>百人一首かるた</h1><nav class="tabs"><button class="on" data-tab="play">かるたを とる</button><button data-tab="learn">おぼえる</button><button data-tab="quiz">クイズ</button></nav></header>
+
+<main class="wrap">
+<!-- ===== せってい ===== -->
+<section id="setup">
+  <p class="lead">よみあげを きいて、した の く（しものく）が かいてある ふだを とろう。さいしょの なんもじかで どの うたか きまる「きまりじ」を おぼえると はやく とれるよ。</p>
+  <div class="grp"><h2>どの うたで あそぶ？</h2><div class="opts" id="oRange"></div></div>
+  <div class="grp"><h2>ならべる ふだの かず</h2><div class="opts" id="oN"></div></div>
+  <div class="grp"><h2>あいて</h2><div class="opts" id="oCpu"></div></div>
+  <div class="grp"><h2>よみあげ</h2><div class="opts" id="oVoice"></div></div>
+  <button class="go" id="go">はじめる</button>
+</section>
+
+<!-- ===== たたみ ===== -->
+<style>
+#game:not([hidden]){display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar .b{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;padding:0 14px}
+.score{display:flex;gap:8px;margin-inline-start:auto}
+.score span{border-radius:99px;padding:4px 14px;font-weight:700;background:var(--panel);border:2px solid var(--line);white-space:nowrap}
+.score .me{border-color:var(--edge)}.score .cpu{border-color:var(--shu)}
+.reader{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 16px;min-height:96px;display:grid;gap:2px}
+.reader .who{font-size:13px;color:var(--soft)}
+.reader .kami{font-size:clamp(22px,3.6vw,32px);letter-spacing:.06em;line-height:1.35;min-height:1.4em}
+.reader .kami b{color:var(--shu);font-weight:600}
+.reader .st{font-size:14px;color:var(--soft);min-height:1.4em}
+.tatami{background:repeating-linear-gradient(90deg,var(--tatami) 0 3px,var(--tat2) 3px 5px);border-radius:16px;padding:clamp(10px,2vw,18px);box-shadow:inset 0 0 0 6px #2f6b3f55}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(70px,10.5vw,104px),1fr));gap:clamp(8px,1.4vw,14px)}
+.fuda{aspect-ratio:5/7;border:0;border-radius:6px;background:var(--fuda);box-shadow:0 0 0 4px var(--edge),0 5px 0 4px #0003;display:grid;place-items:center;padding:6% 4%;color:#2b2418;transition:transform .12s,opacity .3s}
+.fuda .t{writing-mode:vertical-rl;font-family:"Klee One",serif;font-weight:600;font-size:clamp(13px,1.9vw,19px);line-height:1.5;letter-spacing:.04em;height:100%;text-align:start}
+.fuda:active{transform:scale(.96)}
+.fuda.ng{animation:ng .4s;box-shadow:0 0 0 4px var(--shu),0 5px 0 4px #0003}
+.fuda.got{box-shadow:0 0 0 5px #ffc21f,0 5px 0 4px #0003;transform:scale(1.06)}
+.fuda.cpu{box-shadow:0 0 0 5px var(--shu),0 5px 0 4px #0003;transform:scale(1.06)}
+.fuda.gone{visibility:hidden}
+@keyframes ng{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.full{text-align:center;font-size:15px;color:var(--soft);min-height:1.6em}
+</style>
+<section id="game" hidden>
+  <div class="bar"><button class="b" id="quit">← やめる</button><span id="left" style="color:var(--soft);font-size:14px"></span><button class="b" id="again1" title="もう いちど よむ">もう いちど よむ</button><div class="score" id="score"></div></div>
+  <div class="reader" aria-live="polite"><div class="who" id="who"></div><div class="kami poem" id="kami"></div><div class="st" id="st"></div></div>
+  <div class="tatami"><div class="cards" id="cards"></div></div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#result{text-align:center;padding-top:20px}
+#result h2{font-size:clamp(32px,6vw,48px);color:var(--shu);margin-bottom:10px}
+#result p{font-size:19px;margin:0 0 18px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:54px;padding:0 24px;border-radius:99px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:18px}
+.acts .main{background:var(--shu);border-color:var(--shu);color:#fff}
+</style>
+<section id="result" hidden><h2 id="rt"></h2><p id="rp"></p><div class="acts"><button class="main" id="again">もういちど</button><button id="toSetup">せっていに もどる</button></div></section>
+
+<!-- ===== おぼえる ===== -->
+<style>
+#learn{display:grid;gap:14px}
+.lbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lbar .b{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;padding:0 14px}
+.lbar .b.main{background:var(--edge);border-color:var(--edge);color:#fff}
+.lbar select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.fc{display:grid;gap:16px;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px)}
+@media(min-width:760px){.fc{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.fc .no{font-size:14px;color:var(--soft)}
+.fc .k{font-size:clamp(26px,4.6vw,40px);letter-spacing:.06em;line-height:1.4}
+.fc .k b{color:var(--shu);font-weight:600}
+.fc .s{font-size:clamp(22px,3.8vw,32px);letter-spacing:.06em;line-height:1.4;color:var(--edge)}
+.fc .s.hide{color:transparent;background:repeating-linear-gradient(90deg,var(--line) 0 1.1em,transparent 1.1em 1.3em);border-radius:6px}
+.fc .au{font-size:16px;color:var(--soft)}
+.fc .kmj{font-size:15px}
+.fc .fuda{width:clamp(110px,18vw,150px);margin:0 auto}
+.fc .fuda .t{font-size:clamp(17px,2.6vw,22px)}
+.note{font-size:13px;color:var(--soft)}
+</style>
+<section id="quiz" hidden>
+  <style>.qz{display:grid;gap:12px;max-width:760px;margin:0 auto}.qrg,.qty{display:flex;flex-wrap:wrap;gap:8px}.qrg button,.qty button{min-height:48px;border-radius:99px;border:2px solid #d9c9a8;background:#fffaf0;font:inherit;font-weight:800;padding:0 14px;color:#3b2a1a}.qrg button[aria-pressed=true]{background:#b4232a;color:#fff;border-color:#b4232a}
+  .qty button{min-height:64px;border-radius:16px;flex:1 1 180px;text-align:left;padding:8px 14px}.qty small{display:block;font-weight:500;font-size:13px;color:#7a6650}
+  .qk{font-size:clamp(20px,4vw,26px);font-weight:800;line-height:1.7;background:#fffaf0;border:2px solid #e6d6b8;border-radius:16px;padding:12px 16px}.qk b{color:#b4232a}
+  .qo{display:grid;gap:8px}.qo button{min-height:56px;border-radius:14px;border:3px solid #e6d6b8;background:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;padding:8px 14px;color:#3b2a1a}.qo button.ok{border-color:#2f9a50;background:#e3f7ec}.qo button.ng{border-color:#b4232a;opacity:.6}
+  .zk{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.zk span{aspect-ratio:1;display:grid;place-items:center;font-size:13px;border-radius:8px;background:#efe6d4;color:#9b8a70;font-weight:800}.zk .m{background:#b4232a;color:#fff}</style>
+  <div class="qz" id="qzBody"></div>
+</section>
+<section id="learn" hidden>
+  <div class="lbar"><select id="lRange" aria-label="はんい"></select><button class="b" id="lPrev">← まえ</button><button class="b main" id="lShow">しものくを みる</button><button class="b" id="lNext">つぎ →</button><button class="b" id="lRead">よみあげ</button><button class="b" id="lMix">まぜる</button></div>
+  <div class="fc" id="fc"></div>
+  <p class="note">かなは げんだいの よみかたで かいています（れい：「いほ」→「いお」）。あかい もじは きまりじ（その もじまで きけば どの うたか わかる ところ）の めやすです。</p>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RAW=`天智天皇|あきのたの かりほのいおの とまをあらみ|わがころもでは つゆにぬれつつ
+持統天皇|はるすぎて なつきにけらし しろたえの|ころもほすちょう あまのかぐやま
+柿本人麻呂|あしびきの やまどりのおの しだりおの|ながながしよを ひとりかもねん
+山部赤人|たごのうらに うちいでてみれば しろたえの|ふじのたかねに ゆきはふりつつ
+猿丸大夫|おくやまに もみじふみわけ なくしかの|こえきくときぞ あきはかなしき
+中納言家持|かささぎの わたせるはしに おくしもの|しろきをみれば よぞふけにける
+安倍仲麿|あまのはら ふりさけみれば かすがなる|みかさのやまに いでしつきかも
+喜撰法師|わがいおは みやこのたつみ しかぞすむ|よをうじやまと ひとはいうなり
+小野小町|はなのいろは うつりにけりな いたずらに|わがみよにふる ながめせしまに
+蝉丸|これやこの ゆくもかえるも わかれては|しるもしらぬも おうさかのせき
+参議篁|わたのはら やそしまかけて こぎいでぬと|ひとにはつげよ あまのつりぶね
+僧正遍昭|あまつかぜ くものかよいじ ふきとじよ|おとめのすがた しばしとどめん
+陽成院|つくばねの みねよりおつる みなのがわ|こいぞつもりて ふちとなりぬる
+河原左大臣|みちのくの しのぶもじずり たれゆえに|みだれそめにし われならなくに
+光孝天皇|きみがため はるののにいでて わかなつむ|わがころもでに ゆきはふりつつ
+中納言行平|たちわかれ いなばのやまの みねにおうる|まつとしきかば いまかえりこん
+在原業平朝臣|ちはやぶる かみよもきかず たつたがわ|からくれないに みずくくるとは
+藤原敏行朝臣|すみのえの きしによるなみ よるさえや|ゆめのかよいじ ひとめよくらん
+伊勢|なにわがた みじかきあしの ふしのまも|あわでこのよを すぐしてよとや
+元良親王|わびぬれば いまはたおなじ なにわなる|みをつくしても あわんとぞおもう
+素性法師|いまこんと いいしばかりに ながつきの|ありあけのつきを まちいでつるかな
+文屋康秀|ふくからに あきのくさきの しおるれば|むべやまかぜを あらしというらん
+大江千里|つきみれば ちぢにものこそ かなしけれ|わがみひとつの あきにはあらねど
+菅家|このたびは ぬさもとりあえず たむけやま|もみじのにしき かみのまにまに
+三条右大臣|なにしおわば おうさかやまの さねかずら|ひとにしられで くるよしもがな
+貞信公|おぐらやま みねのもみじば こころあらば|いまひとたびの みゆきまたなん
+中納言兼輔|みかのはら わきてながるる いずみがわ|いつみきとてか こいしかるらん
+源宗于朝臣|やまざとは ふゆぞさびしさ まさりける|ひとめもくさも かれぬとおもえば
+凡河内躬恒|こころあてに おらばやおらん はつしもの|おきまどわせる しらぎくのはな
+壬生忠岑|ありあけの つれなくみえし わかれより|あかつきばかり うきものはなし
+坂上是則|あさぼらけ ありあけのつきと みるまでに|よしののさとに ふれるしらゆき
+春道列樹|やまがわに かぜのかけたる しがらみは|ながれもあえぬ もみじなりけり
+紀友則|ひさかたの ひかりのどけき はるのひに|しずごころなく はなのちるらん
+藤原興風|たれをかも しるひとにせん たかさごの|まつもむかしの ともならなくに
+紀貫之|ひとはいさ こころもしらず ふるさとは|はなぞむかしの かににおいける
+清原深養父|なつのよは まだよいながら あけぬるを|くものいずこに つきやどるらん
+文屋朝康|しらつゆに かぜのふきしく あきののは|つらぬきとめぬ たまぞちりける
+右近|わすらるる みをばおもわず ちかいてし|ひとのいのちの おしくもあるかな
+参議等|あさじうの おののしのはら しのぶれど|あまりてなどか ひとのこいしき
+平兼盛|しのぶれど いろにいでにけり わがこいは|ものやおもうと ひとのとうまで
+壬生忠見|こいすちょう わがなはまだき たちにけり|ひとしれずこそ おもいそめしか
+清原元輔|ちぎりきな かたみにそでを しぼりつつ|すえのまつやま なみこさじとは
+権中納言敦忠|あいみての のちのこころに くらぶれば|むかしはものを おもわざりけり
+中納言朝忠|おうことの たえてしなくは なかなかに|ひとをもみをも うらみざらまし
+謙徳公|あわれとも いうべきひとは おもおえで|みのいたずらに なりぬべきかな
+曾禰好忠|ゆらのとを わたるふなびと かじをたえ|ゆくえもしらぬ こいのみちかな
+恵慶法師|やえむぐら しげれるやどの さびしきに|ひとこそみえね あきはきにけり
+源重之|かぜをいたみ いわうつなみの おのれのみ|くだけてものを おもうころかな
+大中臣能宣朝臣|みかきもり えじのたくひの よるはもえ|ひるはきえつつ ものをこそおもえ
+藤原義孝|きみがため おしからざりし いのちさえ|ながくもがなと おもいけるかな
+藤原実方朝臣|かくとだに えやはいぶきの さしもぐさ|さしもしらじな もゆるおもいを
+藤原道信朝臣|あけぬれば くるるものとは しりながら|なおうらめしき あさぼらけかな
+右大将道綱母|なげきつつ ひとりぬるよの あくるまは|いかにひさしき ものとかはしる
+儀同三司母|わすれじの ゆくすえまでは かたければ|きょうをかぎりの いのちともがな
+大納言公任|たきのおとは たえてひさしく なりぬれど|なこそながれて なおきこえけれ
+和泉式部|あらざらん このよのほかの おもいでに|いまひとたびの あうこともがな
+紫式部|めぐりあいて みしやそれとも わかぬまに|くもがくれにし よわのつきかな
+大弐三位|ありまやま いなのささはら かぜふけば|いでそよひとを わすれやはする
+赤染衛門|やすらわで ねなましものを さよふけて|かたぶくまでの つきをみしかな
+小式部内侍|おおえやま いくののみちの とおければ|まだふみもみず あまのはしだて
+伊勢大輔|いにしえの ならのみやこの やえざくら|きょうここのえに においぬるかな
+清少納言|よをこめて とりのそらねは はかるとも|よにおうさかの せきはゆるさじ
+左京大夫道雅|いまはただ おもいたえなん とばかりを|ひとづてならで いうよしもがな
+権中納言定頼|あさぼらけ うじのかわぎり たえだえに|あらわれわたる せぜのあじろぎ
+相模|うらみわび ほさぬそでだに あるものを|こいにくちなん なこそおしけれ
+前大僧正行尊|もろともに あわれとおもえ やまざくら|はなよりほかに しるひともなし
+周防内侍|はるのよの ゆめばかりなる たまくらに|かいなくたたん なこそおしけれ
+三条院|こころにも あらでうきよに ながらえば|こいしかるべき よわのつきかな
+能因法師|あらしふく みむろのやまの もみじばは|たつたのかわの にしきなりけり
+良暹法師|さびしさに やどをたちいでて ながむれば|いずこもおなじ あきのゆうぐれ
+大納言経信|ゆうされば かどたのいなば おとずれて|あしのまろやに あきかぜぞふく
+祐子内親王家紀伊|おとにきく たかしのはまの あだなみは|かけじやそでの ぬれもこそすれ
+権中納言匡房|たかさごの おのえのさくら さきにけり|とやまのかすみ たたずもあらなん
+源俊頼朝臣|うかりける ひとをはつせの やまおろしよ|はげしかれとは いのらぬものを
+藤原基俊|ちぎりおきし させもがつゆを いのちにて|あわれことしの あきもいぬめり
+法性寺入道前関白太政大臣|わたのはら こぎいでてみれば ひさかたの|くもいにまがう おきつしらなみ
+崇徳院|せをはやみ いわにせかるる たきがわの|われてもすえに あわんとぞおもう
+源兼昌|あわじしま かようちどりの なくこえに|いくよねざめぬ すまのせきもり
+左京大夫顕輔|あきかぜに たなびくくもの たえまより|もれいずるつきの かげのさやけさ
+待賢門院堀河|ながからん こころもしらず くろかみの|みだれてけさは ものをこそおもえ
+後徳大寺左大臣|ほととぎす なきつるかたを ながむれば|ただありあけの つきぞのこれる
+道因法師|おもいわび さてもいのちは あるものを|うきにたえぬは なみだなりけり
+皇太后宮大夫俊成|よのなかよ みちこそなけれ おもいいる|やまのおくにも しかぞなくなる
+藤原清輔朝臣|ながらえば またこのごろや しのばれん|うしとみしよぞ いまはこいしき
+俊恵法師|よもすがら ものおもうころは あけやらで|ねやのひまさえ つれなかりけり
+西行法師|なげけとて つきやはものを おもわする|かこちがおなる わがなみだかな
+寂蓮法師|むらさめの つゆもまだひぬ まきのはに|きりたちのぼる あきのゆうぐれ
+皇嘉門院別当|なにわえの あしのかりねの ひとよゆえ|みをつくしてや こいわたるべき
+式子内親王|たまのおよ たえなばたえね ながらえば|しのぶることの よわりもぞする
+殷富門院大輔|みせばやな おじまのあまの そでだにも|ぬれにぞぬれし いろはかわらず
+後京極摂政前太政大臣|きりぎりす なくやしもよの さむしろに|ころもかたしき ひとりかもねん
+二条院讃岐|わがそでは しおひにみえぬ おきのいしの|ひとこそしらね かわくまもなし
+鎌倉右大臣|よのなかは つねにもがもな なぎさこぐ|あまのおぶねの つなでかなしも
+参議雅経|みよしのの やまのあきかぜ さよふけて|ふるさとさむく ころもうつなり
+前大僧正慈円|おおけなく うきよのたみに おおうかな|わがたつそまに すみぞめのそで
+入道前太政大臣|はなさそう あらしのにわの ゆきならで|ふりゆくものは わがみなりけり
+権中納言定家|こぬひとを まつほのうらの ゆうなぎに|やくやもしおの みもこがれつつ
+従二位家隆|かぜそよぐ ならのおがわの ゆうぐれは|みそぎぞなつの しるしなりける
+後鳥羽院|ひともおし ひともうらめし あじきなく|よをおもうゆえに ものおもうみは
+順徳院|ももしきや ふるきのきばの しのぶにも|なおあまりある むかしなりけり`;
+const P=RAW.trim().split('\n').map((l,i)=>{const [au,k,s]=l.split('|');return{no:i+1,au,k,s,kk:k.replace(/ /g,''),ss:s.replace(/ /g,'')}});
+P.forEach(p=>{let L=1;while(P.some(q=>q!==p&&q.kk.startsWith(p.kk.slice(0,L))))L++;p.L=L});
+const kmjHTML=p=>{let n=0,out='';for(const ch of p.k){if(ch===' '){out+=' ';continue}out+=n<p.L?`<b>${ch}</b>`:ch;n++}return out};
+const fudaText=p=>{const s=p.ss;return [s.slice(0,5),s.slice(5,10),s.slice(10)].join('<br>')};
+
+const RANGES=[['1〜20','1〜20ばん',p=>p.no<=20],['21〜40','21〜40ばん',p=>p.no>20&&p.no<=40],['41〜60','41〜60ばん',p=>p.no>40&&p.no<=60],['61〜80','61〜80ばん',p=>p.no>60&&p.no<=80],['81〜100','81〜100ばん',p=>p.no>80],['1じ きまり','むすめふさほせ の 7しゅ',p=>p.L===1],['ぜんぶ','100しゅ',()=>true]];
+const NS=[6,10,16,24],CPUS=[['ひとりで','れんしゅう',0],['パパ よわい','ゆっくり とる',1],['パパ ふつう','きまりじで とる',2],['パパ つよい','すばやい！',3]];
+let cfg={r:0,n:1,cpu:1,voice:1};try{Object.assign(cfg,JSON.parse(localStorage.getItem('karutaCfg'))||{})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('karutaCfg',JSON.stringify(cfg))}catch(e){}};
+const opt=(g,i,on,t,s)=>`<button class="opt" data-g="${g}" data-v="${i}" aria-pressed="${on}">${t}<small>${s}</small></button>`;
+function drawSetup(){
+  $('#oRange').innerHTML=RANGES.map((r,i)=>opt('r',i,cfg.r==i,r[0],r[1])).join('');
+  $('#oN').innerHTML=NS.map((n,i)=>opt('n',i,cfg.n==i,n+'まい','')).join('');
+  $('#oCpu').innerHTML=CPUS.map((c,i)=>opt('cpu',i,cfg.cpu==i,c[0],c[1])).join('');
+  $('#oVoice').innerHTML=[['なし','もじだけ'],['あり','こえで よむ']].map((v,i)=>opt('voice',i,cfg.voice==i,v[0],v[1])).join('')}
+$('#setup').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;cfg[b.dataset.g]=+b.dataset.v;saveCfg();drawSetup()});
+
+/* ---------- よみあげ ---------- */
+const TTS='speechSynthesis' in window;
+function speak(t){if(!TTS||!cfg.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function hush(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
+let ac=null;function tone(fs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26);t+=.1})}catch(e){}}
+
+/* ---------- かるたを とる ---------- */
+let G=null,T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));const clearT=()=>{T.forEach(clearTimeout);T=[]};
+const CH=230;
+function start(){clearT();hush();
+  const pool=shuf(P.filter(RANGES[cfg.r][2]));const n=Math.min(NS[cfg.n],pool.length);
+  G={pool,slots:pool.splice(0,n),me:0,cpu:0,ote:0,cur:null,open:false,lock:0,total:n+pool.length,done:0};
+  show('game');drawCards();score();read()}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawCards(){$('#cards').innerHTML=G.slots.map((p,i)=>p?`<button class="fuda" data-i="${i}" aria-label="${p.ss}"><span class="t">${fudaText(p)}</span></button>`:`<button class="fuda gone" disabled></button>`).join('')}
+function score(){$('#score').innerHTML=`<span class="me">じぶん ${G.me}まい</span>`+(cfg.cpu?`<span class="cpu">パパ ${G.cpu}まい</span>`:'');$('#left').textContent=`のこり ${G.total-G.done}しゅ`}
+function read(){
+  const live=G.slots.filter(Boolean);if(!live.length)return finish();
+  const p=live[Math.floor(Math.random()*live.length)];G.cur=p;G.open=true;
+  $('#who').textContent='よみあげ……';$('#st').textContent=cfg.cpu?'パパより はやく とろう！':'しものくの ふだを さがそう';
+  const chars=[...p.k];let shown=0;$('#kami').textContent='';
+  later(()=>{speak(p.k+'、'+p.s)},350);
+  const tick=()=>{if(!G||G.cur!==p||!G.open)return;shown++;$('#kami').textContent=chars.slice(0,shown).join('');if(shown<chars.length)later(tick,CH)};later(tick,400);
+  if(cfg.cpu){const base=[0,5200,2200,900][cfg.cpu],kt=400+p.L*CH;later(()=>{if(G&&G.cur===p&&G.open)take(null,'cpu')},kt+base+Math.random()*[0,2500,1300,500][cfg.cpu])}}
+function take(i,who){
+  if(!G||!G.open)return;const p=G.cur;const idx=G.slots.indexOf(p);G.open=false;clearT();
+  const el=$(`.fuda[data-i="${idx}"]`);if(el)el.classList.add(who==='me'?'got':'cpu');
+  if(who==='me'){G.me++;tone([784,1047,1319])}else{G.cpu++;tone([392,330])}
+  G.done++;score();
+  $('#who').textContent=`${p.no}ばん　${p.au}`;$('#kami').innerHTML=kmjHTML(p)+'　'+p.s;
+  $('#st').textContent=who==='me'?'とった！ あかい もじが きまりじ':'パパに とられた！ あかい もじで きまるよ';
+  later(()=>{G.slots[idx]=G.pool.length?G.pool.shift():null;drawCards();read()},2600)}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.fuda');if(!b||!G||!G.open||b.disabled)return;
+  if(Date.now()<G.lock){$('#st').textContent='おてつきの あいだは まってね';return}
+  const p=G.slots[+b.dataset.i];
+  if(p===G.cur){hush();take(+b.dataset.i,'me')}
+  else{G.ote++;b.classList.remove('ng');void b.offsetWidth;b.classList.add('ng');tone([220]);G.lock=Date.now()+1500;$('#st').textContent='おてつき！ ちがう ふだだよ（1.5びょう まって）'}});
+$('#again1').onclick=()=>{if(G&&G.cur)speak(G.cur.k+'、'+G.cur.s)};
+function finish(){clearT();hush();
+  const t=cfg.cpu?(G.me>G.cpu?'かち！':G.me<G.cpu?'パパの かち':'ひきわけ'):'ぜんぶ とった！';
+  $('#rt').textContent=t;$('#rp').textContent=(cfg.cpu?`じぶん ${G.me}まい　パパ ${G.cpu}まい`:`${G.me}まい とったよ`)+`　おてつき ${G.ote}かい`;
+  show('result')}
+$('#quit').onclick=()=>{clearT();hush();G=null;show('setup')};
+$('#go').onclick=start;$('#again').onclick=start;$('#toSetup').onclick=()=>{G=null;show('setup')};
+
+/* ---------- おぼえる ---------- */
+let Lr={list:P.slice(),i:0,open:false};
+$('#lRange').innerHTML=RANGES.map((r,i)=>`<option value="${i}">${r[0]}（${r[1]}）</option>`).join('');$('#lRange').value='6';
+function drawFc(){const p=Lr.list[Lr.i];if(!p)return;
+  $('#fc').innerHTML=`<div><div class="no">${p.no}ばん　${Lr.i+1} / ${Lr.list.length}</div><div class="au">${p.au}</div><div class="k poem">${kmjHTML(p)}</div><div class="s poem ${Lr.open?'':'hide'}">${p.s}</div><div class="kmj">きまりじ：<b style="color:var(--shu)">${p.kk.slice(0,p.L)}</b>（${p.L}じ）</div></div>${Lr.open?`<div class="fuda" aria-hidden="true"><span class="t">${fudaText(p)}</span></div>`:''}`;
+  $('#lShow').textContent=Lr.open?'しものくを かくす':'しものくを みる'}
+$('#lRange').onchange=()=>{Lr.list=P.filter(RANGES[+$('#lRange').value][2]);Lr.i=0;Lr.open=false;drawFc()};
+$('#lPrev').onclick=()=>{Lr.i=(Lr.i-1+Lr.list.length)%Lr.list.length;Lr.open=false;drawFc()};
+$('#lNext').onclick=()=>{Lr.i=(Lr.i+1)%Lr.list.length;Lr.open=false;drawFc()};
+$('#lShow').onclick=()=>{Lr.open=!Lr.open;drawFc()};
+$('#lRead').onclick=()=>{const p=Lr.list[Lr.i];const v=cfg.voice;cfg.voice=1;speak(p.k+'、'+p.s);cfg.voice=v};
+$('#lMix').onclick=()=>{Lr.list=shuf(Lr.list);Lr.i=0;Lr.open=false;drawFc()};
+
+/* ---------- がめん ---------- */
+let tab='play';
+function show(k){$('#quiz').hidden=tab!=='quiz';$('#setup').hidden=!(tab==='play'&&k==='setup');$('#game').hidden=!(tab==='play'&&k==='game');$('#result').hidden=!(tab==='play'&&k==='result');$('#learn').hidden=tab!=='learn';window.scrollTo(0,0);show.k=k}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));if(G&&tab!=='play'){clearT();hush();G=null}if(tab==='learn'){show('setup');drawFc()}else if(tab==='quiz'){show('setup');qHome()}else show('setup')});
+/* ---------- クイズ ---------- */
+let QS={m:{},b:{}};try{Object.assign(QS,JSON.parse(localStorage.getItem('karutaQuiz'))||{})}catch(e){}
+const qSave=()=>{try{localStorage.setItem('karutaQuiz',JSON.stringify(QS))}catch(e){}};
+const QT=[['s','したのくを えらぶ','うえのくを よんで、つづく したのくは？'],['k','きまりじ クイズ','きまりじ（さいしょの なんもじか）だけで したのくを あてる'],['a','さくしゃ クイズ','この うたを よんだ ひとは だれ？']];
+let qr=0,Z=null;
+function qHome(){const n=Object.keys(QS.m).length;
+  $('#qzBody').innerHTML=`<h2 style="margin:0">クイズ</h2><p style="margin:0">はんいを えらんで、クイズに ちょうせん！ 1かいで せいかいした うたは ずかんに のるよ。</p>
+  <div class="qrg">${RANGES.map((r,i)=>`<button data-qr="${i}" aria-pressed="${i==qr}">${r[0]}</button>`).join('')}</div>
+  <div class="qty">${QT.map(t=>`<button data-qt="${t[0]}">${t[1]} ${'★'.repeat(QS.b[t[0]+qr]||0)}${'☆'.repeat(3-(QS.b[t[0]+qr]||0))}<small>${t[2]}</small></button>`).join('')}</div>
+  <h3 style="margin:8px 0 0">📜 100しゅ ずかん　${n} / 100 ${n>=100?'🏆':n>=50?'🥈':n>=20?'🥉':''}</h3><div class="zk">${P.map(p=>`<span class="${QS.m[p.no]?'m':''}" title="${p.au}">${p.no}</span>`).join('')}</div>`}
+function qStart(t){const pool=P.filter(RANGES[qr][2]);Z={t,qs:shuf(pool).slice(0,Math.min(10,pool.length)),i:0,ok:0,tries:0,lock:false,pool};qAsk()}
+function qAsk(){const p=Z.qs[Z.i];Z.tries=0;Z.lock=false;const others=shuf(P.filter(x=>x!==p)).slice(0,3),o=shuf([p,...others]);Z.o=o;
+  const head=Z.t==='k'?`<div class="qk">きまりじ：<b>${[...p.kk].slice(0,p.L).join('')}</b>……</div>`:`<div class="qk">${kmjHTML(p)}</div>`;
+  $('#qzBody').innerHTML=`<p style="margin:0;font-weight:800">${QT.find(x=>x[0]===Z.t)[1]}　${Z.i+1} / ${Z.qs.length}　せいかい ${Z.ok}</p>${head}<p style="margin:0">${Z.t==='a'?'この うたを よんだ ひとは？':'つづく したのくは？'}</p><div class="qo">${o.map((x,i)=>`<button data-qa="${i}">${Z.t==='a'?x.au:x.s}</button>`).join('')}</div><p id="qmsg" style="min-height:1.6em;font-weight:800;margin:0"></p>`;
+  speak(Z.t==='k'?[...p.kk].slice(0,p.L).join(''):p.k)}
+$('#qzBody').addEventListener('click',e=>{const r=e.target.closest('[data-qr]');if(r){qr=+r.dataset.qr;qHome();return}const t=e.target.closest('[data-qt]');if(t){qStart(t.dataset.qt);return}
+  if(e.target.closest('#qBack')){qHome();return}if(e.target.closest('#qAgain')){qStart(Z.t);return}
+  const b=e.target.closest('[data-qa]');if(!b||!Z||Z.lock||b.disabled)return;const p=Z.qs[Z.i],x=Z.o[+b.dataset.qa];
+  if(x===p){if(!Z.tries){Z.ok++;QS.m[p.no]=1;qSave()}Z.lock=true;b.classList.add('ok');$('#qmsg').innerHTML=`せいかい！ ${p.no}ばん ${p.au}`;tone([784,1047]);speak(p.s);setTimeout(qNext,2200)}
+  else{Z.tries++;b.classList.add('ng');b.disabled=true;tone([220]);if(Z.tries>=2){Z.lock=true;document.querySelectorAll('#qzBody [data-qa]').forEach((y,i)=>{if(Z.o[i]===p)y.classList.add('ok')});$('#qmsg').textContent=`こたえ：${Z.t==='a'?p.au:p.s}`;setTimeout(qNext,2600)}else $('#qmsg').textContent='ちがうよ。もう いちど'}});
+function qNext(){Z.i++;if(Z.i<Z.qs.length){qAsk();return}const n=Z.qs.length,s=Z.ok>=n?3:Z.ok>=n*.7?2:Z.ok>=n*.4?1:0,k=Z.t+qr;if(s>(QS.b[k]||0)){QS.b[k]=s;qSave()}
+  $('#qzBody').innerHTML=`<h2 style="margin:0">${'★'.repeat(s)}${'☆'.repeat(3-s)}</h2><p style="font-size:20px;font-weight:800;margin:0">${n}もん ちゅう ${Z.ok}もん いっかいで せいかい！</p><p style="margin:0">ずかんの うた：${Object.keys(QS.m).length} / 100</p><div class="qrg"><button id="qAgain" aria-pressed="true">もういちど</button><button id="qBack">クイズの メニュー</button></div>`;tone([523,659,784,1047])}
+drawSetup();drawFc();show('setup');
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

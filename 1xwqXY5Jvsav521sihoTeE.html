@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="えいごたんけん">
+<title>えいご たんけん</title>
+<meta name="claude:search" content="小さな子ども向けの英語あそび。アメリカ英語の読み上げを聞いて、絵を見ながら単語を覚え、聞こえたものを選ぶクイズで星を集める。どうぶつ・たべもの・いろ・かず・のりもの・からだ・きもち・てんき・かぞく・やさい・うみの いきもの・スポーツ・おうちの ものなど14テーマ、60びょう ききとり チャレンジ、ことば ずかん、称号、英語で答える さんすう（たしざん・ひきざん・かけざん・How many?）。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: きいて、えらんで、まねして いう。まちがえても すぐ もう1かい
+   IDEA: えいごの ことばを あつめる たんけん。きく → えを えらぶ
+   PICTURE: おおきな「きく」ボタンと 4まいの えカード。えいごは Fredoka で おおきく
+   COLOUR and TYPE: あさの そら色の 地、オレンジの きくボタン、ほしの 黄色／Fredoka＋M PLUS Rounded 1c
+   LAYOUT: テーマ いちらん → おぼえる（カード）/ クイズ（4たく）/ えいごで さんすう（すうじボタン） */
+:root{color-scheme:light dark;--bg:light-dark(#fff7ec,#1b1610);--card:light-dark(#fff,#2a2219);--ink:light-dark(#2b2118,#f6ede2);--soft:light-dark(#6e5f50,#c3b3a1);--line:light-dark(#f0dcc4,#4a3b2b);--or:light-dark(#f27b1f,#ff9a45);--grn:light-dark(#2b9650,#53c879);--red:light-dark(#d93a32,#ff6a5e);--blu:light-dark(#2a6fd1,#6ea9ff);--yel:#ffbd1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.en{font-family:Fredoka,"M PLUS Rounded 1c",sans-serif;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,30px) max(4vw,14px) 40px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.15)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:clamp(32px,6vw,48px);flex:1}
+.top h1 span{color:var(--or)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--yel);font-size:22px;line-height:1}
+.icon{min-width:44px;min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.icon[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+</style>
+<header class="top">
+  <h1>えいご <span>たんけん</span></h1>
+  <span class="pill"><b>★</b><span id="total">0</span></span>
+  <button class="icon" id="txt" aria-pressed="true">もじ あり</button>
+</header>
+<p id="noVoice" class="pill" style="white-space:normal" hidden>このブラウザでは よみあげが つかえないので、えいごの もじを みて あそんでね。</p>
+
+<!-- ===== ホーム ===== -->
+<style>
+.lead{font-size:19px;color:var(--soft);margin:0 0 14px}
+.sec{font-size:22px;margin:22px 0 10px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.cat{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:8px}
+.cat .pv{font-size:40px;line-height:1.1;letter-spacing:4px;min-height:46px}
+.cat h2{font-size:19px}
+.cat .stars{color:var(--line);font-size:20px;letter-spacing:2px;line-height:1}
+.cat .stars i{font-style:normal;color:var(--yel)}
+.cat .btns{display:flex;gap:8px}
+.cat .btns button{flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.cat .btns .q{background:var(--or);border-color:var(--or);color:#fff}
+.note{margin-top:24px;font-size:14px;color:var(--soft);line-height:1.7}
+</style>
+<section id="home">
+  <p class="lead">「おぼえる」で ことばを きいて まねして いってみよう。「クイズ」で きこえた ものを えらんで ほしを あつめよう！</p>
+  <div class="cats" id="cats"></div>
+  <h2 class="sec">チャレンジ</h2>
+  <div class="cats" id="chal"></div>
+  <h2 class="sec">えいごで さんすう</h2>
+  <div class="cats" id="maths"></div>
+  <p class="note">おうちのかたへ：はつおんは iPad の よみあげ きのう（アメリカえいご）を つかいます。おとが でないときは、iPad の おとの おおきさと、サイレントモードに なっていないかを たしかめてください。クイズは 8もん、1かいめで せいかいした かずで ほし（8→★3、6→★2、4→★1）。</p>
+</section>
+
+<!-- ===== おぼえる ===== -->
+<style>
+#learn{text-align:center}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;text-align:left}
+.bar h2{font-size:20px;flex:1}
+.bar .cnt{font-weight:800;color:var(--soft);white-space:nowrap}
+.fc{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:24px 16px;max-width:560px;margin:0 auto;display:grid;gap:6px;justify-items:center}
+.pic{display:grid;place-items:center;min-height:160px}
+.em{font-size:clamp(100px,22vw,150px);line-height:1}
+.dg{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(90px,20vw,140px);line-height:1;color:var(--blu)}
+.cs{width:clamp(110px,24vw,150px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -10px 0 #0002,0 0 0 4px var(--line)}
+.fc .word{font-size:clamp(44px,9vw,68px);line-height:1.1}
+.fc .ja{font-size:20px;color:var(--soft)}
+.nav{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.nav button{min-height:60px;min-width:84px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:22px}
+.say{background:var(--or)!important;border-color:var(--or)!important;color:#fff;padding:0 26px}
+</style>
+<section id="learn" hidden>
+  <div class="bar"><button class="icon" id="lb">← もどる</button><h2 id="lt"></h2><span class="cnt" id="lc"></span></div>
+  <div class="fc" id="fc"></div>
+  <div class="nav"><button id="prev" aria-label="まえ">←</button><button class="say" id="lsay">もういちど きく</button><button id="nxt" aria-label="つぎ">→</button></div>
+</section>
+
+<!-- ===== クイズ ===== -->
+<style>
+.listen{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 16px}
+.big{width:clamp(120px,24vw,150px);aspect-ratio:1;border-radius:50%;border:0;background:var(--or);color:#fff;font-weight:800;font-size:22px;box-shadow:0 8px 0 light-dark(#c25c10,#c6702c);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 light-dark(#c25c10,#c6702c)}
+.big svg{display:block;margin:0 auto 4px}
+.qword{font-size:clamp(36px,7vw,56px);line-height:1.1;min-height:1.1em}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin:0 auto}
+@media (orientation:landscape) and (min-width:900px){.choices{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}}
+.ch{background:var(--card);border:4px solid var(--line);border-radius:22px;min-height:150px;display:grid;place-items:center;padding:10px;transition:transform .1s}
+.ch:active{transform:scale(.97)}
+.ch .em{font-size:clamp(70px,13vw,96px)}
+.ch .dg{font-size:clamp(60px,12vw,90px)}
+.ch .cs{width:clamp(80px,16vw,104px)}
+.ch.ok{border-color:var(--grn);background:light-dark(#e3f6e8,#1f3a27);animation:pop .45s}
+.ch.ng{opacity:.35}
+.msg{text-align:center;font-size:22px;font-weight:800;min-height:36px;margin:12px 0 0}
+.msg.ok{color:var(--grn)}.msg.ng{color:var(--red)}
+</style>
+<section id="quiz" hidden>
+  <div class="bar"><button class="icon" id="qb">← もどる</button><h2 id="qt"></h2><span class="cnt" id="qc"></span></div>
+  <div class="listen"><button class="big" id="qsay"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><path d="M4 14h8l11-9v30l-11-9H4z" fill="#fff"/><path d="M30 12q5 8 0 16M35 7q9 13 0 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>きく</button><div class="qword en" id="qw"></div></div>
+  <div class="choices" id="ch"></div>
+  <p class="msg" id="qm" aria-live="polite"></p>
+</section>
+
+<!-- ===== えいごで さんすう ===== -->
+<style>
+.game{display:block}
+@media (orientation:landscape) and (min-width:900px){.wrap{max-width:1200px}.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}}
+.mq{text-align:center;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px 14px}
+.mq .en{font-size:clamp(30px,6vw,48px);line-height:1.2}
+.mq .eq{font-size:clamp(40px,9vw,68px);font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.ans{display:inline-block;min-width:1.8em;border-bottom:6px solid var(--or);color:var(--or)}
+.ans.ok{color:var(--grn);border-color:var(--grn)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px;margin:16px auto 0}
+.pad button{min-height:62px;border-radius:18px;border:0;background:var(--card);font-size:30px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.pad .go{background:var(--or);color:#fff;box-shadow:0 5px 0 light-dark(#c25c10,#c6702c);font-size:22px}
+.pad .del{font-size:20px}
+</style>
+<section id="math" hidden>
+  <div class="bar"><button class="icon" id="mb">← もどる</button><h2 id="mt"></h2><span class="cnt" id="mc"></span></div>
+  <div class="game">
+    <div>
+      <div class="listen"><button class="big" id="msay"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><path d="M4 14h8l11-9v30l-11-9H4z" fill="#fff"/><path d="M30 12q5 8 0 16M35 7q9 13 0 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>きく</button></div>
+      <div class="mq"><div class="en" id="mw"></div><div class="eq" id="me"></div></div>
+      <p class="msg" id="mm" aria-live="polite"></p>
+    </div>
+    <div class="pad" id="pad"></div>
+  </div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:10px}
+.stars3{font-size:clamp(64px,16vw,110px);letter-spacing:8px;line-height:1.1;color:var(--line)}
+.stars3 i{font-style:normal;color:var(--yel);display:inline-block;animation:pop .5s backwards}
+.stars3 i:nth-child(2){animation-delay:.25s}.stars3 i:nth-child(3){animation-delay:.5s}
+#done h2{font-size:clamp(30px,6vw,44px);margin:6px 0}
+#done p{font-size:20px;margin:4px 0 18px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 24px;border-radius:99px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:19px}
+.acts .main{background:var(--or);border-color:var(--or);color:#fff}
+</style>
+<section id="done" hidden>
+  <div class="stars3" id="ds"></div>
+  <h2 id="dt"></h2>
+  <p id="dp"></p>
+  <div class="acts"><button class="main" id="again">もういちど</button><button id="dh">いちらんへ</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const E=(en,e,ja)=>({en,ja,say:en,pic:`<span class="em">${e}</span>`});
+const C=(en,c,ja)=>({en,ja,say:en,pic:`<span class="cs" style="background:${c}"></span>`});
+const CATS=[
+ {id:'ani',n:'どうぶつ',pv:'🐶🐱🦁',w:[E('dog','🐶','いぬ'),E('cat','🐱','ねこ'),E('rabbit','🐰','うさぎ'),E('bird','🐦','とり'),E('fish','🐟','さかな'),E('lion','🦁','ライオン'),E('elephant','🐘','ぞう'),E('monkey','🐵','さる'),E('bear','🐻','くま'),E('frog','🐸','かえる')]},
+ {id:'food',n:'たべもの',pv:'🍎🍌🍰',w:[E('apple','🍎','りんご'),E('banana','🍌','バナナ'),E('orange','🍊','オレンジ'),E('grapes','🍇','ぶどう'),E('strawberry','🍓','いちご'),E('bread','🍞','パン'),E('rice','🍚','ごはん'),E('egg','🥚','たまご'),E('milk','🥛','ぎゅうにゅう'),E('cake','🍰','ケーキ')]},
+ {id:'col',n:'いろ',pv:'<span style="color:#e53935">●</span><span style="color:#1e88e5">●</span><span style="color:#fdd835">●</span>',w:[C('red','#e53935','あか'),C('blue','#1e88e5','あお'),C('yellow','#fdd835','きいろ'),C('green','#43a047','みどり'),C('pink','#f48fb1','ピンク'),C('orange','#fb8c00','オレンジ'),C('purple','#8e24aa','むらさき'),C('black','#222','くろ'),C('white','#fff','しろ'),C('brown','#795548','ちゃいろ')]},
+ {id:'num',n:'かず 1〜20',pv:'<span class="en" style="color:var(--blu)">1 2 3</span>',w:NUM.slice(1).map((s,i)=>({en:s,ja:String(i+1),say:s,pic:`<span class="dg">${i+1}</span>`}))},
+ {id:'veh',n:'のりもの',pv:'🚗🚃🚀',w:[E('car','🚗','くるま'),E('bus','🚌','バス'),E('train','🚃','でんしゃ'),E('bike','🚲','じてんしゃ'),E('airplane','✈️','ひこうき'),E('ship','🚢','ふね'),E('rocket','🚀','ロケット'),E('taxi','🚕','タクシー'),E('truck','🚚','トラック'),E('helicopter','🚁','ヘリコプター')]},
+ {id:'adv',n:'たんけんの ことば',pv:'⛏️💎🌳',w:[E('tree','🌳','き'),E('rock','🪨','いわ'),E('house','🏠','いえ'),E('pickaxe','⛏️','つるはし'),E('jewel','💎','ほうせき'),E('fire','🔥','ひ'),E('water','💧','みず'),E('sun','☀️','たいよう'),E('moon','🌙','つき'),E('star','⭐','ほし')]},
+ {id:'abc',n:'ABC',pv:'<span class="en" style="color:var(--or)">A B C</span>',w:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L=>({en:L+' '+L.toLowerCase(),ja:'',say:L=='A'?'ay':L,pic:`<span class="dg">${L}</span>`}))}
+ ,{id:'body',n:'からだ',pv:'👀👂👃',w:[E('eye','👁️','め'),E('ear','👂','みみ'),E('nose','👃','はな'),E('mouth','👄','くち'),E('hand','✋','て'),E('foot','🦶','あし'),E('leg','🦵','あし（ひざから うえ も）'),E('tooth','🦷','は'),E('hair','💇','かみの け'),E('face','🙂','かお')]}
+ ,{id:'feel',n:'きもち',pv:'😄😢😡',w:[E('happy','😄','うれしい'),E('sad','😢','かなしい'),E('angry','😡','おこってる'),E('sleepy','😪','ねむい'),E('hungry','🤤','おなか ぺこぺこ'),E('scared','😱','こわい'),E('surprised','😲','びっくり'),E('hot','🥵','あつい'),E('cold','🥶','さむい'),E('sick','🤒','ぐあいが わるい')]}
+ ,{id:'wea',n:'てんき・きせつ',pv:'☀️☔⛄',w:[E('sunny','☀️','はれ'),E('rainy','🌧️','あめ'),E('cloudy','☁️','くもり'),E('snowy','🌨️','ゆき'),E('windy','🌬️','かぜが つよい'),E('rainbow','🌈','にじ'),E('spring','🌸','はる'),E('summer','🏖️','なつ'),E('fall','🍂','あき'),E('winter','⛄','ふゆ')]}
+ ,{id:'fam',n:'かぞく',pv:'👨👩👶',w:[E('father','👨','おとうさん'),E('mother','👩','おかあさん'),E('brother','👦','おにいさん・おとうと'),E('sister','👧','おねえさん・いもうと'),E('baby','👶','あかちゃん'),E('grandfather','👴','おじいさん'),E('grandmother','👵','おばあさん'),E('family','👪','かぞく')]}
+ ,{id:'veg',n:'やさい',pv:'🥕🍅🥦',w:[E('carrot','🥕','にんじん'),E('tomato','🍅','トマト'),E('potato','🥔','じゃがいも'),E('onion','🧅','たまねぎ'),E('corn','🌽','とうもろこし'),E('cucumber','🥒','きゅうり'),E('mushroom','🍄','きのこ'),E('eggplant','🍆','なす'),E('pumpkin','🎃','かぼちゃ'),E('broccoli','🥦','ブロッコリー')]}
+ ,{id:'sea',n:'うみの いきもの',pv:'🐬🐙🦀',w:[E('dolphin','🐬','イルカ'),E('whale','🐳','くじら'),E('octopus','🐙','たこ'),E('crab','🦀','かに'),E('shark','🦈','さめ'),E('turtle','🐢','かめ'),E('penguin','🐧','ペンギン'),E('jellyfish','🪼','くらげ'),E('shrimp','🦐','えび'),E('seal','🦭','あざらし')]}
+ ,{id:'spo',n:'スポーツ・あそび',pv:'⚽🏀🎾',w:[E('soccer','⚽','サッカー'),E('baseball','⚾','やきゅう'),E('basketball','🏀','バスケットボール'),E('tennis','🎾','テニス'),E('swimming','🏊','すいえい'),E('skiing','⛷️','スキー'),E('running','🏃','かけっこ'),E('dance','💃','ダンス'),E('jump rope','🪢','なわとび'),E('kite','🪁','たこあげ')]}
+ ,{id:'home',n:'おうちの もの',pv:'📚✏️🕰️',w:[E('book','📕','ほん'),E('pencil','✏️','えんぴつ'),E('bag','🎒','かばん'),E('chair','🪑','いす'),E('bed','🛏️','ベッド'),E('clock','🕰️','とけい'),E('cup','☕','コップ・カップ'),E('ball','⚽','ボール'),E('hat','👒','ぼうし'),E('shoes','👟','くつ'),E('umbrella','☂️','かさ'),E('key','🔑','かぎ')]}
+];
+const CNT=[['🍎','apple','apples'],['🐶','dog','dogs'],['⭐','star','stars'],['🚗','car','cars'],['🐟','fish','fish'],['🎈','balloon','balloons'],['🍓','strawberry','strawberries'],['🌸','flower','flowers'],['🐤','chick','chicks']];
+const MATH=[
+ {id:'m1',n:'たしざん',ex:'two plus three',g:()=>{const a=R(1,9),b=R(1,10-a);return[a,'plus','+',b,a+b]}},
+ {id:'m2',n:'ひきざん',ex:'eight minus five',g:()=>{const a=R(2,10),b=R(1,a);return[a,'minus','−',b,a-b]}},
+ {id:'m3',n:'20までの たしざん',ex:'twelve plus six',g:()=>{const a=R(5,15),b=R(2,20-a);return[a,'plus','+',b,a+b]}},
+ {id:'m4',n:'かけざん',ex:'four times five',g:()=>{const a=R(2,9),b=R(2,9);return[a,'times','×',b,a*b]}},
+ {id:'m5',n:'いくつ ある？',ex:'How many apples?',g:()=>{const it=CNT[R(0,CNT.length-1)],n=R(1,12);return[n,'count',it[0],it[2],n,it[1]]}}
+];
+const KEY='eigo-tanken-v1';
+let S={best:{},text:false,got:{},ta:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+S.got=S.got||{};S.ta=S.ta||0;
+const ALLW=CATS.filter(c=>c.id!=='abc').flatMap((c,ci)=>c.w.map(w=>({w,ci:CATS.indexOf(c)})));
+const RANKS=[[0,'たんけん みならい'],[10,'たんけんたい'],[25,'えいご たんけんか'],[45,'ことばの ハンター'],[65,'えいご マスター']];
+let TI=null;const stopT=()=>{if(TI){clearInterval(TI);TI=null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---- よみあげ ---- */
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));V=vs.find(v=>/Samantha|Google US|Aria|Jenny/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}else{$('#noVoice').hidden=false}
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25);t+=.11})}catch(e){}};
+const showText=()=>!TTS||S.text;
+const setTxt=()=>{$('#txt').setAttribute('aria-pressed',S.text);$('#txt').textContent=S.text?'もじ あり':'もじ なし'};
+
+const st=n=>'<i>'+'★'.repeat(n)+'</i>'+'★'.repeat(3-n);
+const drawHome=()=>{
+  $('#cats').innerHTML=CATS.map((c,i)=>`<div class="cat"><div class="pv">${c.pv}</div><h2>${c.n}</h2><span class="stars">${st(S.best[c.id]||0)}</span><div class="btns"><button data-l="${i}">おぼえる</button><button class="q" data-q="${i}">クイズ</button></div></div>`).join('');
+  $('#maths').innerHTML=MATH.map((m,i)=>`<div class="cat"><div class="pv en" style="font-size:20px;letter-spacing:0">${m.ex}</div><h2>${m.n}</h2><span class="stars">${st(S.best[m.id]||0)}</span><div class="btns"><button class="q" data-m="${i}">チャレンジ</button></div></div>`).join('');
+  const tot=Object.values(S.best).reduce((a,b)=>a+b,0),rk=RANKS.filter(r=>tot>=r[0]).pop(),nx=RANKS.find(r=>r[0]>tot),ng=ALLW.filter(x=>S.got[x.w.en]).length;
+  $('#total').textContent=tot;
+  $('#chal').innerHTML=`<div class="cat"><div class="pv">⏱️🎧</div><h2>60びょう ききとり</h2><span class="stars">さいこう ${S.ta}こ</span><div class="btns"><button class="q" data-ta="1">スタート</button></div></div>
+  <div class="cat"><div class="pv">📖</div><h2>ことば ずかん</h2><span class="stars" style="color:inherit;font-size:16px;letter-spacing:0">${ng} / ${ALLW.length}　${ng>=ALLW.length?'🏆':ng>=80?'🥇':ng>=40?'🥈':ng>=15?'🥉':''}</span><div style="font-size:22px;line-height:1.4;word-break:break-all">${ALLW.map(x=>S.got[x.w.en]?(x.w.pic.match(/class="em">([^<]*)</)||[])[1]||'●':'<span style="opacity:.18">●</span>').join('')}</div></div>
+  <div class="cat"><div class="pv">🏅</div><h2>しょうごう</h2><span class="stars" style="color:inherit;font-size:18px;letter-spacing:0">${rk[1]}</span><p style="margin:0;font-size:14px">${nx?`あと ★${nx[0]-tot}で「${nx[1]}」`:'さいこうの しょうごう！'}</p></div>`;
+};
+const show=k=>{for(const s of ['home','learn','quiz','math','done'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+
+/* ---- おぼえる ---- */
+let Lc=null,Li=0;
+const lDraw=(speak=true)=>{const w=Lc.w[Li];$('#fc').innerHTML=`<div class="pic">${w.pic}</div><div class="word en">${w.en}</div><div class="ja">${w.ja}</div>`;$('#lc').textContent=`${Li+1} / ${Lc.w.length}`;if(speak)say(w.say)};
+const learn=i=>{Lc=CATS[i];Li=0;$('#lt').textContent='おぼえる：'+Lc.n;show('learn');lDraw()};
+$('#prev').onclick=()=>{Li=(Li+Lc.w.length-1)%Lc.w.length;lDraw()};
+$('#nxt').onclick=()=>{Li=(Li+1)%Lc.w.length;lDraw()};
+$('#lsay').onclick=()=>say(Lc.w[Li].say);
+$('#fc').onclick=()=>say(Lc.w[Li].say);
+
+/* ---- クイズ ---- */
+const PRAISE=['Great!','Good job!','Perfect!','Nice!','Excellent!'];
+let G=null;
+const quiz=i=>{const c=CATS[i],qs=shuf(c.w).slice(0,8);G={type:'q',ci:i,id:c.id,qs,i:0,first:0,tries:0,lock:false};$('#qt').textContent='クイズ：'+c.n;show('quiz');qAsk()};
+const qAsk=()=>{
+  const t=G.qs[G.i],c=G.ta?CATS[ALLW.find(x=>x.w===t).ci]:CATS[G.ci];G.tries=0;G.lock=false;
+  G.ch=shuf([t,...shuf(c.w.filter(w=>w!==t)).slice(0,3)]);
+  if(!G.ta)$('#qc').textContent=`${G.i+1} / ${G.qs.length}`;
+  $('#qw').textContent=showText()?t.en:'';
+  $('#ch').innerHTML=G.ch.map((w,k)=>`<button class="ch" data-k="${k}" aria-label="${w.ja||w.en}">${w.pic}</button>`).join('');
+  $('#qm').textContent='きこえた ものを えらんでね';$('#qm').className='msg';
+  say(t.say);
+};
+$('#qsay').onclick=()=>say(G.qs[G.i].say);
+$('#ch').addEventListener('click',e=>{
+  const b=e.target.closest('.ch');if(!b||G.lock||b.classList.contains('ng'))return;
+  const t=G.qs[G.i],w=G.ch[+b.dataset.k],m=$('#qm');
+  if(w===t){if(G.tries==0){G.first++;if(!S.got[t.en]){S.got[t.en]=1;save()}}b.classList.add('ok');G.lock=true;const p=PRAISE[R(0,4)];m.innerHTML=`<span class="en">${p}</span>　${t.en}${t.ja?'＝'+t.ja:''}`;m.className='msg ok';tone([784,1047]);setTimeout(()=>say(p),250);qNext(1300)}
+  else{G.tries++;b.classList.add('ng','shake');tone([220]);say(w.say);
+    if(G.tries<2){m.textContent='ちがうよ。もう いちど きいてみよう';m.className='msg ng'}
+    else{G.lock=true;const k=G.ch.indexOf(t);$(`.ch[data-k="${k}"]`).classList.add('ok');m.innerHTML=`こたえは <span class="en">${t.en}</span>${t.ja?'（'+t.ja+'）':''}`;m.className='msg ng';setTimeout(()=>say(t.say),900);qNext(2400)}}
+});
+const qNext=ms=>{const g=G;setTimeout(()=>{if(G!==g||g.fin)return;G.i++;if(G.i<G.qs.length)qAsk();else finish()},g.ta?Math.min(ms,900):ms)};
+const ta=()=>{stopT();G={type:'q',ta:1,id:'ta',qs:shuf(ALLW.map(x=>x.w)),i:0,first:0,tries:0,lock:false,end:Date.now()+60000};$('#qt').textContent='60びょう ききとり';show('quiz');
+  const tick=()=>{if(!G||!G.ta)return stopT();const l=Math.max(0,Math.ceil((G.end-Date.now())/1000));$('#qc').textContent=`のこり ${l}びょう ・ ${G.first}こ`;if(l<=0){stopT();G.lock=true;finish()}};TI=setInterval(tick,250);tick();qAsk()};
+
+/* ---- えいごで さんすう ---- */
+const math=i=>{const m=MATH[i],qs=[],seen=new Set();let g=0;while(qs.length<8&&g++<200){const q=m.g(),k=q.join();if(!seen.has(k)||g>150){seen.add(k);qs.push(q)}}G={type:'m',mi:i,id:m.id,qs,i:0,first:0,tries:0,inp:'',lock:false};$('#mt').textContent='えいごで さんすう：'+m.n;show('math');mAsk()};
+const mText=q=>q[1]==='count'?`How many ${q[3]}?`:`What is ${NUM[q[0]]} ${q[1]} ${NUM[q[3]]}?`;
+const aText=q=>q[1]==='count'?`${NUM[q[4]]} ${q[4]===1?q[5]:q[3]}!`:`${NUM[q[0]]} ${q[1]} ${NUM[q[3]]} is ${q[4]}`;
+const mAsk=()=>{const q=G.qs[G.i];G.tries=0;G.inp='';G.lock=false;$('#mc').textContent=`${G.i+1} / ${G.qs.length}`;$('#mw').textContent=showText()?mText(q):'';$('#mm').textContent='';$('#mm').className='msg';mPaint();say(mText(q))};
+const mPaint=()=>{const q=G.qs[G.i];$('#me').innerHTML=q[1]==='count'?`<div style="font-size:clamp(30px,6vw,44px);line-height:1.3;max-width:420px;margin:0 auto">${q[2].repeat(q[0])}</div><span class="ans" id="ma">${G.inp||'？'}</span>`:`${showText()?q[0]+' '+q[2]+' '+q[3]:'？'} = <span class="ans" id="ma">${G.inp||'？'}</span>`};
+$('#msay').onclick=()=>say(mText(G.qs[G.i]));
+const press=k=>{
+  if(!G||G.type!='m'||G.lock||$('#math').hidden)return;
+  if(k=='del'){G.inp=G.inp.slice(0,-1);mPaint();return}
+  if(k=='go'){if(G.inp==='')return;const q=G.qs[G.i],m=$('#mm');
+    if(+G.inp===q[4]){if(G.tries==0)G.first++;G.lock=true;mPaint();$('#ma').classList.add('ok');m.innerHTML=`<span class="en">${NUM[q[4]]||q[4]}!</span>　せいかい`;m.className='msg ok';tone([784,1047]);setTimeout(()=>say(aText(q)),250);setTimeout(()=>{G.i++;G.i<G.qs.length?mAsk():finish()},2300)}
+    else{G.tries++;tone([220]);const e=$('.mq');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');
+      if(G.tries<2){m.textContent='おしい！ もう いちど きいてみよう';m.className='msg ng';G.inp='';mPaint()}
+      else{G.lock=true;G.inp=String(q[4]);mPaint();$('#mw').textContent=mText(q);m.textContent=`こたえは ${q[4]}`;m.className='msg ng';say(aText(q));setTimeout(()=>{G.i++;G.i<G.qs.length?mAsk():finish()},2800)}}
+    return}
+  if(G.inp.length<2){G.inp+=k;mPaint()}
+};
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="del" data-k="del">けす</button><button data-k="0">0</button><button class="go" data-k="go">こたえる</button>';
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key=='Backspace')press('del');else if(e.key=='Enter'&&!$('#math').hidden){e.preventDefault();press('go')}});
+
+/* ---- けっか ---- */
+const finish=()=>{
+  if(G.ta){G.fin=1;stopT();const f=G.first,rec=f>S.ta;if(rec){S.ta=f;save()}const s=f>=15?3:f>=10?2:f>=5?1:0;
+    $('#ds').innerHTML=st(s);$('#dt').innerHTML=`<span class="en">Time up!</span> ${f}こ せいかい`;$('#dp').textContent=rec?'さいこう きろく こうしん！':`さいこう きろく ${S.ta}こ`;tone([523,659,784,1047]);say('Time up! '+(NUM[f]||f));show('done');drawHome();return}
+  const n=G.qs.length,f=G.first,s=f>=8?3:f>=6?2:f>=4?1:0,prev=S.best[G.id]||0;
+  if(s>prev){S.best[G.id]=s;save()}
+  $('#ds').innerHTML=st(s);$('#dt').innerHTML=s==3?'<span class="en">Perfect!</span> ぜんもん せいかい':s>0?'<span class="en">Good job!</span> よく がんばったね':'<span class="en">Nice try!</span> もういちど やってみよう';
+  $('#dp').textContent=`${n}もん ちゅう ${f}もん いっかいで せいかい`+(s>prev&&prev>0?'　きろく こうしん！':'');
+  tone([523,659,784,1047]);say(s==3?'Perfect!':'Good job!');show('done');drawHome();
+};
+$('#again').onclick=()=>G.ta?ta():G.type=='q'?quiz(G.ci):math(G.mi);
+$('#chal').addEventListener('click',e=>{if(e.target.closest('[data-ta]'))ta()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)learn(+b.dataset.l);else quiz(+b.dataset.q)});
+$('#maths').addEventListener('click',e=>{const b=e.target.closest('button');if(b)math(+b.dataset.m)});
+for(const id of ['#lb','#qb','#mb','#dh'])$(id).onclick=()=>{try{speechSynthesis.cancel()}catch(e){}stopT();G=null;show('home');drawHome()};
+$('#txt').onclick=()=>{S.text=!S.text;save();setTxt();if(G&&G.type=='q'&&!$('#quiz').hidden)$('#qw').textContent=showText()?G.qs[G.i].en:'';if(G&&G.type=='m'&&!$('#math').hidden){$('#mw').textContent=showText()?mText(G.qs[G.i]):'';mPaint()}};
+setTxt();drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

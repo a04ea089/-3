@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>パパを うごかせ！ コード編</title>
+<meta name="claude:search" content="PythonとJavaScriptで ほんものの コードを 書いて パパを 動かす プログラミング学習。全13ステージ：命令・引数・for・while・if・変数・関数・みぎての ほうそく・リスト・ランダムめいろ・ひだりての ほうそく・rangeで うずまき・リストで すすむ・returnで かえす 関数。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ブロックを 卒業して、ほんものの コードで パパを 動かす。少し 大人っぽく、でも やさしい
+   IDEA: 公園の 地図 ＋ ノートの ような コードエディタ。書いた 行が 光って パパが 動く
+   PICTURE: 公園の 盤面と、行番号つきの エディタが 横に ならぶ
+   COLOUR and TYPE: 公園の みどり・小道の ベージュ、Python の 青と 黄を アクセントに／M PLUS Rounded 1c ＋ JetBrains Mono
+   LAYOUT: ステージ列 → パパと ふきだし（レッスン）→ 盤面 ｜ エディタ・出力 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7ea,#141a12);--card:light-dark(#fff,#20281d);--ink:light-dark(#1f2a1a,#eef3e4);--soft:light-dark(#5f6d55,#a9b89c);--line:light-dark(#dbe6c8,#33402d);--g:#2f7a3c;--py:#3572a5;--pyy:#f2c94c;--code:light-dark(#fbfcf8,#151b13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--pyy);outline-offset:2px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1220px;margin:0 auto;padding:12px max(3vw,12px) 40px}
+.m2,.m3{display:none}body.happy .m1,body.oops .m1{display:none}body.happy .m2{display:inline}body.oops .m3{display:inline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-bottom:10px}
+.top a{color:var(--soft);font-size:15px;text-decoration:none}
+.top h1{margin:0;font-size:clamp(26px,4.6vw,40px);font-weight:800;line-height:1.05}
+.top h1 span{color:var(--py)}
+.lvs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.lvs button{flex:none;scroll-snap-align:start;min-width:64px;min-height:56px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:800;line-height:1.1;padding:4px 10px}
+.lvs button small{display:block;font-size:12px;font-weight:500;color:var(--soft)}
+.lvs button.done small{color:#2f8f4a;font-weight:800}
+.lvs button.on{border-color:var(--py);background:var(--py);color:#fff}
+.lvs button.on small{color:#fff}
+</style>
+<div class="top"><a href="6TAvi8hyiXV8N8PUGv8rvd.html">← ブロック編へ</a><a href="index.html">パパゲームへ</a><h1>パパを うごかせ！ <span>コード編</span></h1></div>
+<nav class="lvs" id="lvs" aria-label="ステージ"></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.hero svg{width:clamp(100px,14vw,136px);height:auto;display:block}
+.bub{position:relative;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 16px;font-size:clamp(16px,2.2vw,19px);line-height:1.6}
+.bub::before{content:"";position:absolute;left:-14px;top:36px;border:12px solid transparent;border-right-color:var(--line);border-left:0}
+.bub b.t{font-size:clamp(19px,2.6vw,23px);display:block;margin-bottom:2px}
+.bub code{background:light-dark(#eef3fb,#1c2a3a);color:light-dark(#1d4f7c,#9cc8f0);border-radius:6px;padding:1px 6px;font-size:.92em;white-space:nowrap}
+.bub .tag{display:inline-block;background:var(--py);color:#fff;border-radius:99px;font-size:13px;padding:0 10px;margin-right:6px;vertical-align:3px}
+.bub .err{color:light-dark(#c92a2a,#ff8787)}
+.bub small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+</style>
+<section class="hero">
+<svg viewBox="0 0 240 262" aria-label="パパ">
+ <path d="M34 262Q40 196 92 182H148Q200 196 206 262Z" fill="#18181c"/>
+ <rect x="106" y="166" width="28" height="22" fill="#e2a87e"/>
+ <path d="M100 184Q120 198 140 184" stroke="#2a2a30" stroke-width="4" fill="none"/>
+ <path d="M156 186L74 262" stroke="#2d2d34" stroke-width="10"/>
+ <rect x="40" y="236" width="54" height="30" rx="8" fill="#232329"/><rect x="48" y="246" width="16" height="4" rx="2" fill="#c0392b"/>
+ <g id="head" transform="translate(20,0)">
+  <circle cx="44" cy="116" r="12" fill="#e2a87e"/><circle cx="156" cy="116" r="12" fill="#e2a87e"/>
+  <ellipse cx="100" cy="114" rx="56" ry="62" fill="#e9b58d"/>
+  <path d="M74 156Q100 186 126 156" fill="#5b4a44" opacity=".14"/>
+  <path d="M42 108Q34 60 66 40Q100 18 140 30Q172 42 166 92Q164 104 158 110Q154 80 136 72Q120 64 100 66Q76 66 62 80Q50 92 50 112Z" fill="#1c1a20"/>
+  <g fill="none" stroke="#4a4552" stroke-width="3" stroke-linecap="round"><path d="M70 50Q96 36 126 42"/><path d="M64 64Q92 48 132 56"/><path d="M140 40Q158 52 160 76"/></g>
+  <path d="M120 68Q134 82 126 100" stroke="#1c1a20" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g fill="none" stroke="#1c1a20" stroke-width="6" stroke-linecap="round"><g class="m1"><path d="M64 94L90 102"/><path d="M110 102L136 94"/></g><g class="m2"><path d="M64 94Q77 86 90 92"/><path d="M110 92Q123 86 136 94"/></g><g class="m3"><path d="M64 88L90 84"/><path d="M110 84L136 88"/></g></g>
+  <path class="m1" d="M100 92V104" stroke="#b77d58" stroke-width="2.5"/>
+  <g class="m1" fill="#1c1a20"><ellipse cx="77" cy="119" rx="4.5" ry="3"/><ellipse cx="123" cy="119" rx="4.5" ry="3"/></g>
+  <g class="m2" fill="none" stroke="#1c1a20" stroke-width="3.5" stroke-linecap="round"><path d="M70 121Q77 113 84 121"/><path d="M116 121Q123 113 130 121"/></g>
+  <g class="m3" fill="#1c1a20"><circle cx="77" cy="118" r="5.5"/><circle cx="123" cy="118" r="5.5"/></g>
+  <g fill="#cfe3f0" fill-opacity=".3" stroke="#141418" stroke-width="6"><rect x="58" y="102" width="38" height="32" rx="13"/><rect x="104" y="102" width="38" height="32" rx="13"/></g>
+  <path d="M96 112Q100 107 104 112M58 110L44 108M142 110L156 108" stroke="#141418" stroke-width="4" fill="none"/>
+  <circle cx="62" cy="105" r="2.6" fill="#d9ad52"/><circle cx="138" cy="105" r="2.6" fill="#d9ad52"/>
+  <path d="M100 126Q95 140 102 143" stroke="#c48660" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path class="m1" d="M86 159Q100 153 114 159" stroke="#7a3d2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path class="m2" d="M82 152Q100 174 118 152Z" fill="#7a3d2e"/>
+  <ellipse class="m3" cx="100" cy="159" rx="7" ry="9" fill="#7a3d2e"/>
+ </g>
+</svg>
+<div class="bub" id="bub">じゅんび中…</div>
+</section>
+
+<style>
+.play{display:grid;gap:14px}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.board{background:#9cc46a;border-radius:20px;padding:10px;border:4px solid #6f9a43}
+.board svg{display:block;width:100%;height:auto;max-height:54vh}
+#sp{transition:transform .3s ease}
+.bump{animation:bp .4s}
+@keyframes bp{25%{translate:-5px 0}75%{translate:5px 0}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctl button{min-height:50px;border-radius:14px;padding:0 16px;font-weight:800;border:3px solid var(--line);background:var(--card)}
+.ctl .go{background:#e8590c;border-color:#e8590c;color:#fff;font-size:20px;flex:1 1 150px}
+.ctl .go:disabled{opacity:.5}
+.ref{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:8px 12px;font-size:15px}
+.ref summary{font-weight:800;cursor:pointer;min-height:32px}
+.ref table{border-collapse:collapse;width:100%;margin-top:4px}
+.ref td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.ref td:first-child{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:14px;color:light-dark(#1d4f7c,#9cc8f0)}
+</style>
+<section class="play">
+<div>
+ <div class="board"><svg id="bd" role="img" aria-label="こうえんの ちず"></svg></div>
+ <div class="ctl"><button class="go" id="go" disabled>▶ じっこう</button><button id="ans">こたえを みる</button><button id="newMaze" hidden>あたらしい めいろ</button></div>
+ <details class="ref"><summary>パパに 使える 命令</summary><table id="ref"></table></details>
+</div>
+
+<style>
+.edw{background:var(--card);border:3px solid var(--line);border-radius:20px;overflow:hidden}
+.edh{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--py);color:#fff;font-weight:800;font-size:15px}
+.edh .file{font-family:"JetBrains Mono",monospace}
+.edh .lang{display:flex;gap:4px;margin-left:8px}.edh .lang button{border:2px solid #fff6;background:transparent;color:#fff;border-radius:99px;min-height:36px;padding:0 12px;font-weight:800;font-size:14px}.edh .lang button.on{background:var(--pyy);border-color:var(--pyy);color:#1f2a1a}
+.edh .now{margin-left:auto;background:var(--pyy);color:#1f2a1a;border-radius:99px;padding:0 10px;font-size:13px}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code);height:clamp(260px,40vh,420px)}
+.gut{padding:12px 8px 12px 10px;text-align:right;color:var(--soft);font:15px/24px "JetBrains Mono",monospace;overflow:hidden;user-select:none;border-right:1px solid var(--line)}
+.gut div{padding:0 4px;border-radius:5px}
+.gut div.cur{background:var(--pyy);color:#1f2a1a;font-weight:700}
+.gut div.bad{background:#e03131;color:#fff;font-weight:700}
+#src{border:0;resize:none;background:transparent;color:var(--ink);font:16px/24px "JetBrains Mono",ui-monospace,Menlo,monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;outline:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line);background:var(--card)}
+.keys button{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--line);background:var(--code);font:600 14px "JetBrains Mono",monospace;padding:0 10px}
+.keys button.k{background:light-dark(#eef3fb,#1c2a3a);color:light-dark(#1d4f7c,#9cc8f0);border-color:light-dark(#c9d9ee,#2a3f56)}
+.out{margin-top:10px;background:#11160f;color:#d8f5c4;border-radius:14px;padding:10px 14px;font:15px/1.6 "JetBrains Mono",monospace;min-height:64px;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .lab{color:#8aa57a;font-size:13px;display:block}
+.out .e{color:#ff8787}
+</style>
+<div>
+ <div class="edw">
+  <div class="edh"><span class="file" id="fname">papa.py</span><span class="lang" role="group" aria-label="ことば"><button data-lang="py">Python</button><button data-lang="js">JavaScript</button></span><span class="now" id="nowLine" hidden></span></div>
+  <div class="ed"><div class="gut" id="gut"></div><textarea id="src" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Python の コード"></textarea></div>
+  <div class="keys" id="keys"></div>
+ </div>
+ <div class="out" id="out"><span class="lab">出力（print）</span></div>
+</div>
+</section>
+
+<style>
+.parent{margin-top:20px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 16px;font-size:15px;color:var(--soft);line-height:1.75}
+.parent b{color:var(--ink)}
+</style>
+<section class="parent"><b>おうちのかたへ・学びなおす方へ</b><br>エディタの 上で Python と JavaScript を 切りかえられます。どちらも ほんものの 言語です。Python は ブラウザの 中で Pyodide という しくみで 動き、最初の 読みこみに 数秒〜十数秒 かかります。JavaScript は すぐ 動きます。<br>Python は 高校「情報I」や データ分析・AI で、JavaScript は Webページ・アプリ・Google Apps Script で 使われる 言語です。どちらの ステージも <code>for</code>・<code>while</code>・<code>if/else</code>・変数・関数と 引数・リスト（配列）・文字列 を 順に 使います。書いた コードは 言語・ステージごとに この 端末に 保存されます。</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/*CORE*/
+const W5='while not at_goal():\n    if not wall_right():\n        turn_right()\n        forward()\n    elif not wall_ahead():\n        forward()\n    else:\n        turn_left()\n';
+const J5='while (!atGoal()) {\n  if (!wallRight()) {\n    turnRight();\n    forward();\n  } else if (!wallAhead()) {\n    forward();\n  } else {\n    turnLeft();\n  }\n}\n';
+const ST=[
+ {n:'はじめての コード',map:['......','.S..G.','......'],d:1,
+  py:{start:'# パパを 動かそう！\n# 1行に 1つ、命令を 書くよ\nforward()\n',ans:'forward()\nforward()\nforward()\n',h:'<code>forward()</code> で パパが 1マス すすむ。<code>()</code> まで 書くのが きまり。★まで 何行 いるかな？',req:[]},
+  js:{start:'// パパを 動かそう！\n// 1行に 1つ、命令を 書くよ\nforward();\n',ans:'forward();\nforward();\nforward();\n',h:'<code>forward();</code> で パパが 1マス すすむ。JavaScript では 命令の 終わりに <code>;</code> を つけるよ。★まで 何行 いるかな？',req:[]}},
+ {n:'まがって すすむ',map:['S..#','##.#','##.G'],d:1,
+  py:{start:'forward(2)\n',ans:'forward(2)\nturn_right()\nforward(2)\nturn_left()\nforward()\n',h:'<code>forward(2)</code> のように ( ) の 中に 数を 書くと、その マスだけ すすむ。これを「引数（ひきすう）」と いうよ。まがるのは <code>turn_right()</code>。',req:[]},
+  js:{start:'forward(2);\n',ans:'forward(2);\nturnRight();\nforward(2);\nturnLeft();\nforward();\n',h:'<code>forward(2);</code> のように ( ) の 中に 数を 書くと、その マスだけ すすむ。「引数（ひきすう）」と いうよ。まがるのは <code>turnRight();</code>（R は 大文字）。',req:[]}},
+ {n:'for で くりかえす',map:['S.####','#..###','##..##','###..#','####.G'],d:1,
+  py:{start:'forward()\nfor i in range(4):\n    turn_right()\n',ans:'forward()\nfor i in range(4):\n    turn_right()\n    forward()\n    turn_left()\n    forward()\n',h:'<code>for i in range(4):</code> の 下で、<b>空白 4つ</b> 下げた 行が 4回 くりかえされる。下げることを「インデント」と いうよ。',req:[['for','for を 使って 書いてみよう']]},
+  js:{start:'forward();\nfor (let i = 0; i < 4; i++) {\n  turnRight();\n}\n',ans:'forward();\nfor (let i = 0; i < 4; i++) {\n  turnRight();\n  forward();\n  turnLeft();\n  forward();\n}\n',h:'<code>for (let i = 0; i &lt; 4; i++) { }</code> の <code>{ }</code> の 中が 4回 くりかえされる。i を 0から 1ずつ ふやして、4より 小さい あいだ つづけるよ。',req:[['for','for を 使って 書いてみよう']]}},
+ {n:'while と if',map:['S....','####.','.G.#.','.###.','.....'],d:1,
+  py:{start:'while not at_goal():\n    forward()\n',ans:'while not at_goal():\n    if wall_ahead():\n        turn_right()\n    forward()\n',h:'<code>while not at_goal():</code> は ゴールに つくまで くりかえす。<code>if wall_ahead():</code> は まえが 木の ときだけ 下の 行を する。',req:[['while','while を 使って 書いてみよう'],['if','if を 使って 書いてみよう']]},
+  js:{start:'while (!atGoal()) {\n  forward();\n}\n',ans:'while (!atGoal()) {\n  if (wallAhead()) {\n    turnRight();\n  }\n  forward();\n}\n',h:'<code>while (!atGoal()) { }</code> は ゴールに つくまで くりかえす。<code>!</code> は「〜でない」。<code>if (wallAhead()) { }</code> は まえが 木の ときだけ。',req:[['while','while を 使って 書いてみよう'],['if','if を 使って 書いてみよう']]}},
+ {n:'変数で かぞえる',map:['S.........G'],d:1,chk:(o,s)=>String(o[o.length-1]).trim()===String(s.moves)?'':`ゴールまでは ${s.moves}マス。表示した 数が ちがうよ（${o.length?o[o.length-1]:'なにも 出て いない'}）。`,
+  py:{start:'steps = 0\nwhile not at_goal():\n    forward()\n\nprint(steps)\n',ans:'steps = 0\nwhile not at_goal():\n    forward()\n    steps = steps + 1\n\nprint(steps)\n',h:'<code>steps = 0</code> で「steps」という はこ（変数）に 0を 入れる。<code>steps = steps + 1</code> で 1 ふやせる。ゴールまでの マスの 数を <code>print</code> しよう。',req:[['=','変数を 使って かぞえよう']]},
+  js:{start:'let steps = 0;\nwhile (!atGoal()) {\n  forward();\n}\nconsole.log(steps);\n',ans:'let steps = 0;\nwhile (!atGoal()) {\n  forward();\n  steps = steps + 1;\n}\nconsole.log(steps);\n',h:'<code>let steps = 0;</code> で「steps」という はこ（変数）を つくる。<code>steps = steps + 1;</code> で 1 ふやせる。ゴールまでの マスの 数を <code>console.log</code> で 表示しよう。',req:[['let','let で 変数を つくろう']]}},
+ {n:'じぶんの 命令を つくる',map:['S....','####.','.....','.####','....G'],d:1,
+  py:{start:'def u_turn(side):\n    if side == "right":\n        turn_right()\n        forward(2)\n        turn_right()\n\nforward(4)\nu_turn("right")\n',ans:'def u_turn(side):\n    if side == "right":\n        turn_right()\n        forward(2)\n        turn_right()\n    else:\n        turn_left()\n        forward(2)\n        turn_left()\n\nforward(4)\nu_turn("right")\nforward(4)\nu_turn("left")\nforward(4)\n',h:'<code>def u_turn(side):</code> で「u_turn」という 命令（関数）を つくる。<code>side</code> に "right" か "left" を わたして、<code>else:</code> で ひだりの ときも 書いてみよう。',req:[['def','def で 命令を つくろう'],['else','else を 使って ひだりも 書こう']]},
+  js:{start:'function uTurn(side) {\n  if (side === "right") {\n    turnRight();\n    forward(2);\n    turnRight();\n  }\n}\n\nforward(4);\nuTurn("right");\n',ans:'function uTurn(side) {\n  if (side === "right") {\n    turnRight();\n    forward(2);\n    turnRight();\n  } else {\n    turnLeft();\n    forward(2);\n    turnLeft();\n  }\n}\n\nforward(4);\nuTurn("right");\nforward(4);\nuTurn("left");\nforward(4);\n',h:'<code>function uTurn(side) { }</code> で「uTurn」という 命令（関数）を つくる。<code>===</code> は「同じなら」。<code>else { }</code> で ひだりの ときも 書いてみよう。',req:[['function','function で 命令を つくろう'],['else','else を 使って ひだりも 書こう']]}},
+ {n:'みぎての ほうそく',map:['S.#...','#.#.#.','#...#.','####..','...#.#','.#...G'],d:1,
+  py:{start:'while not at_goal():\n    if not wall_right():\n        turn_right()\n        forward()\n',ans:W5,h:'めいろは「みぎての かべに さわりながら すすむ」と ぬけられる。みぎが あいて いれば みぎへ、<code>elif</code> まえが あいて いれば まえへ、<code>else</code> どちらも だめなら ひだりを むく。',req:[['elif','elif を 使おう']]},
+  js:{start:'while (!atGoal()) {\n  if (!wallRight()) {\n    turnRight();\n    forward();\n  }\n}\n',ans:J5,h:'めいろは「みぎての かべに さわりながら すすむ」と ぬけられる。みぎが あいて いれば みぎへ、<code>else if</code> まえが あいて いれば まえへ、<code>else</code> どちらも だめなら ひだりを むく。',req:[['else if','else if を 使おう']]}},
+ {n:'リストで ルート',map:['S.###','#..##','##..#','###.G'],d:1,
+  py:{start:'route = ["F", "R", "F", "L"]\nfor c in route:\n    if c == "F":\n        forward()\n',ans:'route = ["F", "R", "F", "L", "F", "R", "F", "L", "F", "R", "F", "L", "F"]\nfor c in route:\n    if c == "F":\n        forward()\n    elif c == "R":\n        turn_right()\n    else:\n        turn_left()\n',h:'<code>["F", "R", "F"]</code> は 文字を ならべた「リスト」。<code>for c in route:</code> で 1つずつ 取り出せる。R と L も 動くように して、ルートを 完成させよう。',req:[['[','リストを 使おう'],['for','for で リストを 回そう']]},
+  js:{start:'const route = ["F", "R", "F", "L"];\nfor (const c of route) {\n  if (c === "F") {\n    forward();\n  }\n}\n',ans:'const route = ["F", "R", "F", "L", "F", "R", "F", "L", "F", "R", "F", "L", "F"];\nfor (const c of route) {\n  if (c === "F") {\n    forward();\n  } else if (c === "R") {\n    turnRight();\n  } else {\n    turnLeft();\n  }\n}\n',h:'<code>["F", "R", "F"]</code> は 文字を ならべた「配列」。<code>for (const c of route) { }</code> で 1つずつ 取り出せる。R と L も 動くように して、ルートを 完成させよう。',req:[['[','配列を 使おう'],['for','for で 配列を 回そう']]}},
+ {n:'どんな めいろでも',map:null,d:1,
+  py:{start:'# ステージ7の プログラムを 思い出して 書いてみよう\n',ans:W5,h:'「あたらしい めいろ」を おすたびに めいろが かわる。どんな めいろでも ゴールできる プログラムを 書こう。これが「アルゴリズム」だ！',req:[['while','while を 使おう']]},
+  js:{start:'// ステージ7の プログラムを 思い出して 書いてみよう\n',ans:J5,h:'「あたらしい めいろ」を おすたびに めいろが かわる。どんな めいろでも ゴールできる プログラムを 書こう。これが「アルゴリズム」だ！',req:[['while','while を 使おう']]}},
+ {n:'ひだりての ほうそく',map:['S..#.....','##.#.###.','##.#.#...','##...#.##','######..G'],d:1,
+  py:{start:'while not at_goal():\n    if not wall_left():\n        turn_left()\n        forward()\n',ans:'while not at_goal():\n    if not wall_left():\n        turn_left()\n        forward()\n    elif not wall_ahead():\n        forward()\n    else:\n        turn_right()\n',h:'こんどは「ひだりての かべ」に さわりながら すすもう。<code>wall_left()</code> は ひだりが 木なら True。ステージ7の みぎと ひだりを 入れかえると……？',req:[['wall_left','wall_left() を 使おう']]},
+  js:{start:'while (!atGoal()) {\n  if (!wallLeft()) {\n    turnLeft();\n    forward();\n  }\n}\n',ans:'while (!atGoal()) {\n  if (!wallLeft()) {\n    turnLeft();\n    forward();\n  } else if (!wallAhead()) {\n    forward();\n  } else {\n    turnRight();\n  }\n}\n',h:'こんどは「ひだりての かべ」に さわりながら すすもう。<code>wallLeft()</code> は ひだりが 木なら true。ステージ7の みぎと ひだりを 入れかえると……？',req:[['wallLeft','wallLeft() を 使おう']]}},
+ {n:'うずまき（range）',map:['.....G','.#####','.#S.##','.##.##','....##'],d:1,
+  py:{start:'for i in range(1, 3):\n    forward(i)\n    turn_right()\n',ans:'for i in range(1, 6):\n    forward(i)\n    turn_right()\n',h:'<code>range(1, 6)</code> は 1, 2, 3, 4, 5。<code>forward(i)</code> と 書くと、すすむ マスが 1回ごとに ふえて うずまきに なるよ。',req:[['range','range を 使おう'],['forward(i)','forward(i) で すすむ 数を かえよう']]},
+  js:{start:'for (let i = 1; i <= 2; i++) {\n  forward(i);\n  turnRight();\n}\n',ans:'for (let i = 1; i <= 5; i++) {\n  forward(i);\n  turnRight();\n}\n',h:'<code>i &lt;= 5</code> にすると i は 1, 2, 3, 4, 5。<code>forward(i);</code> と 書くと、すすむ マスが 1回ごとに ふえて うずまきに なるよ。',req:[['forward(i)','forward(i) で すすむ 数を かえよう']]}},
+ {n:'リストで すすむ',map:['S...','###.','G...'],d:1,
+  py:{start:'moves = [3]\nfor n in moves:\n    forward(n)\n    turn_right()\n',ans:'moves = [3, 2, 3]\nfor n in moves:\n    forward(n)\n    turn_right()\n',h:'リストには 数も 入れられる。<code>moves</code> に すすむ マスの 数を ならべて、のこりの ルートを 書きたそう。',req:[['[','リストを 使おう'],['for','for で リストを 回そう']]},
+  js:{start:'const moves = [3];\nfor (const n of moves) {\n  forward(n);\n  turnRight();\n}\n',ans:'const moves = [3, 2, 3];\nfor (const n of moves) {\n  forward(n);\n  turnRight();\n}\n',h:'配列には 数も 入れられる。<code>moves</code> に すすむ マスの 数を ならべて、のこりの ルートを 書きたそう。',req:[['[','配列を 使おう'],['for','for で 配列を 回そう']]}},
+ {n:'かえす 関数',map:['S....','####.','..G#.','.###.','.....'],d:1,chk:(o,s)=>String(o[o.length-1]).trim()===String(s.moves)?'':`ぜんぶで ${s.moves}マス すすんだよ。さいごに 表示した 数が ちがうよ（${o.length?o[o.length-1]:'なにも 出て いない'}）。`,
+  py:{start:'def go_wall():\n    n = 0\n    while not wall_ahead():\n        forward()\n        n = n + 1\n    return n\n\ntotal = 0\ntotal = total + go_wall()\nturn_right()\nprint(total)\n',ans:'def go_wall():\n    n = 0\n    while not wall_ahead():\n        forward()\n        n = n + 1\n    return n\n\ntotal = 0\nwhile not at_goal():\n    total = total + go_wall()\n    turn_right()\nprint(total)\n',h:'<code>return n</code> で、関数が すすんだ マスの 数を「かえして」くれる。<code>while</code> で くりかえして、ぜんぶで 何マス すすんだか <code>print</code> しよう。',req:[['return','return を 使おう'],['while','while で くりかえそう']]},
+  js:{start:'function goWall() {\n  let n = 0;\n  while (!wallAhead()) {\n    forward();\n    n = n + 1;\n  }\n  return n;\n}\n\nlet total = 0;\ntotal = total + goWall();\nturnRight();\nconsole.log(total);\n',ans:'function goWall() {\n  let n = 0;\n  while (!wallAhead()) {\n    forward();\n    n = n + 1;\n  }\n  return n;\n}\n\nlet total = 0;\nwhile (!atGoal()) {\n  total = total + goWall();\n  turnRight();\n}\nconsole.log(total);\n',h:'<code>return n;</code> で、関数が すすんだ マスの 数を「かえして」くれる。<code>while</code> で くりかえして、ぜんぶで 何マス すすんだか <code>console.log</code> しよう。',req:[['return','return を 使おう'],['while','while で くりかえそう']]}}
+];
+const DX=[0,1,0,-1],DY=[-1,0,1,0];
+function maze(n){const W=2*n+1,g=Array.from({length:W},()=>Array(W).fill('#'));const st=[[0,0]],seen=new Set(['0,0']);g[1][1]='.';
+ while(st.length){const[x,y]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n&&!seen.has(a+','+b));
+  if(!nb.length){st.pop();continue}const[a,b]=nb[Math.floor(Math.random()*nb.length)];seen.add(a+','+b);g[2*b+1][2*a+1]='.';g[y+b+1][x+a+1]='.';st.push([a,b])}
+ const m=g.slice(1,W-1).map(r=>r.slice(1,W-1));m[0][0]='S';m[W-3][W-3]='G';return m.map(r=>r.join(''))}
+const sim={map:[],x:0,y:0,d:1,ev:[],cur:0,moves:0,out:[],
+ reset(map,d){this.map=map;this.d=d;this.ev=[];this.out=[];this.moves=0;this.cur=0;for(let y=0;y<map.length;y++){const x=map[y].indexOf('S');if(x>=0){this.x=x;this.y=y}}},
+ cell(x,y){const m=this.map;return y<0||y>=m.length||x<0||x>=m[0].length?'#':m[y][x]},
+ rel(k){const d=(this.d+k)%4;return this.cell(this.x+DX[d],this.y+DY[d])==='#'},
+ api:null};
+sim.api={
+ line:n=>{sim.cur=n},
+ forward:()=>{const nx=sim.x+DX[sim.d],ny=sim.y+DY[sim.d];if(sim.cell(nx,ny)==='#'){sim.ev.push({t:'bump',l:sim.cur});return 'bump'}sim.x=nx;sim.y=ny;sim.moves++;sim.ev.push({t:'pos',x:nx,y:ny,d:sim.d,l:sim.cur});if(sim.ev.length>3000)return 'long';return 'ok'},
+ right:()=>{sim.d=(sim.d+1)%4;sim.ev.push({t:'pos',x:sim.x,y:sim.y,d:sim.d,l:sim.cur})},
+ left:()=>{sim.d=(sim.d+3)%4;sim.ev.push({t:'pos',x:sim.x,y:sim.y,d:sim.d,l:sim.cur})},
+ wall_ahead:()=>sim.rel(0),wall_right:()=>sim.rel(1),wall_left:()=>sim.rel(3),
+ at_goal:()=>sim.cell(sim.x,sim.y)==='G',
+ out:s=>{sim.out.push(s);sim.ev.push({t:'out',s,l:sim.cur})}};
+const PRE=`
+import sys, papa as _p
+class _Stop(Exception): pass
+_cnt=[0]
+def _tr(frame, event, arg):
+    if frame.f_code.co_filename != '<papa>': return None
+    if event == 'line':
+        _cnt[0] += 1
+        _p.line(frame.f_lineno)
+        if _cnt[0] > 20000: raise _Stop('loop')
+    return _tr
+def forward(steps=1):
+    for _ in range(int(steps)):
+        r = _p.forward()
+        if r == 'bump': raise _Stop('bump')
+        if r == 'long': raise _Stop('loop')
+def turn_right(): _p.right()
+def turn_left(): _p.left()
+def wall_ahead(): return bool(_p.wall_ahead())
+def wall_right(): return bool(_p.wall_right())
+def wall_left(): return bool(_p.wall_left())
+def at_goal(): return bool(_p.at_goal())
+def _print(*a, sep=' ', end='\\n'): _p.out(sep.join(str(x) for x in a))
+_API = dict(forward=forward, turn_right=turn_right, turn_left=turn_left, wall_ahead=wall_ahead, wall_right=wall_right, wall_left=wall_left, at_goal=at_goal, print=_print)
+def _run(src):
+    _cnt[0] = 0
+    g = dict(_API); g['__name__'] = '__main__'
+    try:
+        code = compile(src, '<papa>', 'exec')
+    except SyntaxError as e:
+        return ['syntax', e.lineno or 0, type(e).__name__ + ': ' + str(e.msg)]
+    sys.settrace(_tr)
+    try:
+        exec(code, g)
+    except _Stop as e:
+        return ['stop', 0, str(e)]
+    except RecursionError:
+        return ['stop', 0, 'loop']
+    except Exception as e:
+        tb = e.__traceback__; ln = 0
+        while tb:
+            if tb.tb_frame.f_code.co_filename == '<papa>': ln = tb.tb_lineno
+            tb = tb.tb_next
+        return ['error', ln, type(e).__name__ + ': ' + str(e)]
+    finally:
+        sys.settrace(None)
+    return ['ok', 0, '']
+`;
+let py=null;
+async function boot(load){py=await load();py.registerJsModule('papa',sim.api);py.runPython(PRE);return py}
+function runPy(src){const r=py.globals.get('_run')(src);const a=r.toJs();r.destroy();return a}
+class Stop{constructor(m){this.m=m}}
+function runJS(src,parse){
+ let ast;try{ast=parse(src,{ecmaVersion:2022,locations:true})}catch(e){return['syntax',e.loc?e.loc.line:0,'SyntaxError: '+e.message]}
+ const ins=[];
+ const walk=n=>{if(!n||typeof n.type!=='string')return;
+  const b=n.type==='Program'||n.type==='BlockStatement'||n.type==='StaticBlock'?n.body:n.type==='SwitchCase'?n.consequent:null;
+  if(b)for(const s of b)ins.push([s.start,`__l(${s.loc.start.line});`]);
+  if(/^(While|DoWhile|For)Statement$/.test(n.type)&&n.test){ins.push([n.test.start,`(__l(${n.test.loc.start.line}),`]);ins.push([n.test.end,')'])}
+  if(/^(For|ForOf|ForIn|While|DoWhile|If)Statement$/.test(n.type))for(const k of ['body','consequent','alternate']){const c=n[k];if(c&&c.type!=='BlockStatement'){ins.push([c.start,`{__l(${c.loc.start.line});`]);ins.push([c.end,'}'])}}
+  for(const k in n){if(k==='loc')continue;const v=n[k];if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v.type==='string')walk(v)}};
+ walk(ast);ins.sort((a,b)=>b[0]-a[0]);let out=src;for(const[p,t]of ins)out=out.slice(0,p)+t+out.slice(p);
+ let cnt=0;const __l=n=>{sim.cur=n;if(++cnt>20000)throw new Stop('loop')};
+ const fw=(k=1)=>{for(let i=0;i<Number(k);i++){const r=sim.api.forward();if(r==='bump')throw new Stop('bump');if(r==='long')throw new Stop('loop')}};
+ const con={log:(...a)=>sim.api.out(a.map(v=>typeof v==='object'?JSON.stringify(v):String(v)).join(' '))};
+ try{new Function('forward','turnRight','turnLeft','atGoal','wallAhead','wallRight','wallLeft','console','__l','"use strict";'+out)(fw,sim.api.right,sim.api.left,sim.api.at_goal,sim.api.wall_ahead,sim.api.wall_right,sim.api.wall_left,con,__l)}
+ catch(e){if(e instanceof Stop)return['stop',0,e.m];if(e instanceof RangeError)return['stop',0,'loop'];return['error',sim.cur,(e&&e.name||'Error')+': '+(e&&e.message||e)]}
+ return['ok',0,'']}
+function kid(lang,msg){
+ const m=msg||'';
+ if(lang==='js'){
+  let k=m.match(/ReferenceError: (\S+) is not defined/);if(k)return `「${k[1]}」という なまえは まだ ないよ。つづりや 大文字・小文字を たしかめよう。はじめて 使う 変数なら <code>let</code> を つけてね`;
+  k=m.match(/TypeError: (\S+) is not a function/);if(k)return `「${k[1]}」は 命令では ないよ。つづりを たしかめよう`;
+  if(/Assignment to constant/.test(m))return '<code>const</code> で つくった はこは 中身を かえられないよ。かえたい ときは <code>let</code> を 使おう';
+  if(/has already been declared/.test(m))return '同じ なまえの 変数を 2回 つくって いるよ。2回めは <code>let</code> を とってね';
+  if(/Unterminated string/.test(m))return '" が 1つ たりないよ。文字は "  " で はさもう';
+  if(/Unexpected token \(/.test(m)||/Unexpected token/.test(m)||/Unexpected character/.test(m))return '書きかたが まちがって いるみたい。( ) や { } の ペア、; を たしかめよう';
+  if(/Unexpected end of input|Unexpected token \(\d/.test(m))return '{ や ( が とじて いないよ';
+  if(/SyntaxError/.test(m))return '書きかたが まちがって いるみたい。( ) { } ; を たしかめよう';
+  return 'プログラムの とちゅうで エラーが 出たよ'}
+ if(/IndentationError|TabError/.test(m)||/indent/.test(m)){if(/expected an indented block/.test(m))return ': の つぎの 行は、空白 4つ 下げて（インデントして）書いてね';if(/unindent|unexpected indent/.test(m))return 'インデント（行の はじめの 空白）が ずれて いるよ。上の 行と そろえてね';return 'インデント（行の はじめの 空白）を たしかめてね'}
+ if(/expected ':'/.test(m))return ': （コロン）が ぬけて いるかも';
+ if(/was never closed|unexpected EOF/.test(m))return '( や [ や " が とじて いないよ';
+ if(/unterminated string/.test(m))return '" が 1つ たりないよ。文字は "  " で はさもう';
+ if(/invalid syntax|SyntaxError/.test(m))return '書きかたが まちがって いるみたい。スペルや 記号を たしかめよう';
+ let k=m.match(/NameError: name '(.+?)' is not defined/);if(k)return `「${k[1]}」という なまえは まだ ないよ。つづりや 大文字・小文字を たしかめよう`;
+ if(/TypeError/.test(m)&&/argument/.test(m))return '( ) の 中に わたす ものの 数が ちがうよ';
+ if(/TypeError/.test(m))return '数と 文字を まぜて 計算して いないかな？';
+ if(/ZeroDivisionError/.test(m))return '0で わり算は できないよ';
+ if(/IndexError/.test(m))return 'リストの はんいの 外を さして いるよ';
+ return 'プログラムの とちゅうで エラーが 出たよ'}
+/*ENDCORE*/
+
+const REF={py:[['forward()','1マス すすむ。<code>forward(3)</code> で 3マス'],['turn_right()','みぎを むく'],['turn_left()','ひだりを むく'],['at_goal()','ゴール（★）に いれば True'],['wall_ahead()','まえが 木（かべ）なら True'],['wall_right()','みぎが 木なら True'],['wall_left()','ひだりが 木なら True'],['print(x)','下の「出力」に 表示する']],
+ js:[['forward();','1マス すすむ。<code>forward(3);</code> で 3マス'],['turnRight();','みぎを むく'],['turnLeft();','ひだりを むく'],['atGoal()','ゴール（★）に いれば true'],['wallAhead()','まえが 木（かべ）なら true'],['wallRight()','みぎが 木なら true'],['wallLeft()','ひだりが 木なら true'],['console.log(x);','下の「出力」に 表示する']]};
+const KEYS={py:[['forward()','forward()',1],['turn_right()','turn_right()',1],['turn_left()','turn_left()',1],['for','for i in range(3):\n    |',1],['while','while not at_goal():\n    |',1],['if','if wall_ahead():\n    |',1],['else','else:\n    |',1],['print','print(|)',1],['⇥','    '],['⇤','UNINDENT'],['(','('],[')',')'],[':',':'],['"','"'],['=',' = '],['[','['],[']',']']],
+ js:[['forward();','forward();',1],['turnRight();','turnRight();',1],['turnLeft();','turnLeft();',1],['for','for (let i = 0; i < 3; i++) {\n  |\n}',1],['while','while (!atGoal()) {\n  |\n}',1],['if','if (wallAhead()) {\n  |\n}',1],['else','else {\n  |\n}',1],['log','console.log(|);',1],['⇥','  '],['⇤','UNINDENT'],['{','{'],['}','}'],['(','('],[')',')'],[';',';'],['"','"'],['=',' = '],['!','!']]};
+const CS=48,KEY='papa-code-v1';let SV={done:{},code:{},lang:'py'};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+let L=0,map=null,running=false,lang=SV.lang==='js'?'js':'py',pyState='none';
+const src=$('src'),gut=$('gut');
+const ready=()=>lang==='js'?!!window.acorn:pyState==='ready';
+function bub(h){$('bub').innerHTML=h}
+function mood(m){document.body.classList.remove('happy','oops');if(m)document.body.classList.add(m)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lesson(){const s=ST[L];bub(`<b class="t"><span class="tag">ステージ ${L+1}</span>${s.n}</b>${s[lang].h}${lang==='py'&&pyState!=='ready'?`<small>${pyState==='fail'?'Python が よみこめなかったよ。ネットを たしかめて ページを よみこみなおしてね。':'Python を よみこみ中…（はじめは 数秒〜十数秒）'}</small>`:''}`)}
+function drawBoard(){const W=map[0].length,H=map.length;let s='';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x],X=x*CS,Y=y*CS,k=CS/56;
+  s+=`<rect x="${X+2}" y="${Y+2}" width="${CS-4}" height="${CS-4}" rx="9" fill="${c==='#'?'#86b357':'#ecd9ad'}"/>`;
+  if(c==='#')s+=`<g transform="translate(${X},${Y}) scale(${k})"><rect x="25" y="34" width="6" height="14" rx="2" fill="#7a5230"/><circle cx="28" cy="24" r="15" fill="#2f7a3c"/><circle cx="20" cy="28" r="10" fill="#3f8f4a"/><circle cx="34" cy="18" r="8" fill="#4aa057"/></g>`;
+  if(c==='G')s+=`<g transform="translate(${X+CS/2},${Y+CS/2}) scale(${k})"><circle r="22" fill="#fff3b0" opacity=".7"/><path d="M0-17L5-6 17-5 8 3 11 15 0 9-11 15-8 3-17-5-5-6Z" fill="#f2b81f" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/></g>`}
+ s+=`<g id="sp"><g id="spi" transform="scale(${CS/56})"><ellipse cx="28" cy="52" rx="16" ry="4" fill="#0003"/><rect x="15" y="36" width="26" height="16" rx="7" fill="#18181c"/><path d="M36 37L20 52" stroke="#2d2d34" stroke-width="3"/><g transform="translate(2,-6) scale(.26)">${$('head').innerHTML}</g><g class="dir"><path d="M28 -1L37 8H19Z" fill="#e8590c" stroke="#fff" stroke-width="2"/></g></g></g>`;
+ $('bd').setAttribute('viewBox',`0 0 ${W*CS} ${H*CS}`);$('bd').innerHTML=s}
+function place(x,y,d,instant){const sp=$('sp');if(instant)sp.style.transition='none';sp.style.transform=`translate(${x*CS}px,${y*CS}px)`;sp.querySelector('.dir').setAttribute('transform',`rotate(${d*90} 28 28)`);if(instant){sp.getBoundingClientRect();sp.style.transition=''}}
+function home(){sim.reset(map,ST[L].d);place(sim.x,sim.y,sim.d,true)}
+function gutter(cur,bad){const n=src.value.split('\n').length;let h='';for(let i=1;i<=n;i++)h+=`<div class="${i===bad?'bad':i===cur?'cur':''}">${i}</div>`;gut.innerHTML=h;gut.scrollTop=src.scrollTop}
+function setOut(lines,err){$('out').innerHTML='<span class="lab">出力（'+(lang==='py'?'print':'console.log')+'）</span>'+lines.map(esc).join('\n')+(err?`<span class="e">${lines.length?'\n':''}${esc(err)}</span>`:'')}
+const ck=()=>lang+L;
+function chrome(){$('fname').textContent=lang==='py'?'papa.py':'papa.js';document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+ $('keys').innerHTML=KEYS[lang].map(([l,_,k],i)=>`<button class="${k?'k':''}" data-k="${i}" aria-label="${esc(l)}">${esc(l)}</button>`).join('');
+ $('ref').innerHTML=REF[lang].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join('');$('go').disabled=!ready()}
+function load(i){if(running)return;L=i;map=ST[i].map||maze(5);$('newMaze').hidden=!!ST[i].map;src.value=SV.code[ck()]??ST[i][lang].start;mood('');drawBoard();home();gutter();setOut([]);chrome();lesson();renderLvs()}
+function renderLvs(){$('lvs').innerHTML=ST.map((s,i)=>{const d=SV.done['py'+i],j=SV.done['js'+i];return `<button class="${i===L?'on':''} ${d||j?'done':''}" data-lv="${i}">${i+1}<small>${d&&j?'Py・JS':d?'Py':j?'JS':'・'}</small></button>`}).join('');const on=$('lvs').querySelector('.on');on&&on.scrollIntoView({inline:'nearest',block:'nearest'})}
+function bootPy(){if(pyState!=='none')return;pyState='loading';const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+ sc.onload=async()=>{try{await boot(()=>loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}));pyState='ready'}catch(e){pyState='fail'}if(lang==='py'){chrome();if(!running)lesson()}};
+ sc.onerror=()=>{pyState='fail';if(lang==='py')lesson()};document.body.appendChild(sc)}
+function setLang(l){if(running||l===lang)return;lang=l;SV.lang=l;save();if(l==='py')bootPy();load(L)}
+
+function run(){
+ if(running||!ready())return;const s=ST[L][lang],code=src.value;SV.code[ck()]=code;save();
+ home();mood('');setOut([]);gutter();
+ const[kind,ln,msg]=lang==='py'?runPy(code):runJS(code,window.acorn.parse);
+ if(kind==='syntax'){mood('oops');gutter(0,ln);setOut([],msg);bub(`<b class="t">${ln}行目で つまずいたよ</b><span class="err">${kid(lang,msg)}</span><small>${esc(msg)}</small>`);return}
+ const ev=sim.ev.slice(0,kind==='stop'&&msg==='loop'?40:800),final={x:sim.x,y:sim.y,moves:sim.moves,out:sim.out.slice()};
+ const atG=sim.cell(final.x,final.y)==='G';
+ running=true;$('go').disabled=true;const outs=[];let i=0;
+ home();
+ const step=()=>{if(i>=ev.length){finish();return}const e=ev[i++];gutter(e.l);$('nowLine').hidden=false;$('nowLine').textContent=`${e.l}行目`;
+  if(e.t==='pos'){place(e.x,e.y,e.d);setTimeout(step,Math.max(90,380-ev.length))}
+  else if(e.t==='out'){outs.push(e.s);setOut(outs);setTimeout(step,250)}
+  else if(e.t==='bump'){const sp=$('spi');sp.classList.remove('bump');sp.getBoundingClientRect();sp.classList.add('bump');setTimeout(step,300)}};
+ const finish=()=>{running=false;$('go').disabled=false;$('nowLine').hidden=true;
+  if(kind==='error'){mood('oops');gutter(0,ln);setOut(outs,msg);bub(`<b class="t">${ln}行目で エラー</b><span class="err">${kid(lang,msg)}</span><small>${esc(msg)}</small>`);return}
+  if(kind==='stop'&&msg==='bump'){mood('oops');const b=ev[ev.length-1];gutter(0,b&&b.l);bub(`<b class="t">いたっ！ 木に ぶつかった</b>${b&&b.l?b.l+'行目の forward で ぶつかったよ。':''}どこで まがれば いいかな？`);return}
+  if(kind==='stop'){mood('oops');bub('<b class="t">おわらない プログラムかも？</b>くりかえしが ずっと つづいて いるよ。ゴールに つける ように なって いるかな？');return}
+  if(!atG){mood('oops');bub('<b class="t">あれれ？ ★に とどかなかった</b>プログラムは 最後まで 動いたけど、パパは まだ ゴールに いないよ。');return}
+  const low=code.replace(lang==='py'?/#.*$/gm:/\/\/.*$/gm,'');for(const[w,t]of s.req)if(!low.includes(w)){mood('oops');bub(`<b class="t">ゴールは できた！ でも…</b>${t}（このステージの おだい）`);return}
+  if(ST[L].chk){const c=ST[L].chk(final.out,final);if(c){mood('oops');bub(`<b class="t">もう ひといき！</b>${c}`);return}}
+  mood('happy');SV.done[ck()]=1;save();renderLvs();const other=lang==='py'?'JavaScript':'Python';
+  bub(`<b class="t">やったー！ ステージ ${L+1} クリア！</b>${L<ST.length-1?'つぎの ステージで あたらしい 書きかたを おぼえよう。':'ぜんぶの ステージを クリア！ ループ・条件・変数・関数・リストを 使いこなせたね。これで りっぱな プログラマー！'}<small>${SV.done[(lang==='py'?'js':'py')+L]?`${other}でも クリア ずみ。2つの 言語で 書けたね！`:`同じ ステージを ${other}でも 書いてみよう（エディタの 上で 切りかえ）。`}</small>${L<ST.length-1?`<div class="ctl" style="margin:8px 0 0"><button class="go" data-lv="${L+1}">つぎの ステージへ →</button></div>`:'<div class="ctl" style="margin:8px 0 0"><button class="go" id="again">あたらしい めいろで もう いちど</button></div>'}`)};
+ step();
+}
+
+function lineStart(v,p){return v.lastIndexOf('\n',p-1)+1}
+function insert(t){const v=src.value,a=src.selectionStart,b=src.selectionEnd,ls=lineStart(v,a),ind=(v.slice(ls).match(/^ */)||[''])[0],w=lang==='py'?4:2;
+ if(t==='UNINDENT'){const n=Math.min(w,ind.length);src.value=v.slice(0,ls)+v.slice(ls+n);src.selectionStart=src.selectionEnd=Math.max(ls,a-n)}
+ else{let s=t.replace(/\n/g,'\n'+ind);let c=s.indexOf('|');if(c>=0)s=s.replace('|','');else c=s.length;src.value=v.slice(0,a)+s+v.slice(b);src.selectionStart=src.selectionEnd=a+c}
+ src.focus();gutter()}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)insert(KEYS[lang][+b.dataset.k][1])});
+src.addEventListener('keydown',e=>{const w=lang==='py'?'    ':'  ';if(e.key==='Tab'){e.preventDefault();insert(e.shiftKey?'UNINDENT':w)}
+ else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const v=src.value,a=src.selectionStart,ls=lineStart(v,a),line=v.slice(ls,a),ind=(line.match(/^ */)||[''])[0]+((lang==='py'?/:\s*$/:/\{\s*$/).test(line)?w:'');const s='\n'+ind;src.value=v.slice(0,a)+s+v.slice(src.selectionEnd);src.selectionStart=src.selectionEnd=a+s.length;gutter()}});
+src.addEventListener('input',()=>{gutter();SV.code[ck()]=src.value;save()});
+src.addEventListener('scroll',()=>{gut.scrollTop=src.scrollTop});
+document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);return}const b=e.target.closest('[data-lv]');if(b&&!running){load(+b.dataset.lv);return}if(e.target.id==='again'){map=maze(5);drawBoard();home();run()}});
+$('go').addEventListener('click',run);
+$('ans').addEventListener('click',()=>{if(running)return;bub(`<b class="t">こたえの れい（${lang==='py'?'Python':'JavaScript'}）</b><pre class="mono" style="margin:6px 0 0;font-size:15px;line-height:1.5;overflow-x:auto">${esc(ST[L][lang].ans)}</pre><small>ほかの 書きかたでも ゴールできれば せいかい。</small>`)});
+$('newMaze').addEventListener('click',()=>{if(running)return;map=maze(5);drawBoard();home();lesson()});
+let first=0;for(let i=0;i<ST.length;i++)if(!SV.done[lang+i]){first=i;break}
+load(first);if(lang==='py')bootPy();
+}
+</script>
+</body>
+</html>

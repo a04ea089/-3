@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おぼえて まねっこ</title>
+<meta name="claude:search" content="ひかった ボタンの じゅんばんを おぼえて まねする 記憶ゲーム。まねっこ・さかさま・おとだけ（ひからない）・まいかい あたらしい の 4つの あそびかた、ボタン 4・6・9こ、はやさ 3だん、メダルと しょうごう、さいこう きろく。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* VOICE: おもちゃの もっきん みたいに あかるく、たのしく。
+   IDEA: ひかって なる おもちゃの ボタン。ひかった じゅんばんを おぼえて まねする。
+   PICTURE: 大きな まるい ボタンが ならぶ 木の ばん（ボタンには いろと かたち）。
+   COLOUR and TYPE: 木の ちゃいろの 地に、ボタンの いろ。Mochiy Pop One＋Zen Maru Gothic。
+   LAYOUT: うえに きろくと ハート、まんなかに ボタンの ばん、したに あんない。 */
+:root{color-scheme:light dark;--bg:light-dark(#fdf3e1,#1d1712);--ink:light-dark(#2b1a12,#fbeedd);--panel:light-dark(#fff,#2b231c);--line:light-dark(#ead6b4,#4a3d30);--wood:light-dark(#d9a46c,#6b4a2c);--wood2:light-dark(#b9834c,#4f3520);--red:#d2453b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.pop{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid #1f7fd0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,14px);background:#f2a31f;color:#2b1a12}
+.top h1{font-size:clamp(22px,4vw,32px)}
+.hud{display:flex;gap:10px;align-items:center;font-family:"Mochiy Pop One",sans-serif;white-space:nowrap}
+.hud span{background:#fff8;padding:4px 12px;border-radius:99px;font-size:18px}
+.hearts{color:var(--red);letter-spacing:2px}
+</style>
+<header class="top"><h1>おぼえて まねっこ</h1><div class="hud"><span id="lenB">0こ</span><span class="hearts" id="hearts"></span></div></header>
+
+<style>
+.wrap{max-width:820px;margin:0 auto;padding:clamp(14px,3vw,28px) max(4vw,14px) 32px;display:flex;flex-direction:column;gap:16px}
+.msg{text-align:center;font-family:"Mochiy Pop One",sans-serif;font-size:clamp(22px,4.4vw,32px);min-height:1.3em}
+.msg.go{color:#1f7fd0}.msg.ng{color:var(--red)}
+.board{background:linear-gradient(var(--wood),var(--wood2));border-radius:34px;padding:clamp(14px,3vw,26px);box-shadow:0 10px 0 #0002,inset 0 3px 0 #fff4;display:grid;gap:clamp(10px,2.4vw,20px);grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));width:min(100%,560px);margin:0 auto}
+.pad{aspect-ratio:1;border:0;border-radius:50%;background:var(--c);box-shadow:0 8px 0 color-mix(in srgb,var(--c) 60%,#000),inset 0 -8px 0 #0002,inset 0 6px 0 #fff5;display:grid;place-items:center;filter:saturate(.75) brightness(.86);transition:transform .08s,filter .08s}
+.pad svg{width:42%;height:42%;fill:#fff;opacity:.9}
+.pad.on{filter:saturate(1.15) brightness(1.25);transform:translateY(4px) scale(.97);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 6px #fff9,0 0 34px var(--c)}
+.board.lock .pad{cursor:default}
+.board.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:16px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.d{background:#2f9e5a}
+</style>
+<main class="wrap">
+  <div class="msg" id="msg">あそびかたを えらんでね</div>
+  <div class="board lock" id="board"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+<style>
+.panel{display:grid;gap:14px}
+.opts{display:grid;gap:10px}
+.opts h2{font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
+.btn{min-height:60px;border:0;border-radius:18px;padding:10px 12px;background:var(--panel);box-shadow:0 5px 0 var(--line),inset 0 0 0 2px var(--line);font-family:"Mochiy Pop One",sans-serif;font-size:17px;text-align:center;transition:transform .08s}
+.btn small{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:13px;opacity:.7}
+.btn:active{transform:translateY(4px)}
+.btn.sel{background:#1f7fd0;color:#fff;box-shadow:0 5px 0 #145a95}
+.main{background:#ffc83d;color:#2b1a12;box-shadow:0 5px 0 #c99000;font-size:24px;min-height:72px}
+.best{text-align:center;font-size:15px;opacity:.8}
+.res{text-align:center;font-family:"Mochiy Pop One",sans-serif;font-size:clamp(44px,9vw,72px);color:var(--red);line-height:1}
+.conf{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;z-index:9;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+  <section class="panel" id="panel"></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const board=$('#board'),msg=$('#msg'),panel=$('#panel'),dotsEl=$('#dots'),lenB=$('#lenB'),heartsEl=$('#hearts');
+const COLORS=['#e5483d','#1f7fd0','#f2b51f','#2f9e5a','#8a4fd0','#f07a2a','#e85d9c','#1fa6a0','#8b5e34'];
+const SHAPES=['<circle cx="50" cy="50" r="40"/>','<rect x="14" y="14" width="72" height="72" rx="8"/>','<polygon points="50,8 92,88 8,88"/>','<path d="M50 88 12 50a22 22 0 0 1 38-30 22 22 0 0 1 38 30Z"/>','<polygon points="50,6 62,38 96,38 68,58 79,92 50,72 21,92 32,58 4,38 38,38"/>','<polygon points="50,6 90,50 50,94 10,50"/>','<path d="M50 10a40 40 0 1 0 0 80 30 30 0 1 1 0-80Z"/>','<polygon points="28,8 72,8 94,50 72,92 28,92 6,50"/>','<path d="M38 8h24v30h30v24H62v30H38V62H8V38h30Z"/>'];
+const NOTES=[523,587,659,784,880,1047,1175,1319,1568];
+const NAMES=['あか','あお','きいろ','みどり','むらさき','オレンジ','ピンク','あおみどり','ちゃいろ'];
+const MODES={same:['まねっこ','おなじ じゅんばん'],rev:['さかさま','ぎゃくの じゅんばん'],oto:['おとだけ','ひからない。おとで おぼえる'],fresh:['まいかい あたらしい','ぜんぶ かわる']};
+const SPD={1:['ゆっくり',1.35],2:['ふつう',1],3:['はやい',.7]};
+const MED=[[3,'🔰'],[5,'🥉'],[8,'🥈'],[12,'🥇'],[16,'🏆'],[20,'👑']];
+const medal=n=>(MED.filter(m=>n>=m[0]).pop()||[0,''])[1];
+const PADS={4:2,6:3,9:3};
+let cfg={mode:'same',pads:4,spd:2},seq=[],pos=0,hearts=3,lock=true,ac=null,timers=[];
+let best={};try{best=JSON.parse(localStorage.getItem('manekkoBest')||'{}')||{}}catch(e){best={}}
+const key=()=>cfg.mode+cfg.pads+(cfg.spd===2?'':'s'+cfg.spd);
+
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function tone(f,d,type,vol){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function confetti(n){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=COLORS[i%COLORS.length];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}}
+
+function drawBoard(){board.style.setProperty('--cols',PADS[cfg.pads]);
+  board.innerHTML=Array.from({length:cfg.pads},(_,i)=>`<button class="pad" data-i="${i}" style="--c:${COLORS[i]}" aria-label="${NAMES[i]}"><svg viewBox="0 0 100 100">${SHAPES[i]}</svg></button>`).join('')}
+function flash(i,ms,dark){const p=board.children[i];if(!p)return;if(!dark)p.classList.add('on');tone(NOTES[i],Math.max(.2,ms/1000));later(()=>p.classList.remove('on'),ms)}
+function setMsg(t,c){msg.textContent=t;msg.className='msg '+(c||'')}
+function hud(){lenB.textContent=(seq.length?seq.length-1:0)+'こ';heartsEl.textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts)}
+function dots(done){dotsEl.innerHTML=seq.map((_,k)=>`<i class="${k<done?'d':''}"></i>`).join('')}
+
+function menu(){
+  clearT();lock=true;board.classList.add('lock');seq=[];hearts=3;hud();dots(0);drawBoard();setMsg('あそびかたを えらんでね');
+  panel.innerHTML=`<div class="opts"><h2>じゅんばん</h2><div class="seg" style="--n:2">${Object.entries(MODES).map(([k,m])=>`<button class="btn ${cfg.mode===k?'sel':''}" data-mode="${k}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div></div>
+  <div class="opts"><h2>ボタンの かず</h2><div class="seg">${[4,6,9].map(n=>`<button class="btn ${cfg.pads===n?'sel':''}" data-pads="${n}">${n}こ</button>`).join('')}</div></div>
+  <div class="opts"><h2>はやさ</h2><div class="seg">${[1,2,3].map(n=>`<button class="btn ${cfg.spd===n?'sel':''}" data-spd="${n}">${SPD[n][0]}</button>`).join('')}</div></div>
+  <button class="btn main" data-start="1">スタート！</button>
+  <p class="best">${best[key()]?`この あそびかたの さいこう きろく：${best[key()]}こ ${medal(best[key()])}`:'まだ きろくは ありません'}</p>
+  <p class="best">メダル：${Object.keys(MODES).map(m=>`${MODES[m][0]} ${[4,6,9].map(n=>medal(Math.max(best[m+n]||0,best[m+n+'s1']||0,best[m+n+'s3']||0))||'・').join('')}`).join('　')}<br>しょうごう：<b>${title()}</b></p>`;
+}
+function title(){const t=Object.values(best).reduce((a,b)=>a+b,0);return [[0,'おぼえ はじめ'],[15,'きおくの たね'],[40,'きおく めいじん'],[80,'きおくの たつじん'],[150,'きおくの おうさま']].filter(r=>t>=r[0]).pop()[1]+`（ごうけい ${t}）`}
+function start(){audio();clearT();seq=[];hearts=3;panel.innerHTML='<button class="btn" data-menu="1">やめる</button>';addStep()}
+function addStep(){const L=seq.length+1;if(cfg.mode==='fresh')seq=[];while(seq.length<L){let n;do{n=Math.floor(Math.random()*cfg.pads)}while(seq.length>1&&n===seq.at(-1)&&n===seq.at(-2));seq.push(n)}hud();show()}
+function show(){
+  lock=true;board.classList.add('lock');pos=0;dots(0);setMsg(cfg.mode==='oto'?'よく きいてね……':'みててね……');
+  const f=SPD[cfg.spd][1],on=Math.max(260,620-seq.length*25)*f,gap=Math.max(110,240-seq.length*8)*f;
+  seq.forEach((n,k)=>later(()=>flash(n,on,cfg.mode==='oto'),700+k*(on+gap)));
+  later(()=>{lock=false;board.classList.remove('lock');setMsg(cfg.mode==='rev'?'さかさまに タッチ！':'きみの ばん！','go')},700+seq.length*(on+gap));
+}
+function tap(i){
+  if(lock)return;audio();
+  const want=cfg.mode==='rev'?seq[seq.length-1-pos]:seq[pos];
+  flash(i,220);
+  if(i!==want){
+    lock=true;hearts--;hud();board.classList.add('shake');later(()=>board.classList.remove('shake'),400);tone(196,.35,'sawtooth',.15);
+    if(hearts<=0){later(gameOver,700);return}
+    setMsg(`あれれ？ もういちど みせるね（のこり ♥${hearts}）`,'ng');later(show,1500);return;
+  }
+  pos++;dots(pos);
+  if(pos===seq.length){lock=true;board.classList.add('lock');
+    const goodWords=['すごい！','ばっちり！','てんさい！','その ちょうし！','おぼえてる〜！'];
+    setMsg(`${goodWords[seq.length%goodWords.length]} ${seq.length}こ クリア`,'go');
+    later(()=>{tone(1047,.15);later(()=>tone(1319,.25),110)},200);
+    if(seq.length%5===0)confetti(30);
+    later(addStep,1300);
+  }
+}
+function gameOver(){
+  const got=seq.length-1;let rec=false;
+  if(got>(best[key()]||0)){best[key()]=got;rec=true;try{localStorage.setItem('manekkoBest',JSON.stringify(best))}catch(e){}}
+  setMsg(rec&&got>0?'しんきろく！':'おしまい！');if(rec&&got>0)confetti(50);
+  const ans=cfg.mode==='rev'?seq.slice().reverse():seq;
+  panel.innerHTML=`<div class="res">${got}こ ${medal(got)}</div><p class="best">${got}こ つづけて おぼえられたよ。さいこう きろく：${best[key()]||0}こ<br>こたえ：${ans.map(n=>NAMES[n]).join(' → ')}</p>
+  <div class="seg" style="--n:2"><button class="btn main" data-start="1">もういちど</button><button class="btn" data-menu="1">あそびかたを かえる</button></div>`;
+}
+board.addEventListener('pointerdown',e=>{const p=e.target.closest('.pad');if(!p)return;e.preventDefault();tap(+p.dataset.i)});
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode){cfg.mode=b.dataset.mode;menu()}else if(b.dataset.spd){cfg.spd=+b.dataset.spd;menu()}else if(b.dataset.pads){cfg.pads=+b.dataset.pads;menu()}else if(b.dataset.start)start();else if(b.dataset.menu)menu()});
+menu();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

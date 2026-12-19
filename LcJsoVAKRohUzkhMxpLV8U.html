@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="もじのおみせ">
+<title>もじの おみせやさん</title>
+<meta name="claude:search" content="ひらがな・カタカナを まなぶ おみせやさんごっこ。もじの タイルを ならべて しなものの なまえを つくる、なまえを よんで えを えらぶ、もじひょう、ペンで なぞって かく。たべもの・どうぶつ・のりもの・ちいさい もじの おみせと、うった しなものの コレクション。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: あたたかい まちの ごはんやさん。「〇〇 ください！」に こたえる
+   IDEA: ちゅうもんの なまえを もじで ならべると、おりょうりが でる
+   PICTURE: ギンガムチェックの テーブルクロス、おおきな たべものの え、もじの タイル
+   COLOUR and TYPE: トマトの あか と しろの チェック、からしいろ、きの カウンター／Kiwi Maru（もじ）＋M PLUS Rounded 1c
+   LAYOUT: メニュー（あそびかた）→ おみせ（ちゅうもん・マス・タイル）/ よめるかな / もじひょう → けっか */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f0,#1d1612);--card:light-dark(#fff,#2b211b);--ink:light-dark(#2d2017,#f7ece2);--soft:light-dark(#7a6656,#c8b3a2);--line:light-dark(#f0dccb,#4a3a2e);--tom:light-dark(#e2412f,#ff6b55);--mus:#ffbf2e;--wood:light-dark(#c98b52,#8a5a30);--grn:light-dark(#2b9650,#53c879);--blu:light-dark(#2a6fd1,#6ea9ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.kana{font-family:"Kiwi Maru","M PLUS Rounded 1c",serif;font-weight:500}
+.cloth{height:22px;background:repeating-linear-gradient(90deg,#e2412f99 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,#e2412f99 0 11px,#fff 11px 22px)}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(12px,3vw,26px) max(4vw,14px) 24px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.15)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="cloth"></div>
+<div class="wrap">
+
+<!-- ===== メニュー ===== -->
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:clamp(32px,6vw,48px);flex:1}
+.top h1 span{color:var(--tom)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--mus);font-size:22px;line-height:1}
+.lead{font-size:19px;color:var(--soft);margin:0 0 16px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.mc{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:8px;align-content:start}
+.mc .pv{font-size:46px;line-height:1.1;letter-spacing:4px}
+.mc h2{font-size:22px}
+.mc p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.mc .btns{display:flex;gap:8px;flex-wrap:wrap}
+.mc .btns button{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px;line-height:1.2;padding:4px 6px}
+.mc .btns button b{display:block;font-size:22px;font-family:"Kiwi Maru",serif;font-weight:500}
+.mc .btns button .st{display:block;color:var(--mus);font-size:14px;letter-spacing:1px}
+.mc .btns button .st i{font-style:normal;color:var(--line)}
+.note{margin-top:22px;font-size:14px;color:var(--soft);line-height:1.7}
+</style>
+<section id="home">
+  <header class="top"><h1>もじの <span>おみせやさん</span></h1><span class="pill"><b>★</b><span id="total">0</span></span></header>
+  <p class="lead">おきゃくさんの ちゅうもんを もじで ならべて、おいしい ごはんを だそう！</p>
+  <div class="menu">
+    <div class="mc"><div class="pv">🍙🍛🍰</div><h2>おみせやさん</h2><p>「〇〇 ください！」の なまえを、もじの タイルを じゅんばんに タップして つくろう。</p><div class="btns" id="m1"></div></div>
+    <div class="mc wide2"><h2>🧺 うった しなもの コレクション <small id="colN"></small></h2><p>おみせやさんで うった しなものが ここに ならぶよ。ぜんぶ うりきれに しよう！</p><div class="col" id="col"></div>
+    <style>.wide2{grid-column:1/-1}.col{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}.col span{aspect-ratio:1;display:grid;place-items:center;font-size:24px;border-radius:12px;border:2px solid #e6d9c2;background:#fffaf0}.col .no{font-size:14px;color:#a39a8a}</style></div>
+    <div class="mc"><div class="pv">🍓❓🍕</div><h2>よめるかな？</h2><p>かいてある なまえを よんで、あう たべものを えらぼう。</p><div class="btns" id="m2"></div></div>
+    <div class="mc"><div class="pv">✏️🍙</div><h2>ペンじ（かいてみよう）</h2><p>すきな たべものを えらんで、おてほんを なぞって かこう。かけたら はなまるが もらえるかな？</p><div class="btns"><button data-pick="h"><b>あ</b>ひらがな</button><button data-pick="k"><b>ア</b>カタカナ</button></div><span class="st" style="color:var(--mus);font-weight:800" id="hanaN"></span></div>
+    <div class="mc"><div class="pv kana" style="font-size:40px">あ ア</div><h2>もじひょう</h2><p>もじを タップすると よみかたが きこえるよ。その もじで はじまる たべものも でてくる。</p><div class="btns"><button data-chart="h"><b>あ</b>ひらがな</button><button data-chart="k"><b>ア</b>カタカナ</button></div></div>
+  </div>
+  <p class="note">おうちのかたへ：よみあげは iPad の にほんごの こえを つかいます（おとが でないときは おんりょうと サイレントモードを たしかめてください）。1かい 8もん。おみせやさんは まちがえた かずで、よめるかなは 1かいめで せいかいした かずで ほしが きまります。ちいさい「っ」「ゃ」や のばす「ー」も 1もじとして ならべます。</p>
+</section>
+
+<!-- ===== おみせやさん ===== -->
+<style>
+#shop:not([hidden]),#read:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 70px)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bar h2{font-size:19px;flex:1}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.cnt{font-weight:800;color:var(--soft);white-space:nowrap}
+.order{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.food{font-size:clamp(84px,16vw,130px);line-height:1;grid-row:span 2}
+.food.pop{animation:pop .5s}
+.bub{font-size:clamp(20px,3.4vw,26px);font-weight:800}
+.bub button{margin-left:6px;vertical-align:middle;min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:16px;padding:0 14px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:clamp(50px,8.5vw,72px);aspect-ratio:1;border-radius:14px;border:3px dashed var(--wood);display:grid;place-items:center;font-size:clamp(32px,5.6vw,48px);background:light-dark(#fff8ee,#24190f)}
+.slot.f{border-style:solid;border-color:var(--grn);background:light-dark(#eaf7ee,#1c3324);animation:pop .3s}
+.slot.ghost{color:light-dark(#d9c6b5,#5a4636)}
+.counter{margin-top:14px;flex:1;background:linear-gradient(var(--wood),light-dark(#b0763f,#6f4824));border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 6px 0 #ffffff33}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(64px,11vw,92px),1fr));gap:10px}
+.tile{aspect-ratio:1;border:0;border-radius:16px;background:#fffdf7;color:#2d2017;font-size:clamp(36px,6.4vw,56px);box-shadow:0 6px 0 #00000033;transition:transform .1s,opacity .2s}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #00000033}
+.tile.used{opacity:0;pointer-events:none}
+.tile.hint{outline:5px solid var(--mus);animation:pop .6s 2}
+.tray{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:44px;background:#00000022;border-radius:14px;padding:4px 10px;font-size:30px;line-height:1.2}
+.tray small{font-size:14px;color:#fff;font-weight:800;margin-right:6px}
+.acts2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.acts2 button{min-height:48px;border-radius:99px;border:0;background:#fffdf7;color:#2d2017;font-weight:800;padding:0 18px}
+.msg{text-align:center;font-weight:800;font-size:21px;min-height:32px;margin:8px 0 0}
+.msg.ok{color:var(--grn)}.msg.ng{color:var(--tom)}
+</style>
+<section id="shop" hidden>
+  <div class="bar"><button class="icon" data-back>← メニュー</button><h2 id="st"></h2><span class="cnt" id="sc"></span></div>
+  <div class="order">
+    <div class="food" id="food"></div>
+    <div class="bub"><span id="ask"></span><button id="sayW">きく</button></div>
+    <div class="slots kana" id="slots"></div>
+  </div>
+  <p class="msg" id="sm" aria-live="polite"></p>
+  <div class="counter">
+    <div class="tiles kana" id="tiles"></div>
+    <div class="acts2"><button id="hint">ヒント</button><button id="guide">おてほん</button></div>
+    <div class="tray" id="tray"><small>トレイ</small></div>
+  </div>
+</section>
+
+<!-- ===== よめるかな ===== -->
+<style>
+.word{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;text-align:center}
+.word button{border:0;background:none;font-size:clamp(52px,11vw,92px);line-height:1.2;letter-spacing:.06em;padding:0 10px;min-height:44px}
+.word small{display:block;color:var(--soft);font-size:15px}
+.ch4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (orientation:landscape) and (min-width:900px){.ch4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ch{background:var(--card);border:4px solid var(--line);border-radius:22px;min-height:clamp(120px,18vh,170px);font-size:clamp(70px,12vw,100px);line-height:1}
+.ch.ok{border-color:var(--grn);background:light-dark(#eaf7ee,#1c3324);animation:pop .45s}
+.ch.ng{opacity:.3}
+</style>
+<section id="read" hidden>
+  <div class="bar"><button class="icon" data-back>← メニュー</button><h2 id="rt"></h2><span class="cnt" id="rc"></span></div>
+  <div class="word"><button class="kana" id="rw"></button><small>もじを タップすると よみかたが きこえるよ</small></div>
+  <div class="ch4" id="rch"></div>
+  <p class="msg" id="rm" aria-live="polite"></p>
+</section>
+
+<!-- ===== もじひょう ===== -->
+<style>
+.chartWrap{display:grid;gap:14px}
+@media (orientation:landscape) and (min-width:900px){.chartWrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.chart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chart button{aspect-ratio:1.25;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:clamp(24px,4.4vw,36px);line-height:1}
+.chart button:disabled{visibility:hidden}
+.chart button.on{background:var(--mus);border-color:var(--mus);color:#3a2a00}
+.zoom{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;text-align:center;position:sticky;top:10px}
+.zoom .big{font-size:clamp(110px,20vw,170px);line-height:1.1}
+.zoom .ex{font-size:26px;font-weight:800;margin-top:6px}
+.zoom .ex span{font-size:56px;display:block;line-height:1.1}
+.tog{display:flex;gap:8px}
+.tog button{min-height:48px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 18px}
+.tog button[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff}
+</style>
+<section id="chartS" hidden>
+  <div class="bar"><button class="icon" data-back>← メニュー</button><h2>もじひょう</h2><div class="tog"><button data-sc="h">ひらがな</button><button data-sc="k">カタカナ</button></div></div>
+  <div class="chartWrap">
+    <div class="chart kana" id="chart"></div>
+    <div class="zoom" id="zoom"><div class="big kana">あ</div><div class="ex">もじを タップしてね</div></div>
+  </div>
+</section>
+
+<!-- ===== ペンじ：ことば えらび ===== -->
+<style>
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.pk{background:var(--card);border:3px solid var(--line);border-radius:18px;min-height:110px;display:grid;place-items:center;padding:8px;line-height:1.2}
+.pk span{font-size:44px}
+.pk b{font-family:"Kiwi Maru",serif;font-weight:500;font-size:22px}
+.pk.dn{border-color:var(--mus)}
+</style>
+<section id="pick" hidden>
+  <div class="bar"><button class="icon" data-back>← メニュー</button><h2 id="pkT"></h2></div>
+  <p class="lead" style="margin-bottom:10px">かきたい たべものを えらんでね。かけた ものには きいろい わくが つくよ。</p>
+  <div class="picks" id="picks"></div>
+</section>
+
+<!-- ===== ペンじ：かく ===== -->
+<style>
+#write:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 70px)}
+.wl{display:grid;gap:12px;flex:1;align-content:start}
+@media (orientation:landscape) and (min-width:900px){.wl{grid-template-columns:minmax(0,1fr) auto;align-items:start}}
+.winfo{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.winfo .fe{font-size:clamp(54px,9vw,90px);line-height:1}
+.wword{display:flex;gap:6px;flex-wrap:wrap}
+.wword span{width:clamp(48px,7vw,64px);aspect-ratio:1;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-family:"Klee One",serif;font-weight:600;font-size:clamp(30px,4.6vw,42px);background:#fffdf7;color:#2d2017;overflow:hidden}
+.wword span.now{border:4px solid var(--tom)}
+.wword span img{width:100%;height:100%}
+.wbox{width:min(100%,calc(100dvh - 340px));min-width:240px;margin:0 auto;display:grid;gap:10px}
+@media (orientation:landscape) and (min-width:900px){.wbox{width:min(58vw,calc(100dvh - 300px))}}
+.pad2{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#fffdf7;border:4px solid var(--wood)}
+.pad2::before,.pad2::after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#e8a08f 0 10px,transparent 10px 18px)}
+.pad2::before{left:0;right:0;top:50%;height:2px}
+.pad2::after{top:0;bottom:0;left:50%;width:2px;background:repeating-linear-gradient(0deg,#e8a08f 0 10px,transparent 10px 18px)}
+.pad2 canvas{position:absolute;inset:0;width:100%;height:100%}
+#wc{touch-action:none;cursor:crosshair;z-index:1}
+.hana{position:absolute;inset:8%;z-index:2;pointer-events:none;animation:pop .6s}
+.wtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wtools button{min-height:52px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 18px;font-size:17px}
+.wtools .main{background:var(--tom);border-color:var(--tom);color:#fff;font-size:19px;padding:0 26px}
+.wtools button[aria-pressed=false]{opacity:.6}
+.wres{text-align:center;font-weight:800;font-size:22px;min-height:34px}
+</style>
+<section id="write" hidden>
+  <div class="bar"><button class="icon" id="wBack">← えらびなおす</button><h2 id="wT">ペンじ</h2><span class="cnt" id="wC"></span></div>
+  <div class="wl">
+    <div class="winfo"><div class="fe" id="wFood"></div><div class="wword" id="wWord"></div><button class="icon" id="wSay">きく</button></div>
+    <div class="wbox">
+      <div class="pad2"><canvas id="wm"></canvas><canvas id="wc"></canvas><div id="wHana"></div></div>
+      <div class="wres" id="wRes" aria-live="polite">うすい もじを なぞってね</div>
+      <div class="wtools" id="wTools"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:16px}
+.stars{font-size:clamp(60px,15vw,100px);letter-spacing:8px;line-height:1.1;color:var(--line)}
+.stars i{font-style:normal;color:var(--mus);display:inline-block;animation:pop .5s backwards}
+.stars i:nth-child(2){animation-delay:.25s}.stars i:nth-child(3){animation-delay:.5s}
+#done h2{font-size:clamp(30px,6vw,46px);margin:6px 0}
+#done .fd{font-size:44px;line-height:1.3}
+#done p{font-size:19px;margin:6px 0 18px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:19px}
+.acts .main{background:var(--tom);border-color:var(--tom);color:#fff}
+</style>
+<section id="done" hidden>
+  <div class="stars" id="ds"></div>
+  <h2 id="dt"></h2>
+  <div class="fd" id="dfd"></div>
+  <p id="dp"></p>
+  <div class="acts"><button class="main" id="again">もういちど</button><button data-back>メニューへ</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const H=[['おにぎり','🍙'],['すし','🍣'],['みかん','🍊'],['りんご','🍎'],['いちご','🍓'],['ぶどう','🍇'],['もも','🍑'],['なす','🍆'],['にんじん','🥕'],['たまご','🥚'],['だんご','🍡'],['くり','🌰'],['さつまいも','🍠'],['きのこ','🍄'],['とうもろこし','🌽'],['ごはん','🍚'],['おでん','🍢'],['すいか','🍉'],['さくらんぼ','🍒'],['なし','🍐'],['えび','🍤'],['おべんとう','🍱'],['せんべい','🍘'],['かきごおり','🍧'],['おちゃ','🍵']];
+const K=[['カレー','🍛'],['ピザ','🍕'],['ケーキ','🍰'],['パン','🍞'],['バナナ','🍌'],['メロン','🍈'],['トマト','🍅'],['ハンバーガー','🍔'],['ドーナツ','🍩'],['プリン','🍮'],['アイス','🍨'],['ジュース','🧃'],['クッキー','🍪'],['チーズ','🧀'],['サラダ','🥗'],['ポテト','🍟'],['ラーメン','🍜'],['レモン','🍋'],['パイナップル','🍍'],['キウイ','🥝'],['ホットドッグ','🌭'],['ステーキ','🥩'],['ブロッコリー','🥦'],['ミルク','🥛'],['チョコ','🍫'],['ポップコーン','🍿'],['サンドイッチ','🥪'],['タコス','🌮']];
+const HB='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';
+const toK=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const toH=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const KB=toK(HB);
+const SIM={'あ':'お','お':'あ','ぬ':'め','め':'ぬ','わ':'ね','ね':'れ','れ':'わ','さ':'ち','ち':'さ','る':'ろ','ろ':'る','は':'ほ','ほ':'は','い':'り','り':'い','き':'さ','シ':'ツ','ツ':'シ','ソ':'ン','ン':'ソ','ク':'ケ','ケ':'ク','ア':'マ','マ':'ア','チ':'テ','テ':'チ','ナ':'メ','メ':'ナ','ウ':'ワ','ワ':'ウ','コ':'ユ','ユ':'コ','ロ':'コ','ー':'一'};
+const D=[['いぬ','🐶'],['ねこ','🐱'],['うさぎ','🐰'],['くま','🐻'],['ぞう','🐘'],['きりん','🦒'],['さる','🐒'],['ぶた','🐷'],['うし','🐮'],['うま','🐴'],['ひつじ','🐑'],['とら','🐯'],['かえる','🐸'],['かめ','🐢'],['へび','🐍'],['ふくろう','🦉'],['ペンギン','🐧'],['パンダ','🐼'],['ライオン','🦁'],['コアラ','🐨'],['ゴリラ','🦍'],['カンガルー','🦘'],['イルカ','🐬'],['ワニ','🐊']];
+const V2=[['でんしゃ','🚃'],['ふね','🚢'],['くるま','🚗'],['じてんしゃ','🚲'],['ひこうき','✈️'],['バス','🚌'],['タクシー','🚕'],['トラック','🚚'],['ヘリコプター','🚁'],['ロケット','🚀'],['パトカー','🚓'],['しょうぼうしゃ','🚒'],['きゅうきゅうしゃ','🚑'],['しんかんせん','🚄'],['バイク','🏍️'],['ヨット','⛵'],['トラクター','🚜']];
+const C2=[['しゃしん','📷'],['ちょうちょ','🦋'],['きんぎょ','🐠'],['らっぱ','🎺'],['きゅうり','🥒'],['ぎゅうにゅう','🥛'],['がっこう','🏫'],['せっけん','🧼'],['きっぷ','🎫'],['ひゃく','💯'],['じゃがいも','🥔'],['ちゃわん','🍵'],['ちゅうしゃ','💉'],['きゃべつ','🥬'],['ほっきょくぐま','🐻‍❄️'],['はっぱ','🍃']];
+const SETS=[{id:'h',n:'ひらがな',L:H,B:HB,ic:'あ'},{id:'k',n:'カタカナ',L:K,B:KB,ic:'ア'},{id:'x',n:'まぜる',L:[...H,...K],B:HB+KB,ic:'あア'},{id:'d',n:'どうぶつえん',L:D,B:HB+KB,ic:'🐼'},{id:'n',n:'のりもの',L:V2,B:HB+KB,ic:'🚃'},{id:'c',n:'ちいさい「っ・ゃ」',L:C2,B:HB+'ゃゅょっ',ic:'っ'}];
+const ALLW=[...H,...K,...D,...V2,...C2].filter((x,i,a)=>a.findIndex(y=>y[0]==x[0])==i);
+const KEY='kana-omise-v1';
+let S={best:{},hana:0,wrote:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---- こえ ---- */
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ja[-_]JP/i.test(v.lang));V=vs.find(v=>/Kyoko|O-ren|Google/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+const say=(t,r=.85)=>{if(!TTS||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=r;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+const sayChar=c=>{if(c=='ー')return;const m={'ゃ':'ちいさい や','ゅ':'ちいさい ゆ','ょ':'ちいさい よ','っ':'ちいさい つ','ャ':'ちいさい や','ュ':'ちいさい ゆ','ョ':'ちいさい よ','ッ':'ちいさい つ','ィ':'ちいさい い','を':'お'};say(m[c]||c,.8)};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);t+=.1})}catch(e){}};
+
+/* ---- メニュー ---- */
+const st=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+const drawHome=()=>{
+  $('#m1').innerHTML=SETS.map((s,i)=>`<button data-shop="${i}"><b>${s.ic}</b>${s.n}<span class="st">${st(S.best['s'+s.id]||0)}</span></button>`).join('');
+  $('#m2').innerHTML=SETS.map((s,i)=>`<button data-read="${i}"><b>${s.ic}</b>${s.n}<span class="st">${st(S.best['r'+s.id]||0)}</span></button>`).join('');
+  $('#total').textContent=Object.values(S.best).reduce((a,b)=>a+b,0);
+  $('#hanaN').textContent=S.hana?`もらった はなまる：${S.hana}こ`:'';
+  S.got=S.got||{};const gn=ALLW.filter(w=>S.got[w[0]]).length;$('#colN').textContent=`${gn} / ${ALLW.length}`;$('#col').innerHTML=ALLW.map(w=>S.got[w[0]]?`<span title="${w[0]}">${w[1]}</span>`:'<span class="no">？</span>').join('');
+};
+const show=k=>{for(const s of ['home','shop','read','chartS','done','pick','write'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.shop)shop(+b.dataset.shop);
+  else if(b.dataset.read)read(+b.dataset.read);
+  else if(b.dataset.chart)chart(b.dataset.chart);
+  else if(b.dataset.pick)pick(b.dataset.pick);
+  else if(b.dataset.pw)penWord(b.dataset.pw);
+  else if(b.dataset.wchar)penWord(b.dataset.wchar,1);
+  else if('back' in b.dataset){try{speechSynthesis.cancel()}catch(_){}G=null;drawHome();show('home')}
+});
+
+/* ---- おみせやさん ---- */
+let G=null;
+const shop=si=>{
+  const set=SETS[si],words=shuf(set.L).slice(0,8).sort((a,b)=>a[0].length-b[0].length);
+  G={t:'s',si,words,i:0,miss:0,guide:false,served:[]};$('#st').textContent='おみせやさん：'+set.n;show('shop');sNew();
+};
+const sNew=()=>{
+  const [w,e]=G.words[G.i],chars=[...w],set=SETS[G.si],B=/[ァ-ヶー]/.test(w)?KB+'ー':HB;
+  G.w=w;G.chars=chars;G.pos=0;G.lock=false;
+  const extra=new Set();chars.forEach(c=>{if(SIM[c]&&!chars.includes(SIM[c])&&extra.size<2)extra.add(SIM[c])});
+  while(extra.size<Math.max(3,8-chars.length)){const c=B[R(0,B.length-1)];if(!chars.includes(c))extra.add(c)}
+  G.tiles=shuf([...chars,...extra]);
+  $('#sc').textContent=`${G.i+1} / ${G.words.length}`;
+  $('#food').textContent=e;$('#food').classList.remove('pop');
+  $('#ask').textContent='これを ください！';
+  $('#sm').textContent='';$('#sm').className='msg';
+  sDraw();
+  $('#tiles').innerHTML=G.tiles.map((c,k)=>`<button class="tile" data-t="${k}">${c}</button>`).join('');
+  say(w+'　を　ください');
+};
+const sDraw=()=>{$('#slots').innerHTML=G.chars.map((c,k)=>k<G.pos?`<span class="slot f">${c}</span>`:`<span class="slot${G.guide?' ghost':''}">${G.guide?c:''}</span>`).join('')};
+$('#tiles').addEventListener('click',e=>{
+  const b=e.target.closest('.tile');if(!b||!G||G.lock)return;
+  const c=G.tiles[+b.dataset.t];
+  if(c===G.chars[G.pos]){b.classList.add('used');G.pos++;sDraw();sayChar(c);tone([660+G.pos*40]);
+    $$('.tile.hint').forEach(x=>x.classList.remove('hint'));
+    if(G.pos==G.chars.length){G.lock=true;G.served.push(G.words[G.i][1]);S.got=S.got||{};if(!S.got[G.w]){S.got[G.w]=1;save()}$('#tray').innerHTML='<small>トレイ</small>'+G.served.join('');
+      $('#food').classList.add('pop');$('#sm').textContent=`「${G.w}」 おまちどおさま！`;$('#sm').className='msg ok';tone([784,988,1175]);setTimeout(()=>say(G.w+'、 おまちどおさま'),350);
+      setTimeout(()=>{G.i++;G.i<G.words.length?sNew():finish()},2000)}}
+  else{G.miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone([220]);sayChar(c);$('#sm').textContent=`「${c}」じゃないよ。もう いちど きいてみよう`;$('#sm').className='msg ng'}
+});
+$('#sayW').onclick=()=>say(G.w);
+$('#hint').onclick=()=>{if(!G||G.lock)return;const need=G.chars[G.pos];const k=G.tiles.findIndex((c,i)=>c===need&&!$(`.tile[data-t="${i}"]`).classList.contains('used'));if(k>=0){G.miss++;$(`.tile[data-t="${k}"]`).classList.add('hint');sayChar(need)}};
+$('#guide').onclick=()=>{if(!G)return;G.guide=!G.guide;$('#guide').textContent=G.guide?'おてほん けす':'おてほん';sDraw()};
+
+/* ---- よめるかな ---- */
+const read=si=>{const set=SETS[si],qs=shuf(set.L).slice(0,8);G={t:'r',si,qs,i:0,first:0,tries:0,lock:false};$('#rt').textContent='よめるかな？：'+set.n;show('read');rNew()};
+const rNew=()=>{const set=SETS[G.si],q=G.qs[G.i];G.tries=0;G.lock=false;G.ch=shuf([q,...shuf(set.L.filter(x=>x!==q)).slice(0,3)]);
+  $('#rc').textContent=`${G.i+1} / ${G.qs.length}`;$('#rw').textContent=q[0];
+  $('#rch').innerHTML=G.ch.map((x,k)=>`<button class="ch" data-k="${k}" aria-label="${x[0]}">${x[1]}</button>`).join('');
+  $('#rm').textContent='よんでみて。どれの なまえ かな？';$('#rm').className='msg'};
+$('#rw').onclick=()=>say(G.qs[G.i][0]);
+$('#rch').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||G.lock||b.classList.contains('ng'))return;const q=G.qs[G.i],x=G.ch[+b.dataset.k];
+  if(x===q){if(!G.tries)G.first++;G.lock=true;b.classList.add('ok');$('#rm').textContent=`せいかい！「${q[0]}」`;$('#rm').className='msg ok';tone([784,1047]);say(q[0]);setTimeout(()=>{G.i++;G.i<G.qs.length?rNew():finish()},1500)}
+  else{G.tries++;b.classList.add('ng','shake');tone([220]);
+    if(G.tries<2){$('#rm').textContent=`それは「${x[0]}」だね。もう いちど`;$('#rm').className='msg ng';say(x[0])}
+    else{G.lock=true;$(`.ch[data-k="${G.ch.indexOf(q)}"]`).classList.add('ok');$('#rm').textContent=`こたえは これ。「${q[0]}」`;$('#rm').className='msg ng';say(q[0]);setTimeout(()=>{G.i++;G.i<G.qs.length?rNew():finish()},2200)}}
+});
+
+/* ---- もじひょう ---- */
+const ROWS=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や ゆ よ','らりるれろ','わ   を','ん    ','がぎぐげご','ざじずぜぞ','だぢづでど','ばびぶべぼ','ぱぴぷぺぽ'];
+let SC='h';
+const chart=sc=>{SC=sc;G=null;show('chartS');drawChart()};
+const drawChart=()=>{
+  $$('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc==SC));
+  $('#chart').innerHTML=ROWS.map(r=>[...r.padEnd(5,' ')].map(c=>c==' '?'<button disabled></button>':`<button data-c="${c}">${SC=='k'?toK(c):c}</button>`).join('')).join('');
+};
+$('.tog').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SC=b.dataset.sc;drawChart()}});
+$('#chart').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;
+  $$('#chart .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const hc=b.dataset.c,c=SC=='k'?toK(hc):hc,pool=SC=='k'?[...K,...H]:[...H,...K],ex=pool.find(x=>toH(x[0][0])===hc);
+  $('#zoom').innerHTML=`<div class="big kana">${c}</div><div class="ex">${ex?`<span>${ex[1]}</span><span class="kana" style="font-size:32px">${ex[0]}</span>`:'　'}</div><div class="wtools" style="margin-top:10px"><button class="main" data-wchar="${c}">この もじを かく</button></div>`;
+  sayChar(c);if(ex)setTimeout(()=>say(ex[0]),800);
+});
+
+
+/* ---- ペンじ ---- */
+const FONT='"Klee One","Kiwi Maru",serif';
+let W=null,PS='h';
+const pick=sc=>{PS=sc;const L=sc=='k'?K:H;$('#pkT').textContent='ペンじ：'+(sc=='k'?'カタカナ':'ひらがな');
+  $('#picks').innerHTML=L.map(([w,e])=>`<button class="pk${S.wrote[w]?' dn':''}" data-pw="${w}"><span>${e}</span><b>${w}</b></button>`).join('');show('pick')};
+const glyph=(ctx,ch,size)=>{ctx.save();ctx.clearRect(0,0,size,size);ctx.font=`600 ${size*.74}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const m=ctx.measureText(ch),a=m.actualBoundingBoxAscent||size*.6,d=m.actualBoundingBoxDescent||0;ctx.fillText(ch,size/2,size/2+(a-d)/2);ctx.restore()};
+const penWord=(w,single)=>{
+  const e=(H.find(x=>x[0]==w)||K.find(x=>x[0]==w)||[w,''])[1];
+  W={w,chars:[...w],i:0,e,single,imgs:[],strokes:[],model:true,done:false};
+  $('#wT').textContent=single?`ペンじ：「${w}」`:`ペンじ：${w}`;$('#wFood').textContent=e||'✏️';
+  show('write');document.fonts&&document.fonts.load(`600 100px "Klee One"`,w).catch(()=>{}).finally(()=>wChar());if(!document.fonts)wChar();
+};
+const wc=$('#wc'),wx=wc.getContext('2d'),wm=$('#wm'),wmx=wm.getContext('2d');
+const wSize=()=>{const r=wc.getBoundingClientRect(),d=window.devicePixelRatio||1;return{r,d}};
+const wFit=()=>{if(!W||$('#write').hidden)return;const {r,d}=wSize();if(!r.width)return;for(const c of [wc,wm]){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}wDraw();wModel()};
+const wRO=new ResizeObserver(wFit);wRO.observe(wc);
+const wModel=()=>{const n=wm.width;wmx.clearRect(0,0,n,n);if(!W||!W.model)return;wmx.fillStyle='rgba(120,100,90,.22)';glyph(wmx,W.chars[W.i],n);
+  wmx.globalCompositeOperation='source-atop';wmx.fillStyle='rgba(120,100,90,.22)';wmx.fillRect(0,0,n,n);wmx.globalCompositeOperation='source-over'};
+const lw=n=>n/26;
+const wDraw=()=>{const n=wc.width;wx.clearRect(0,0,n,n);wx.lineCap=wx.lineJoin='round';wx.strokeStyle='#2d2017';
+  for(const st of W.strokes){wx.beginPath();st.forEach((p,k)=>{wx.lineWidth=lw(n)*(p[2]||1);k?wx.lineTo(p[0]*n,p[1]*n):wx.moveTo(p[0]*n,p[1]*n)});if(st.length==1)wx.lineTo(st[0][0]*n+.5,st[0][1]*n+.5);wx.stroke()}};
+let wDown=false;
+const wPt=e=>{const r=wc.getBoundingClientRect();const pr=e.pointerType=='pen'&&e.pressure>0?.7+e.pressure*.6:1;return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,pr]};
+wc.addEventListener('pointerdown',e=>{if(!W||W.done)return;e.preventDefault();wDown=true;try{wc.setPointerCapture(e.pointerId)}catch(_){}W.strokes.push([wPt(e)]);wDraw()});
+wc.addEventListener('pointermove',e=>{if(!wDown||!W)return;e.preventDefault();W.strokes[W.strokes.length-1].push(wPt(e));wDraw()});
+for(const ev of ['pointerup','pointercancel'])wc.addEventListener(ev,()=>{wDown=false});
+const wTools=()=>{$('#wTools').innerHTML=W.done?`<button data-wa="again">もう いちど かく</button><button class="main" data-wa="next">${W.i<W.chars.length-1?'つぎの もじ':'できあがり！'}</button>`
+  :`<button data-wa="undo">1かく もどす</button><button data-wa="clear">ぜんぶ けす</button><button data-wa="model" aria-pressed="${W.model}">おてほん ${W.model?'あり':'なし'}</button><button class="main" data-wa="ok">かけた！</button>`};
+const wWord=()=>{$('#wWord').innerHTML=W.chars.map((c,k)=>k<W.i&&W.imgs[k]?`<span><img src="${W.imgs[k]}" alt="${c}"></span>`:`<span class="${k==W.i?'now':''}">${c}</span>`).join('');$('#wC').textContent=`${W.i+1} / ${W.chars.length}`};
+const wChar=()=>{W.strokes=[];W.done=false;$('#wHana').innerHTML='';$('#wRes').textContent=W.model?'うすい もじを なぞってね':'おてほんを みないで かいてみよう';wWord();wTools();wFit();wDraw();wModel();sayChar(W.chars[W.i])};
+/* できばえ：おてほんと どれだけ かさなっているか */
+const N=128;
+const dil=(m,r)=>{const t=new Uint8Array(N*N),o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let k=-r;k<=r&&!v;k++){const xx=x+k;if(xx>=0&&xx<N&&m[y*N+xx])v=1}t[y*N+x]=v}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let k=-r;k<=r&&!v;k++){const yy=y+k;if(yy>=0&&yy<N&&t[yy*N+x])v=1}o[y*N+x]=v}return o};
+const mask=draw=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');draw(x);const d=x.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>60?1:0;return m};
+const grade=()=>{
+  const G=mask(x=>{x.fillStyle='#000';glyph(x,W.chars[W.i],N)});
+  const D=mask(x=>{x.strokeStyle='#000';x.lineCap=x.lineJoin='round';x.lineWidth=lw(N);for(const st of W.strokes){x.beginPath();st.forEach((p,k)=>k?x.lineTo(p[0]*N,p[1]*N):x.moveTo(p[0]*N,p[1]*N));if(st.length==1)x.lineTo(st[0][0]*N+.5,st[0][1]*N+.5);x.stroke()}});
+  const Gd=dil(G,5),Dd=dil(D,5);let g=0,gc=0,dn=0,dc=0;
+  for(let i=0;i<N*N;i++){if(G[i]){g++;if(Dd[i])gc++}if(D[i]){dn++;if(Gd[i])dc++}}
+  if(!dn||!g)return 0;return (gc/g)*.6+(dc/dn)*.4};
+const HANA='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e2412f" stroke-width="4" stroke-linecap="round"><path d="M50 50m-6 0a6 6 0 1 1 12 0a10 10 0 1 1-20 0a15 15 0 1 1 30 0a20 20 0 1 1-40 0a26 26 0 1 1 52 0"/><path d="M50 8q10 8 0 16q-10-8 0-16M50 92q10-8 0-16q-10 8 0 16M8 50q8 10 16 0q-8-10-16 0M92 50q-8 10-16 0q8-10 16 0M20 20q12 2 10 14q-12-2-10-14M80 20q-12 2-10 14q12-2 10-14M20 80q12-2 10-14q-12 2-10 14M80 80q-12-2-10-14q12 2 10 14"/></g></svg>';
+$('#wTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!W)return;const a=b.dataset.wa;
+  if(a=='undo'){W.strokes.pop();wDraw()}
+  else if(a=='clear'){W.strokes=[];wDraw()}
+  else if(a=='model'){W.model=!W.model;wModel();wTools();$('#wRes').textContent=W.model?'うすい もじを なぞってね':'おてほんを みないで かいてみよう'}
+  else if(a=='ok'){if(!W.strokes.length){$('#wRes').textContent='まず かいてみてね';return}
+    const sc=grade();W.done=true;
+    if(sc>=.72){$('#wHana').innerHTML=`<div class="hana">${HANA}</div>`;$('#wRes').textContent=W.model?'はなまる！ とても じょうず！':'はなまる！ おてほん なしで かけたね！';S.hana++;save();tone([784,988,1175,1568]);say('はなまる')}
+    else if(sc>=.5){$('#wRes').textContent='よく かけました！ ○';tone([784,1047]);say('よく かけました')}
+    else{$('#wRes').textContent='おしい！ うすい もじに あわせて もう いちど かいてみよう';tone([330]);say('もう いちど かいてみよう')}
+    if(!W.model){W.model=true;wModel();W.model=false}
+    wTools()}
+  else if(a=='again'){wChar()}
+  else if(a=='next'){W.imgs[W.i]=wc.toDataURL('image/png');if(W.i<W.chars.length-1){W.i++;wChar()}else{S.wrote[W.w]=1;save();W.i=W.chars.length;wWord();$('#wC').textContent='';$('#wRes').textContent=W.single?'かけたね！':`「${W.w}」が かけた！ いただきます！`;say(W.single?W.w:W.w+'、 いただきます');tone([523,659,784,1047]);
+    $('#wTools').innerHTML=`<button class="main" data-wa="back">${W.single?'もじひょうへ':'ほかの たべものを かく'}</button>`}}
+  else if(a=='back'){W.single?chart(SC):pick(PS)}
+});
+$('#wSay').onclick=()=>{if(W)say(W.single?W.w:W.w)};
+$('#wBack').onclick=()=>{W&&W.single?chart(SC):pick(PS)};
+
+/* ---- けっか ---- */
+const finish=()=>{
+  const set=SETS[G.si];let s,txt;
+  if(G.t=='s'){s=G.miss<=2?3:G.miss<=5?2:1;txt=`まちがい ${G.miss}かい`;$('#dfd').textContent=G.served.join('');$('#dt').textContent='ぜんぶ おとどけ できた！'}
+  else{s=G.first>=8?3:G.first>=6?2:G.first>=4?1:0;txt=`8もん ちゅう ${G.first}もん いっかいで せいかい`;$('#dfd').textContent='';$('#dt').textContent=s==3?'ぜんぶ よめた！':'よく がんばったね！'}
+  const k=G.t+set.id,prev=S.best[k]||0;if(s>prev){S.best[k]=s;save()}
+  $('#ds').innerHTML='<i>'+'★'.repeat(s).split('').join('</i><i>')+'</i>'+'★'.repeat(3-s);if(!s)$('#ds').innerHTML='★★★';
+  $('#dp').textContent=txt+(s>prev&&prev>0?'　きろく こうしん！':'');
+  tone([523,659,784,1047]);say(G.t=='s'?'ありがとう！ おいしかった！':'よく できました');show('done');drawHome();
+};
+$('#again').onclick=()=>G.t=='s'?shop(G.si):read(G.si);
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

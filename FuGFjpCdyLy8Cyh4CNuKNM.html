@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>パパの ステージ メーカー</title>
+<meta name="claude:search" content="子ども向けのゲームステージ作りアプリ。マス目に木・星・コイン・おばけ・かぎ・とびらを置いて自分だけの迷路を作り、メガネのパパを矢印で動かして遊ぶ。おてほん 8こ、ボタン1つで めいろを つくる「おまかせ ステージ」（大きさ 3だん）、保存と 共有コード、クリアした ステージの きろく。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: じぶんで つくって じぶんで あそぶ。工作の よろこび
+   IDEA: 公園の ジオラマ。パーツの 箱から 木や コインを ならべて、パパを 歩かせる
+   PICTURE: 大きな マス目の 公園（盤面）が 主役。横に パーツ箱 か コントローラー
+   COLOUR and TYPE: 芝生の みどり・小道の ベージュ・★の きいろ、つくる＝オレンジ／あそぶ＝青／M PLUS Rounded 1c
+   LAYOUT: タイトル＋モード切りかえ → 盤面 ｜ パーツ箱・コントローラー → 保存と 共有 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7ea,#141a12);--card:light-dark(#fff,#20281d);--ink:light-dark(#1f2a1a,#eef3e4);--soft:light-dark(#5f6d55,#a9b89c);--line:light-dark(#dbe6c8,#33402d);--mk:#e8590c;--pl:#2f6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f2b81f;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px max(3vw,12px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-papa" viewBox="0 0 56 56"><ellipse cx="28" cy="53" rx="16" ry="3.5" fill="#0003"/><rect x="15" y="36" width="26" height="17" rx="7" fill="#18181c"/><path d="M36 37L20 52" stroke="#2d2d34" stroke-width="3"/><g transform="translate(2,-6) scale(.26)"><circle cx="44" cy="116" r="12" fill="#e2a87e"/><circle cx="156" cy="116" r="12" fill="#e2a87e"/>
+  <ellipse cx="100" cy="114" rx="56" ry="62" fill="#e9b58d"/>
+  <path d="M74 156Q100 186 126 156" fill="#5b4a44" opacity=".14"/>
+  <path d="M42 108Q34 60 66 40Q100 18 140 30Q172 42 166 92Q164 104 158 110Q154 80 136 72Q120 64 100 66Q76 66 62 80Q50 92 50 112Z" fill="#1c1a20"/>
+  <g fill="none" stroke="#4a4552" stroke-width="3" stroke-linecap="round"><path d="M70 50Q96 36 126 42"/><path d="M64 64Q92 48 132 56"/><path d="M140 40Q158 52 160 76"/></g>
+  <path d="M120 68Q134 82 126 100" stroke="#1c1a20" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g fill="none" stroke="#1c1a20" stroke-width="6" stroke-linecap="round"><g><path d="M64 94Q77 86 90 92"/><path d="M110 92Q123 86 136 94"/></g></g>
+  
+  
+  <g fill="none" stroke="#1c1a20" stroke-width="3.5" stroke-linecap="round"><path d="M70 121Q77 113 84 121"/><path d="M116 121Q123 113 130 121"/></g>
+  
+  <g fill="#cfe3f0" fill-opacity=".3" stroke="#141418" stroke-width="6"><rect x="58" y="102" width="38" height="32" rx="13"/><rect x="104" y="102" width="38" height="32" rx="13"/></g>
+  <path d="M96 112Q100 107 104 112M58 110L44 108M142 110L156 108" stroke="#141418" stroke-width="4" fill="none"/>
+  <circle cx="62" cy="105" r="2.6" fill="#d9ad52"/><circle cx="138" cy="105" r="2.6" fill="#d9ad52"/>
+  <path d="M100 126Q95 140 102 143" stroke="#c48660" stroke-width="3" fill="none" stroke-linecap="round"/>
+  
+  <path d="M82 152Q100 174 118 152Z" fill="#7a3d2e"/>
+  </g></symbol>
+<symbol id="s-ghost" viewBox="0 0 56 56"><ellipse cx="28" cy="53" rx="14" ry="3" fill="#0002"/><path d="M10 48V26a18 18 0 0 1 36 0v22l-6-5-6 5-6-5-6 5-6-5z" fill="#fbfbff" stroke="#9aa6c4" stroke-width="2.5"/><ellipse cx="22" cy="27" rx="4" ry="5.5" fill="#2a2f45"/><ellipse cx="34" cy="27" rx="4" ry="5.5" fill="#2a2f45"/><ellipse cx="28" cy="38" rx="4" ry="3" fill="#2a2f45"/></symbol>
+<symbol id="s-bread" viewBox="0 0 56 56"><ellipse cx="28" cy="50" rx="18" ry="3" fill="#0002"/><path d="M8 34Q8 16 28 16Q48 16 48 34Q48 46 28 46Q8 46 8 34Z" fill="#d9954a" stroke="#a8652a" stroke-width="2.5"/><path d="M8 34Q28 42 48 34Q48 46 28 46Q8 46 8 34Z" fill="#f2d3a1"/><g stroke="#f6d9a8" stroke-width="3" stroke-linecap="round"><path d="M18 22L22 30"/><path d="M27 20L30 29"/><path d="M36 22L38 30"/></g></symbol>
+<symbol id="s-coin" viewBox="0 0 56 56"><circle cx="28" cy="28" r="15" fill="#f2b81f" stroke="#c98a00" stroke-width="3"/><circle cx="28" cy="28" r="9" fill="none" stroke="#ffe08a" stroke-width="2.5"/></symbol>
+<symbol id="s-star" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="#fff3b0" opacity=".7"/><path d="M28 11L33 22 45 23 36 31 39 43 28 37 17 43 20 31 11 23 23 22Z" fill="#f2b81f" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="s-tree" viewBox="0 0 56 56"><rect x="25" y="34" width="6" height="15" rx="2" fill="#7a5230"/><circle cx="28" cy="24" r="15" fill="#2f7a3c"/><circle cx="20" cy="28" r="10" fill="#3f8f4a"/><circle cx="34" cy="18" r="8" fill="#4aa057"/></symbol>
+<symbol id="s-key" viewBox="0 0 56 56"><circle cx="20" cy="28" r="9" fill="none" stroke="#e0a100" stroke-width="5"/><path d="M28 28H46M40 28V35M45 28V33" stroke="#e0a100" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="s-door" viewBox="0 0 56 56"><rect x="12" y="6" width="32" height="46" rx="4" fill="#8a5a2b" stroke="#5e3a17" stroke-width="3"/><rect x="17" y="12" width="22" height="16" rx="2" fill="#a06d3b"/><circle cx="37" cy="32" r="3" fill="#f2b81f"/></symbol>
+<symbol id="s-dooropen" viewBox="0 0 56 56"><rect x="12" y="6" width="32" height="46" rx="4" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-dasharray="5 4"/></symbol>
+</defs></svg>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+.top a{color:var(--soft);font-size:15px;text-decoration:none}
+.top h1{margin:0;font-size:clamp(26px,4.6vw,40px);font-weight:800;line-height:1.05}
+.top h1 span{color:var(--mk)}
+.mode{display:flex;gap:6px;margin-left:auto;background:var(--card);border:3px solid var(--line);border-radius:99px;padding:4px}
+.mode button{border:0;background:none;border-radius:99px;min-height:46px;padding:0 20px;font-weight:800;font-size:18px}
+.mode button.on[data-m=make]{background:var(--mk);color:#fff}.mode button.on[data-m=play]{background:var(--pl);color:#fff}
+.msg{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 16px;font-weight:800;font-size:clamp(16px,2.2vw,19px);margin-bottom:12px;min-height:52px}
+.msg small{font-weight:500;color:var(--soft);font-size:14px;margin-left:6px}
+</style>
+<div class="top"><a href="index.html">← パパゲームへ</a><h1>パパの <span>ステージ メーカー</span></h1><a href="FdtH3sgMjzWYvAT37z9RSQ.html">つぎは ブロックで ゲーム作り →</a>
+ <div class="mode" role="group" aria-label="モード"><button data-m="make" class="on">つくる</button><button data-m="play">あそぶ</button></div></div>
+<div class="msg" id="msg"></div>
+
+<style>
+.play{display:grid;gap:14px}
+@media(min-width:880px){.play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.board{background:#9cc46a;border-radius:20px;padding:10px;border:4px solid #6f9a43;touch-action:none;position:relative}
+.board svg{display:block;width:100%;height:auto;max-height:66vh;user-select:none;-webkit-user-select:none}
+body.making .board{border-color:var(--mk)}
+.hitfx{animation:hf .5s}
+@keyframes hf{30%{opacity:.2}60%{opacity:1}80%{opacity:.3}}
+.over{position:absolute;inset:10px;border-radius:14px;background:#0008;display:none;place-items:center;text-align:center;color:#fff;font-weight:800;font-size:clamp(24px,4vw,36px);line-height:1.4;padding:20px}
+.over.on{display:grid}
+.over button{margin-top:12px;min-height:54px;border-radius:14px;border:0;background:#f2b81f;color:#1f2a1a;padding:0 22px;font-weight:800;font-size:19px}
+</style>
+<section class="play">
+ <div class="board" id="boardW"><svg id="bd" role="img" aria-label="ステージ"></svg><div class="over" id="over"></div></div>
+
+<style>
+.side{display:grid;gap:12px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px}
+.box h2{margin:0 0 8px;font-size:17px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.tools button{border:3px solid var(--line);background:light-dark(#f8fbf2,#1a2117);border-radius:14px;min-height:84px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:800;line-height:1.2}
+.tools button svg{width:40px;height:40px}
+.tools button.on{border-color:var(--mk);background:light-dark(#fff1e6,#3a2414)}
+.sz{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:15px}
+.sz button,.row button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-weight:800}
+.sz button.on{border-color:var(--mk);color:var(--mk)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:6px;justify-content:center}
+.pad button{border:0;border-radius:18px;background:var(--pl);color:#fff;font-size:30px;font-weight:800;box-shadow:0 5px 0 #1d4a93}
+.pad button:active{transform:translateY(3px);box-shadow:0 2px 0 #1d4a93}
+.stat{display:flex;gap:14px;justify-content:center;font-weight:800;font-size:19px;flex-wrap:wrap;margin-bottom:10px}
+.stat span{display:flex;align-items:center;gap:4px}
+.stat svg{width:28px;height:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+ <div class="side">
+  <div class="box" id="makeBox"><h2>パーツ（えらんで マスを タッチ・なぞる）</h2><div class="tools" id="tools"></div>
+   <div class="sz" style="margin-top:10px"><span>ひろさ</span><button data-sz="7,5">小</button><button data-sz="9,7">中</button><button data-sz="11,9">大</button><button id="check" style="margin-left:auto">あそべる？ チェック</button></div></div>
+  <div class="box" id="playBox" hidden><div class="stat" id="stat"></div><div class="pad">
+   <span></span><button data-mv="0" aria-label="うえ">▲</button><span></span>
+   <button data-mv="3" aria-label="ひだり">◀</button><button data-mv="r" aria-label="さいしょから" style="font-size:16px;background:#5f6d55;box-shadow:0 5px 0 #3c4a34">↺</button><button data-mv="1" aria-label="みぎ">▶</button>
+   <span></span><button data-mv="2" aria-label="した">▼</button><span></span></div>
+   <p style="font-size:14px;color:var(--soft);margin:10px 0 0;text-align:center">キーボードの やじるしや、盤面を スワイプしても 動くよ</p></div>
+ </div>
+</section>
+
+<style>
+.saves{margin-top:16px;display:grid;gap:12px}
+@media(min-width:880px){.saves{grid-template-columns:1fr 1fr}}
+.list{display:flex;flex-wrap:wrap;gap:8px}
+.list .it{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.list .it button{border:0;background:var(--card);min-height:44px;padding:0 12px;font-weight:800}
+.list .it button.del{border-left:2px solid var(--line);color:var(--soft);padding:0 10px}
+.list .sample button{background:light-dark(#eef6e4,#1f2a1c)}
+input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:light-dark(#fbfcf8,#151b13);font-size:16px}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:14px;height:76px;resize:vertical}
+.note{font-size:14px;color:var(--soft);margin:6px 0 0}
+</style>
+<section class="saves">
+ <div class="box"><h2>じぶんの ステージ</h2>
+  <div class="row" style="margin-bottom:8px"><input type="text" id="nm" maxlength="16" placeholder="ステージの なまえ" style="flex:1 1 160px"><button id="sv">ほぞん</button><button id="nw">まっさら</button></div>
+  <div class="list" id="mine"></div>
+  <h2 style="margin-top:12px">おてほん</h2><div class="list" id="samples"></div></div>
+ <div class="box"><h2>ともだちに わたす（共有コード）</h2>
+  <textarea id="code" aria-label="共有コード" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:8px"><button id="cp">コードを コピー</button><button id="ld">コードを よみこむ</button></div>
+  <p class="note">コピーした コードを LINE や メールで 送ると、相手は この ページの 下に はりつけて「よみこむ」で 同じ ステージで あそべます。</p></div>
+</section>
+
+<style>
+.parent{margin-top:16px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 16px;font-size:15px;color:var(--soft);line-height:1.75}
+.parent b{color:var(--ink)}
+</style>
+<section class="parent"><b>ルール</b>：★に つけば クリア。コインは あつめるほど 点数アップ。かぎを とると とびらが ひらく。おばけ（よこ・たて）に ぶつかると スタートに もどって ライフが へる（3回で おしまい）。<br><b>おうちのかたへ</b>：「あそべる？ チェック」は スタートから ★まで 行けるかを 調べます（かぎを とってから とびらを 通る 道も 考えます）。つくる → あそぶ → なおす の くりかえしは、プログラミングの「テスト」と「デバッグ」と 同じ 考え方です。ここで 作る ステージの 考え方は、つぎの「ブロックで ゲームを つくる」に つながります。ステージは この 端末に 保存されます。</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CS=48,DX=[0,1,0,-1],DY=[-1,0,1,0];
+const TOOLS=[['.','けしゴム',null],['#','木','s-tree'],['S','スタート','s-papa'],['G','★ ゴール','s-star'],['c','コイン','s-coin'],['h','おばけ よこ','s-ghost'],['v','おばけ たて','s-ghost'],['k','かぎ','s-key'],['d','とびら','s-door']];
+const SAMPLES=[
+ {n:'はじめての ステージ',m:['#########','#S..c...#','#.###.#.#','#...#.#c#','###.#.#.#','#c....#G#','#########']},
+ {n:'おばけ ろうか',m:['#########','#S.....c#','#.#####.#','#h......#','#.#####.#','#c.....G#','#########']},
+ {n:'かぎと とびら',m:['###########','#S..#...k.#','#.#.#.###.#','#.#...#c..#','#.#####.#v#','#c..h....##','#######d###','#c.......G#','###########']},
+ {n:'コイン あつめ',m:['###########','#S.c.c.c..#','#.#######.#','#c.c.c.c.c#','#.#######.#','#..c.c.c.G#','###########']},
+ {n:'おばけ だらけ',m:['###########','#S...h....#','#.###.###.#','#.#c...c#.#','#.#.#v#.#.#','#...#.#...#','###.#.#.###','#c..h....G#','###########']},
+ {n:'ぐるぐる めいろ',m:['#########','#S......#','#######.#','#.....#.#','#.###.#.#','#.#G..#.#','#.#####.#','#c......#','#########']},
+ {n:'とびらの むこう',m:['###########','#S.#k..#..#','#..#.#.d.G#','#..d.#.#..#','#.##.#.####','#c...#...c#','###########']},
+ {n:'おばけの とおりみち',m:['#############','#S....v.....#','#.#########.#','#.#c..h..c#.#','#.#.#####.#.#','#....c..#...#','#####.#.#####','#c....#....G#','#############']}];
+function randStage(sz){const n=[4,6,7][sz],Wd=2*n+1,Hd=2*Math.max(3,n-1)+1,g=Array.from({length:Hd},()=>Array(Wd).fill('#'));const cw=n,chh=(Hd-1)/2;
+ const st=[[0,0]],seen=new Set(['0,0']);g[1][1]='.';while(st.length){const[x,y]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>a>=0&&b>=0&&a<cw&&b<chh&&!seen.has(a+','+b));
+  if(!nb.length){st.pop();continue}const[a,b]=nb[Math.floor(Math.random()*nb.length)];seen.add(a+','+b);g[2*b+1][2*a+1]='.';g[y+b+1][x+a+1]='.';st.push([a,b])}
+ for(let k=0;k<n;k++){const x=1+Math.floor(Math.random()*(Wd-2)),y=1+Math.floor(Math.random()*(Hd-2));if(g[y][x]==='#'&&((g[y][x-1]!=='#'&&g[y][x+1]!=='#')||(g[y-1][x]!=='#'&&g[y+1][x]!=='#')))g[y][x]='.'}
+ g[1][1]='S';g[Hd-2][Wd-2]='G';
+ const bfs=(block)=>{const prev=new Map([['1,1',null]]),q=[[1,1]];while(q.length){const[x,y]=q.shift();for(let d=0;d<4;d++){const a=x+DX[d],b=y+DY[d];if(g[b][a]==='#'||block&&block(a,b))continue;const k=a+','+b;if(!prev.has(k)){prev.set(k,[x,y]);q.push([a,b])}}}return prev};
+ const pv=bfs(),path=[];let c=[Wd-2,Hd-2];while(c){path.unshift(c);c=pv.get(c+'')}
+ const free=[];g.forEach((r,y)=>r.forEach((v,x)=>{if(v==='.')free.push([x,y])}));const pk=()=>free.splice(Math.floor(Math.random()*free.length),1)[0];
+ if(sz>0&&path.length>8){const dc=path[Math.floor(path.length*(.55+Math.random()*.25))];const nb=[0,1,2,3].filter(d=>g[dc[1]+DY[d]][dc[0]+DX[d]]!=='#').length;
+  if(nb===2){const r2=bfs((a,b)=>a===dc[0]&&b===dc[1]),cand=[...r2.keys()].map(k=>k.split(',').map(Number)).filter(([x,y])=>g[y][x]==='.'&&Math.abs(x-1)+Math.abs(y-1)>3);
+   if(cand.length){const kk=cand[Math.floor(Math.random()*cand.length)];g[dc[1]][dc[0]]='d';g[kk[1]][kk[0]]='k'}}}
+ const f2=free.filter(([x,y])=>g[y][x]==='.');for(let i=0;i<n+1&&f2.length;i++){const[x,y]=f2.splice(Math.floor(Math.random()*f2.length),1)[0];g[y][x]='c'}
+ for(let i=0;i<sz+1&&f2.length;i++){const js=f2.map((p,j)=>j).filter(j=>{const[x,y]=f2[j];return g[y][x]==='.'&&Math.abs(x-1)+Math.abs(y-1)>4&&![0,1,2,3].some(d=>'hv'.includes(g[y+DY[d]][x+DX[d]]))});if(!js.length)break;const j=js[Math.floor(Math.random()*js.length)];const[x,y]=f2.splice(j,1)[0];g[y][x]=g[y][x-1]!=='#'||g[y][x+1]!=='#'?'h':'v'}
+ return g}
+const KEY='papa-stage-v1';let SV={mine:[]};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+let grid=SAMPLES[0].m.map(r=>[...r]),tool='#',mode='make',G=null,ghostT=null,painting=false;
+const W=()=>grid[0].length,H=()=>grid.length;
+const ic=(id,s=40)=>id?`<svg viewBox="0 0 56 56" width="${s}" height="${s}"><use href="#${id}"/></svg>`:`<svg viewBox="0 0 56 56" width="${s}" height="${s}"><rect x="10" y="18" width="36" height="22" rx="6" fill="#f4a3a3" transform="rotate(-20 28 28)"/></svg>`;
+function msg(t,s){$('msg').innerHTML=t+(s?`<small>${s}</small>`:'')}
+function cellSVG(c,x,y){const X=x*CS,Y=y*CS;let s=`<rect x="${X+2}" y="${Y+2}" width="${CS-4}" height="${CS-4}" rx="9" fill="${c==='#'?'#86b357':'#ecd9ad'}"/>`;
+ const id={'#':'s-tree',G:'s-star',c:'s-coin',k:'s-key',d:'s-door',D:'s-dooropen'}[c];if(id)s+=`<use href="#${id}" x="${X}" y="${Y}" width="${CS}" height="${CS}"/>`;
+ if(mode==='make'){if(c==='S')s+=`<use href="#s-papa" x="${X}" y="${Y}" width="${CS}" height="${CS}"/>`;if(c==='h'||c==='v')s+=`<use href="#s-ghost" x="${X}" y="${Y}" width="${CS}" height="${CS}"/><text x="${X+CS-8}" y="${Y+14}" font-size="13" font-weight="800" fill="#2f6fd6" text-anchor="middle">${c==='h'?'↔':'↕'}</text>`}
+ return s}
+function draw(){const b=$('bd');b.setAttribute('viewBox',`0 0 ${W()*CS} ${H()*CS}`);let s='';
+ const g=mode==='play'&&G?G.g:grid;for(let y=0;y<H();y++)for(let x=0;x<W();x++)s+=cellSVG(g[y][x],x,y);
+ if(mode==='play'&&G){for(const o of G.gh)s+=`<use href="#s-ghost" x="${o.x*CS}" y="${o.y*CS}" width="${CS}" height="${CS}" class="gh"/>`;
+  s+=`<g id="pp"><use href="#s-papa" x="${G.x*CS}" y="${G.y*CS}" width="${CS}" height="${CS}"/></g>`}
+ b.innerHTML=s;stat()}
+function stat(){if(mode!=='play'||!G)return;$('stat').innerHTML=`<span>${'♥'.repeat(G.life)}${'♡'.repeat(3-G.life)}</span><span>${ic('s-coin',28)} ${G.coins}/${G.total}</span>${G.key?`<span>${ic('s-key',28)}</span>`:''}<span>⏱ ${Math.floor((Date.now()-G.t0)/1000)}秒</span>`}
+function renderTools(){$('tools').innerHTML=TOOLS.map(([c,n,id])=>`<button data-t="${c}" class="${tool===c?'on':''}">${ic(id)}${n}</button>`).join('');
+ document.querySelectorAll('[data-sz]').forEach(b=>b.classList.toggle('on',b.dataset.sz===`${W()},${H()}`))}
+function renderLists(){$('mine').innerHTML=SV.mine.length?SV.mine.map((s,i)=>`<span class="it"><button data-open="${i}">${esc(s.n)}</button><button class="del" data-del="${i}" aria-label="けす">×</button></span>`).join(''):'<span class="note">まだ ないよ。つくったら「ほぞん」してね。</span>';
+ $('samples').innerHTML=SAMPLES.map((s,i)=>`<span class="it sample"><button data-sample="${i}">${(SV.clr||{})[s.n]?'✓ ':''}${s.n}</button></span>`).join('')+['ちいさい','ふつう','おおきい'].map((t,i)=>`<span class="it sample"><button data-rand="${i}">🎲 おまかせ（${t}）</button></span>`).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=()=>`PAPA1:${W()}x${H()}:${grid.map(r=>r.join('')).join('/')}`;
+function dec(s){const m=String(s).trim().match(/^PAPA1:(\d+)x(\d+):([.#SGchvkd/]+)$/);if(!m)return null;const w=+m[1],h=+m[2],rows=m[3].split('/');if(w<3||h<3||w>15||h>15||rows.length!==h||rows.some(r=>r.length!==w))return null;return rows.map(r=>[...r])}
+function setGrid(g,name){stopPlay();grid=g;$('nm').value=name||'';setMode('make');renderTools();draw();$('code').value=enc()}
+function apply(x,y){if(x<0||y<0||x>=W()||y>=H())return;if(grid[y][x]===tool)return;
+ if(tool==='S'||tool==='G')for(const r of grid)for(let i=0;i<r.length;i++)if(r[i]===tool)r[i]='.';
+ grid[y][x]=tool;draw();$('code').value=enc()}
+function cellAt(e){const r=$('bd').getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W()),Math.floor((e.clientY-r.top)/r.height*H())]}
+function find(c){for(let y=0;y<H();y++){const x=grid[y].indexOf(c);if(x>=0)return[x,y]}return null}
+function reach(g,withDoor){const s=find('S');if(!s)return new Set();const seen=new Set([s+'']),q=[s];while(q.length){const[x,y]=q.shift();for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=W()||ny>=H())continue;const c=g[ny][nx];if(c==='#'||(c==='d'&&!withDoor))continue;const k=nx+','+ny;if(!seen.has(k)){seen.add(k);q.push([nx,ny])}}}return seen}
+function check(){const s=find('S'),g=find('G');if(!s)return'スタート（パパ）を おいてね';if(!g)return'★ ゴールを おいてね';
+ let r=reach(grid,false);if(!r.has(g+'')){const k=find('k');if(k&&r.has(k+'')&&reach(grid,true).has(g+''))return'';return'スタートから ★まで 行けないよ。木を どけるか、かぎを 置いてね'}return''}
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));document.body.classList.toggle('making',m==='make');$('makeBox').hidden=m!=='make';$('playBox').hidden=m!=='play';$('over').classList.remove('on')}
+function startPlay(){const e=check();if(e){setMode('make');draw();msg('まだ あそべないよ',e);return}
+ setMode('play');const g=grid.map(r=>r.map(c=>c==='S'||c==='h'||c==='v'?'.':c));const[sx,sy]=find('S');const gh=[];grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='h')gh.push({x,y,d:1});if(c==='v')gh.push({x,y,d:2})}));
+ G={g,x:sx,y:sy,sx,sy,gh,coins:0,total:grid.flat().filter(c=>c==='c').length,key:false,life:3,t0:Date.now(),inv:0,done:false};
+ msg('★を めざそう！','やじるしで パパを 動かそう');draw();clearInterval(ghostT);ghostT=setInterval(tick,520)}
+function stopPlay(){clearInterval(ghostT);G=null}
+const solid=(c)=>c==='#'||c==='d';
+function tick(){if(!G||G.done)return;for(const o of G.gh){let nx=o.x+DX[o.d],ny=o.y+DY[o.d];if(nx<0||ny<0||nx>=W()||ny>=H()||solid(G.g[ny][nx])||G.g[ny][nx]==='G'){o.d=(o.d+2)%4;nx=o.x+DX[o.d];ny=o.y+DY[o.d];if(nx<0||ny<0||nx>=W()||ny>=H()||solid(G.g[ny][nx])||G.g[ny][nx]==='G')continue}o.x=nx;o.y=ny}hitCheck();draw()}
+function hitCheck(){if(G.done||Date.now()<G.inv)return;if(G.gh.some(o=>o.x===G.x&&o.y===G.y)){G.life--;G.inv=Date.now()+1200;$('bd').classList.remove('hitfx');$('bd').getBoundingClientRect();$('bd').classList.add('hitfx');
+ if(G.life<=0){G.done=true;clearInterval(ghostT);over(`ゲーム オーバー<br><span style="font-size:.6em">おばけに 3回 ぶつかった</span>`);msg('ざんねん！','↺ で もう いちど');return}G.x=G.sx;G.y=G.sy;msg('いたっ！ おばけに ぶつかった','スタートに もどったよ')}}
+function move(d){if(!G||G.done)return;const nx=G.x+DX[d],ny=G.y+DY[d];if(nx<0||ny<0||nx>=W()||ny>=H())return;const c=G.g[ny][nx];
+ if(c==='#')return;if(c==='d'){if(!G.key){msg('とびらは しまって いるよ','かぎを さがそう');return}G.g[ny][nx]='D'}
+ G.x=nx;G.y=ny;if(c==='c'){G.coins++;G.g[ny][nx]='.';msg('コイン ゲット！',`${G.coins}/${G.total}`)}
+ if(c==='k'){G.key=true;G.g[ny][nx]='.';msg('かぎを とった！','とびらが ひらくよ')}
+ hitCheck();if(G.done){draw();return}
+ if(c==='G'){G.done=true;clearInterval(ghostT);const t=Math.floor((Date.now()-G.t0)/1000);draw();{const nm=$('nm').value||'';if(nm){SV.clr=SV.clr||{};SV.clr[nm]=1;save();renderLists()}}over(`クリア！<br><span style="font-size:.6em">コイン ${G.coins}/${G.total}・${t}秒</span>`);msg('やったー！ クリア！','ステージを なおして、もっと むずかしく しても いいね');return}
+ draw()}
+function over(h){$('over').innerHTML=`<div>${h}<br><button id="again">もう いちど</button> <button id="edit" style="background:#fff">なおす</button></div>`;$('over').classList.add('on')}
+
+$('bd').addEventListener('pointerdown',e=>{if(mode==='make'){painting=true;$('bd').setPointerCapture(e.pointerId);apply(...cellAt(e))}else{G&&(G.sw=[e.clientX,e.clientY])}});
+$('bd').addEventListener('pointermove',e=>{if(mode==='make'&&painting&&!['S','G','h','v','k'].includes(tool))apply(...cellAt(e))});
+$('bd').addEventListener('pointerup',e=>{painting=false;if(mode==='play'&&G&&G.sw){const dx=e.clientX-G.sw[0],dy=e.clientY-G.sw[1];if(Math.max(Math.abs(dx),Math.abs(dy))>24)move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));G.sw=null}});
+document.addEventListener('keydown',e=>{if(mode!=='play'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(k!==undefined){e.preventDefault();move(k)}});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.m){if(d.m==='play')startPlay();else{stopPlay();setMode('make');draw();msg('つくる モード','パーツを えらんで マスを タッチ。なぞると つづけて おけるよ')}}
+ else if(d.t){tool=d.t;renderTools()}
+ else if(d.sz){const[w,h]=d.sz.split(',').map(Number);const g=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1?'#':'.'));g[1][1]='S';g[h-2][w-2]='G';setGrid(g);msg(`ひろさを かえたよ（${w}×${h}）`,'まわりは 木で かこって あるよ')}
+ else if(d.mv!==undefined){if(d.mv==='r')startPlay();else move(+d.mv)}
+ else if(d.open!==undefined){const s=SV.mine[+d.open];const g=dec(s.c);if(g){setGrid(g,s.n);msg(`「${esc(s.n)}」を ひらいたよ`,'「あそぶ」で ためそう')}}
+ else if(d.del!==undefined){if(t.dataset.arm){SV.mine.splice(+d.del,1);save();renderLists()}else{t.dataset.arm=1;t.textContent='けす？';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='×'}},3000)}}
+ else if(d.rand!==undefined){let g,k=0;do{g=randStage(+d.rand);grid=g;k++}while(check()&&k<20);setGrid(g,'');msg('🎲 おまかせ ステージが できたよ！','「あそぶ」で ためしたり、木や おばけを たして アレンジしよう')}
+ else if(d.sample!==undefined){const s=SAMPLES[+d.sample];setGrid(s.m.map(r=>[...r]),s.n);msg(`おてほん「${s.n}」`,'「あそぶ」で ためしたり、なおして じぶんの ステージに したり しよう')}
+ else if(t.id==='again')startPlay();
+ else if(t.id==='edit'){stopPlay();setMode('make');draw();msg('なおそう！','パーツを えらんで マスを タッチ')}
+ else if(t.id==='check'){const e2=check();msg(e2?'まだ あそべないよ':'あそべるよ！',e2||'「あそぶ」を おして ためそう')}
+ else if(t.id==='sv'){const n=$('nm').value.trim()||`ステージ ${SV.mine.length+1}`;const i=SV.mine.findIndex(s=>s.n===n);const it={n,c:enc()};if(i>=0)SV.mine[i]=it;else SV.mine.push(it);if(SV.mine.length>30)SV.mine.shift();save();renderLists();$('nm').value=n;msg(`「${esc(n)}」を ほぞんしたよ`)}
+ else if(t.id==='nw'){t.closest('.box');document.querySelector('[data-sz="9,7"]').click()}
+ else if(t.id==='cp'){$('code').value=enc();(navigator.clipboard?navigator.clipboard.writeText(enc()):Promise.reject()).then(()=>msg('コードを コピーしたよ','LINE などに はりつけて 送ってね')).catch(()=>{$('code').select();msg('コードを えらんだよ','コピーして 送ってね')})}
+ else if(t.id==='ld'){const g=dec($('code').value);if(g){setGrid(g,'もらった ステージ');msg('ステージを よみこんだよ','「あそぶ」で ためそう')}else msg('コードが よめなかったよ','PAPA1: で はじまる コードを ぜんぶ はりつけてね')}});
+renderTools();renderLists();setMode('make');draw();$('code').value=enc();msg('つくる モード','パーツを えらんで マスを タッチ。できたら 右上の「あそぶ」！');
+setInterval(()=>{if(mode==='play'&&G&&!G.done)stat()},1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ほしぞらたんけん">
+<title>ほしぞら たんけん</title>
+<meta name="claude:search" content="よぞらの ほしと うちゅうを まなぶ ゲーム。20の せいざを ならびから あてる、ほしを つないで せんを ひく、うちゅう クイズ、ほしの あかるさ くらべ、きせつの せいざの 5つの あそびと、せいざと わくせいの ずかん。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: しずかな よぞらの わくわく。ほしを つなぐと えが あらわれる
+   IDEA: プラネタリウムの ドームの なか。せいざは ほんものの ほしの いちで かく
+   PICTURE: こんいろの よぞらに ひかる ほしと せいざの せん、たいようけいの わくせいの ならび
+   COLOUR and TYPE: よぞらの こん、ほしの しろと きいろ、せいざせんの みずいろ／M PLUS Rounded 1c
+   LAYOUT: メニュー → せいざ あて／ほしを つなごう／うちゅう クイズ／ずかん */
+:root{--bg:#0b1230;--bg2:#141d45;--card:#1a2452;--ink:#eef2ff;--soft:#a9b4dc;--line:#2c3a78;--star:#fff6d0;--gold:#ffd447;--cyan:#7dd3fc;--grn:#5ee08f;--red:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;background:#0b1230}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2a66,var(--bg) 60%) fixed;color:var(--ink);font:17px/1.65 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;color-scheme:dark}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+.wrap{max-width:1150px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(3vw,12px) 24px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.12)}}
+@keyframes tw{50%{opacity:.35}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== メニュー ===== -->
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:clamp(32px,6vw,50px);flex:1}
+.top h1 span{color:var(--gold)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--gold);font-size:22px;line-height:1}
+.lead{font-size:19px;color:var(--soft);margin:0 0 16px}
+.mds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.md{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px;text-align:left;display:grid;gap:4px;transition:transform .15s}
+.md:hover{transform:translateY(-3px);border-color:var(--gold)}
+.md .ic{font-size:40px;line-height:1.1}
+.md h2{font-size:21px}
+.md small{color:var(--soft);font-size:14px;line-height:1.45}
+.md .st{color:var(--gold);font-size:19px;letter-spacing:2px;line-height:1}
+.md .st i{font-style:normal;color:var(--line)}
+.note{margin-top:20px;font-size:14px;color:var(--soft);line-height:1.7}
+</style>
+<section id="home">
+  <header class="top"><h1>ほしぞら <span>たんけん</span></h1><span class="pill"><b>★</b><span id="total">0</span></span></header>
+  <p class="lead">よぞらの せいざや、たいようけいの わくせいを しらべよう！</p>
+  <div class="mds" id="mds"></div>
+  <p class="note">おうちのかたへ：せいざは じっさいの ほしの いち（せいず の ざひょう）から かいていて、にほんで そらを みあげた ときの むき（うえが きた、ひだりが ひがし）に しています。ほしの おおきさは あかるさの めやすです。せいざは 4ねんせいの りか、つきと たいようは 4・6ねんせいの りかで ならいます。わくせいは ちゅうがっこうで くわしく ならいます。</p>
+</section>
+
+<!-- ===== せいざ（あて・つなぐ） ===== -->
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bar h2{font-size:19px;flex:1}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.cnt{font-weight:800;color:var(--soft);white-space:nowrap}
+.lay{display:grid;gap:14px}
+@media (orientation:landscape) and (min-width:860px){.lay{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.sky{position:relative;aspect-ratio:1;max-height:calc(100dvh - 120px);width:100%;margin:0 auto;background:radial-gradient(circle at 50% 40%,#18245a,#070c22);border-radius:24px;border:3px solid var(--line);overflow:hidden}
+@media (orientation:portrait){.sky{max-height:58dvh;max-width:58dvh}}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.bgs circle{fill:#fff;opacity:.5}
+.ln{stroke:var(--cyan);stroke-width:2.2;stroke-linecap:round;opacity:.9}
+.ln.g{stroke:#7dd3fc55;stroke-dasharray:4 6}
+.ln.new{animation:pop .35s}
+.str{fill:var(--star);filter:drop-shadow(0 0 4px #fff8)}
+.str.sel{fill:var(--gold);stroke:#fff;stroke-width:2}
+.str.hit{cursor:pointer}
+.hitc{fill:transparent;cursor:pointer}
+.slab{fill:#ffe9a6;font-size:13px;font-weight:800;paint-order:stroke;stroke:#070c22;stroke-width:3.5px;pointer-events:none}
+.side{display:grid;gap:12px;align-content:start}
+.ask{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 16px}
+.ask .q{font-size:clamp(20px,3vw,26px);font-weight:800;line-height:1.5;margin:0}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch{min-height:66px;border-radius:16px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:clamp(17px,2.6vw,21px);line-height:1.35;padding:6px 10px}
+.ch.ok{border-color:var(--grn);background:#173d2d}
+.ch.ng{opacity:.35}
+.info{background:#20296a;border:3px solid var(--gold);border-radius:20px;padding:12px 16px;font-size:17px;line-height:1.7}
+.info h3{font-size:22px;margin-bottom:4px;color:var(--gold)}
+.info .tag{display:inline-block;background:var(--bg);border-radius:99px;padding:0 10px;font-size:14px;font-weight:800;margin:0 6px 6px 0}
+.nx{width:100%;min-height:56px;border-radius:16px;border:0;background:var(--gold);color:#2a2100;font-weight:800;font-size:19px}
+.msg{font-size:19px;font-weight:800;min-height:28px}
+.msg.ok{color:var(--grn)}.msg.ng{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{min-height:48px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 16px}
+</style>
+<section id="play" hidden>
+  <div class="bar"><button class="icon" id="back">← もどる</button><h2 id="pt"></h2><span class="cnt" id="pc"></span></div>
+  <div class="lay">
+    <div class="sky" id="sky"><svg id="svg" viewBox="0 0 600 600"><g class="bgs" id="bgs"></g><g id="lines"></g><g id="stars"></g><g id="labs"></g></svg></div>
+    <div class="side" id="side"></div>
+  </div>
+</section>
+
+<!-- ===== うちゅう クイズ ===== -->
+<style>
+.uq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.uq .scene{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;text-align:center}
+.uq .em{font-size:clamp(70px,14vw,110px);line-height:1.1}
+.uq .q{font-size:clamp(21px,3.4vw,28px);font-weight:800;line-height:1.55;margin:6px 0 0}
+.uq .gr{display:inline-block;margin-top:6px;background:var(--bg);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:800;color:var(--soft)}
+.uq .chs{grid-template-columns:1fr}
+@media (min-width:700px){.uq .chs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section id="uchu" hidden>
+  <div class="bar"><button class="icon" id="back3">← もどる</button><h2>うちゅう クイズ</h2><span class="cnt" id="uc"></span></div>
+  <div class="uq" id="uq"></div>
+</section>
+
+<!-- ===== ずかん ===== -->
+<style>
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{min-height:48px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 18px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a2100;border-color:var(--gold)}
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.zc{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px;text-align:left;display:grid;gap:6px}
+.zc svg{width:100%;aspect-ratio:1.4;background:radial-gradient(circle,#18245a,#070c22);border-radius:14px}
+.zc h3{font-size:19px}
+.zc small{color:var(--soft);font-size:14px;line-height:1.5}
+.ss{position:relative;background:#070c22;border:3px solid var(--line);border-radius:22px;padding:14px;overflow-x:auto}
+.ss .track{display:flex;align-items:center;gap:clamp(8px,1.8vw,20px);min-width:760px;padding:10px 4px}
+.pl{border:0;background:none;display:grid;justify-items:center;gap:4px;font-weight:800;font-size:14px;padding:4px}
+.pl i{display:block;border-radius:50%;box-shadow:inset -8px -6px 14px #0007}
+.pl.sel{outline:3px solid var(--gold);border-radius:14px}
+.pinfo{margin-top:12px;background:var(--card);border:3px solid var(--gold);border-radius:20px;padding:12px 16px;font-size:17px;line-height:1.75}
+.pinfo h3{color:var(--gold);font-size:24px;margin-bottom:4px}
+</style>
+<section id="zukan" hidden>
+  <div class="bar"><button class="icon" id="back2">← もどる</button><h2>ほしぞら ずかん</h2></div>
+  <div class="tabs" id="ztabs"><button data-z="c" aria-pressed="true">せいざ</button><button data-z="p" aria-pressed="false">たいようけい</button></div>
+  <div id="zbody"></div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:16px}
+.big{font-size:clamp(60px,15vw,100px);letter-spacing:8px;line-height:1.1;color:var(--line)}
+.big i{font-style:normal;color:var(--gold);display:inline-block;animation:pop .5s backwards}
+.big i:nth-child(2){animation-delay:.25s}.big i:nth-child(3){animation-delay:.5s}
+#done h2{font-size:clamp(30px,6vw,44px);margin:6px 0}
+#done p{font-size:19px;margin:6px 0 18px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:19px}
+.acts .main{background:var(--gold);border-color:var(--gold);color:#2a2100}
+</style>
+<section id="done" hidden>
+  <div class="big" id="big"></div>
+  <h2 id="dt"></h2>
+  <p id="dp"></p>
+  <div class="acts"><button class="main" id="again">もういちど</button><button id="toHome">メニューへ</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* せいざ：ほし [なまえ, せきけい(じ), せきけい(ふん), せきい(ど), とうきゅう]、せん [[a,b]...] */
+const C=[
+ {id:'ori',n:'オリオンざ',s:'ふゆ',k:'かりゅうどの オリオン。まんなかに 3つ ならんだ ほし（みつぼし）が めじるし',b:'ベテルギウス（あかい ほし）と リゲル（あおじろい ほし）',
+  st:[['ベテルギウス',5,55.2,7.41,.5],['ベラトリックス',5,25.1,6.35,1.6],['',5,40.8,-1.94,1.8],['',5,36.2,-1.20,1.7],['',5,32.0,-.30,2.2],['',5,47.8,-9.67,2.1],['リゲル',5,14.5,-8.20,.1],['',5,35.1,9.93,3.4]],ln:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[0,7],[1,7]]},
+ {id:'hok',n:'ほくとしちせい（おおぐまざ）',s:'はる',k:'ひしゃく（みずを くむ どうぐ）の かたちの 7つの ほし。おおぐまざの せなかと しっぽ',b:'ひしゃくの さきの 2つの ほしを 5ばい のばすと ほっきょくせいが みつかる',
+  st:[['ドゥーベ',11,3.7,61.75,1.8],['メラク',11,1.8,56.38,2.4],['',11,53.8,53.69,2.4],['',12,15.4,57.03,3.3],['',12,54.0,55.96,1.8],['ミザール',13,23.9,54.93,2.2],['',13,47.5,49.31,1.9]],ln:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]},
+ {id:'cas',n:'カシオペヤざ',s:'あき',k:'アルファベットの「W」の かたち。きたの そらに いつでも みえる',b:'ほくとしちせいと はんたいがわに あって、ほっきょくせいを さがす てがかりに なる',
+  st:[['',0,9.2,59.15,2.3],['シェダル',0,40.5,56.54,2.2],['',0,56.7,60.72,2.2],['',1,25.8,60.24,2.7],['',1,54.4,63.67,3.4]],ln:[[0,1],[1,2],[2,3],[3,4]]},
+ {id:'kog',n:'こぐまざ',s:'はる〜なつ',k:'ちいさな ひしゃくの かたち。しっぽの さきが ほっきょくせい',b:'ほっきょくせいは ほとんど うごかず、いつも きたの ほうがくに ある',
+  st:[['ほっきょくせい',2,31.8,89.26,2.0],['',17,32.2,86.59,4.4],['',16,46.0,82.04,4.2],['',15,44.1,77.79,4.3],['コカブ',14,50.7,74.16,2.1],['',15,20.7,71.83,3.0],['',16,17.5,75.76,5.0]],ln:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]},
+ {id:'hak',n:'はくちょうざ',s:'なつ',k:'つばさを ひろげて とぶ はくちょう。おおきな じゅうじの かたち（きたじゅうじせい）',b:'デネブ（なつの だいさんかくの 1つ）',
+  st:[['デネブ',20,41.4,45.28,1.3],['',20,22.2,40.26,2.2],['アルビレオ',19,30.7,27.96,3.1],['',20,46.2,33.97,2.5],['',19,45.0,45.13,2.9],['',19,56.3,35.08,3.9]],ln:[[0,1],[1,5],[5,2],[4,1],[1,3]]},
+ {id:'kot',n:'ことざ',s:'なつ',k:'たてごと（ハープ）の かたち。ちいさな ひしがた',b:'ベガ ＝ たなばたの「おりひめ」。なつの だいさんかくの 1つ',
+  st:[['ベガ',18,36.9,38.78,0],['',18,44.3,39.67,4.7],['',18,44.8,37.61,4.3],['',18,50.1,33.36,3.5],['',18,59.0,32.69,3.2],['',18,54.5,36.90,4.3]],ln:[[0,1],[0,2],[2,3],[3,4],[4,5],[5,2]]},
+ {id:'was',n:'わしざ',s:'なつ',k:'つばさを ひろげた わし',b:'アルタイル ＝ たなばたの「ひこぼし」。なつの だいさんかくの 1つ',
+  st:[['アルタイル',19,50.8,8.87,.8],['',19,46.3,10.61,2.7],['',19,55.3,6.41,3.7],['',19,5.4,13.86,3.0],['',19,25.5,3.11,3.4],['',19,6.2,-4.88,3.4],['',20,11.3,-.82,3.2]],ln:[[3,1],[1,0],[0,2],[0,4],[4,5],[2,6]]},
+ {id:'sas',n:'さそりざ',s:'なつ',k:'みなみの そらの ひくい ところに、S の じの ように ならぶ',b:'アンタレス（あかい ほし。さそりの しんぞう）',
+  st:[['',16,5.4,-19.81,2.6],['',16,0.3,-22.62,2.3],['',15,58.9,-26.11,2.9],['',16,21.2,-25.59,2.9],['アンタレス',16,29.4,-26.43,1.0],['',16,35.9,-28.22,2.8],['',16,50.2,-34.29,2.3],['',16,51.9,-38.05,3.0],['',16,54.6,-42.36,3.6],['',17,12.2,-43.24,3.3],['',17,37.3,-43.0,1.9],['',17,47.6,-40.13,3.0],['',17,42.5,-39.03,2.4],['',17,33.6,-37.10,1.6]],ln:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]]},
+ {id:'ite',n:'いてざ',s:'なつ',k:'ゆみを ひく かみさま。こまかい ほしで できた「ティーポット」の かたち',b:'その なかの 6つの ほしは、ひしゃくの かたちで「なんとろくせい」と よばれる',
+  st:[['',18,6.0,-30.42,3.0],['',18,21.0,-29.83,2.7],['',18,24.2,-34.38,1.8],['',18,28.0,-25.42,2.8],['',18,45.7,-26.99,3.2],['',18,55.3,-26.30,2.0],['',19,6.9,-27.67,3.3],['',19,2.6,-29.88,2.6]],ln:[[0,1],[0,2],[1,2],[1,3],[1,4],[3,4],[4,5],[5,6],[6,7],[7,4],[7,2]]},
+ {id:'shi',n:'ししざ',s:'はる',k:'ライオン。「？」を うらがえした かたちが ライオンの あたま',b:'レグルス（ライオンの しんぞう）',
+  st:[['レグルス',10,8.4,11.97,1.4],['',10,7.3,16.76,3.5],['',10,20.0,19.84,2.0],['',10,16.7,23.42,3.4],['',9,52.8,26.0,3.9],['',9,45.9,23.77,3.0],['',11,14.1,20.52,2.6],['',11,14.2,15.43,3.3],['デネボラ',11,49.1,14.57,2.1]],ln:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,8],[8,7],[7,0]]},
+ {id:'fut',n:'ふたござ',s:'ふゆ',k:'なかよしの ふたごの きょうだい。2つの あかるい ほしが ならぶ',b:'カストル と ポルックス（ふたごの あたま）',
+  st:[['カストル',7,34.6,31.89,1.6],['ポルックス',7,45.3,28.03,1.1],['',6,43.9,25.13,3.0],['',6,22.9,22.51,2.9],['',7,20.1,21.98,3.5],['',6,37.7,16.40,1.9]],ln:[[0,1],[0,2],[2,3],[1,4],[4,5]]},
+ {id:'ous',n:'おうしざ',s:'ふゆ',k:'うしの かお。「V」の かたちと、ちかくの すばる（ほしの あつまり）',b:'アルデバラン（うしの あかい め）と すばる',
+  st:[['アルデバラン',4,35.9,16.51,.9],['',4,28.6,15.87,3.4],['',4,19.8,15.63,3.7],['',4,22.9,17.54,3.8],['',4,28.6,19.18,3.5],['',5,26.3,28.61,1.7],['',5,37.6,21.14,3.0],['すばる',3,47.0,24.1,2.9]],ln:[[6,0],[0,1],[1,2],[2,3],[3,4],[4,5]]},
+ {id:'ooi',n:'おおいぬざ',s:'ふゆ',k:'おおきな いぬ',b:'シリウス ＝ よぞらで いちばん あかるい ほし。ふゆの だいさんかくの 1つ',
+  st:[['シリウス',6,45.1,-16.72,-1.5],['',6,22.7,-17.96,2.0],['',7,8.4,-26.39,1.8],['',6,58.6,-28.97,1.5],['',7,24.1,-29.30,2.4]],ln:[[1,0],[0,2],[2,3],[2,4]]},
+ {id:'koi',n:'こいぬざ',s:'ふゆ',k:'ちいさな いぬ。2つの ほしだけの ちいさな せいざ',b:'プロキオン（ふゆの だいさんかくの 1つ）',
+  st:[['プロキオン',7,39.3,5.22,.4],['',7,27.2,8.29,2.9]],ln:[[0,1]]}
+,
+ {id:'peg',n:'ペガススざ',s:'あき',k:'つばさの ある うま。からだの ところが おおきな しかく（あきの だいしかく）',b:'あきの だいしかくを めじるしに すると、ほかの あきの せいざも さがせるよ',
+  st:[['マルカブ',23,4.8,15.21,2.5],['シェアト',23,3.8,28.08,2.4],['アルゲニブ',0,13.2,15.18,2.8],['アルフェラッツ',0,8.4,29.09,2.1]],ln:[[0,1],[1,3],[3,2],[2,0]]},
+ {id:'and',n:'アンドロメダざ',s:'あき',k:'おひめさまの アンドロメダ。ペガススざの しかくから ななめに ほしが ならぶ',b:'ちかくに アンドロメダ ぎんがが あり、くらい ところでは ぼんやり みえる ことも',
+  st:[['アルフェラッツ',0,8.4,29.09,2.1],['',0,39.3,30.86,3.3],['ミラク',1,9.7,35.62,2.1],['アルマク',2,3.9,42.33,2.1]],ln:[[0,1],[1,2],[2,3]]},
+ {id:'oto',n:'おとめざ',s:'はる',k:'むぎの ほを もつ おとめ。おおきな Y の かたち',b:'スピカ ＝ はるの だいさんかくの 1つ。あおじろく ひかる',
+  st:[['スピカ',13,25.2,-11.16,1.0],['ポリマ',12,41.7,-1.45,2.7],['',13,2.2,10.96,2.8],['',11,50.7,1.76,3.6],['',13,34.7,-0.6,3.4]],ln:[[3,1],[1,0],[1,2],[1,4]]},
+ {id:'ush',n:'うしかいざ',s:'はる',k:'うしかいの おじいさん。ネクタイや たこの ような かたち',b:'アークトゥルス ＝ はるの だいさんかくの 1つ。オレンジいろの あかるい ほし',
+  st:[['アークトゥルス',14,15.7,19.18,0],['イザール',14,45.0,27.07,2.4],['',13,54.7,18.4,2.7],['',14,32.1,38.31,3.0],['',15,1.9,40.39,3.5],['',15,15.5,33.31,3.5]],ln:[[0,1],[1,5],[5,4],[4,3],[3,0],[0,2]]},
+ {id:'gyo',n:'ぎょしゃざ',s:'ふゆ',k:'うまを あやつる ひと。ごかっけいの かたち',b:'カペラ ＝ ふゆの だいろっかっけいの 1つ。きいろっぽく ひかる',
+  st:[['カペラ',5,16.7,46.0,0.1],['メンカリナン',5,59.5,44.95,1.9],['',5,59.7,37.21,2.6],['エルナト',5,26.3,28.61,1.7],['',4,57.0,33.17,2.7]],ln:[[0,1],[1,2],[2,3],[3,4],[4,0]]},
+ {id:'mij',n:'みなみじゅうじざ',s:'はる（みなみの くにで）',k:'ちいさな じゅうじの かたち。いちばん ちいさな せいざ',b:'にほんの ほんどからは ほとんど みえない。おきなわの みなみの しまでは みえる',
+  st:[['アクルックス',12,26.6,-63.1,0.8],['ミモザ',12,47.7,-59.69,1.3],['ガクルックス',12,31.2,-57.11,1.6],['',12,15.1,-58.75,2.8]],ln:[[0,2],[1,3]]}
+];
+/* とうえい（そらを みあげた むき：うえ きた、ひだり ひがし） */
+const vec=(h,m,d)=>{const ra=(h+m/60)*15*Math.PI/180,de=d*Math.PI/180;return[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)]};
+const proj=(c,W=600,H=600,pad=70)=>{const vs=c.st.map(s=>vec(s[1],s[2],s[3]));let cx=0,cy=0,cz=0;vs.forEach(v=>{cx+=v[0];cy+=v[1];cz+=v[2]});const L=Math.hypot(cx,cy,cz);const ce=[cx/L,cy/L,cz/L];
+  let e=[-ce[1],ce[0],0];const el=Math.hypot(...e)||1;e=e.map(x=>x/el);const n=[ce[1]*e[2]-ce[2]*e[1],ce[2]*e[0]-ce[0]*e[2],ce[0]*e[1]-ce[1]*e[0]];
+  const p=vs.map(v=>[-(v[0]*e[0]+v[1]*e[1]+v[2]*e[2]),v[0]*n[0]+v[1]*n[1]+v[2]*n[2]]);
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));
+  const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;return p.map(([x,y])=>[ox+(x-x0)*sc,oy+(y1-y)*sc])};
+const rr=m=>Math.max(3.5,9-m*1.8);
+const bgStars=()=>{let h='';for(let i=0;i<90;i++){const x=Math.random()*600,y=Math.random()*600,r=Math.random()*1.3+.3;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="animation:tw ${2+Math.random()*3}s infinite ${Math.random()*2}s"/>`}return h};
+const drawC=(c,{lines=true,guide=false,labels=false,hit=false}={})=>{const P=proj(c);G.P=P;
+  $('#bgs').innerHTML=bgStars();
+  $('#lines').innerHTML=(guide?c.ln.map(([a,b])=>`<line class="ln g" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join(''):'')+(lines?c.ln.map(([a,b])=>`<line class="ln" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join(''):'');
+  $('#stars').innerHTML=c.st.map((s,i)=>(c.id=='ous'&&s[0]=='すばる'?[[0,0],[7,-5],[-6,-6],[3,8],[-8,4],[9,5]].map(([dx,dy])=>`<circle class="str" cx="${P[i][0]+dx}" cy="${P[i][1]+dy}" r="2.4"/>`).join(''):`<circle class="str" id="st${i}" cx="${P[i][0]}" cy="${P[i][1]}" r="${rr(s[4])}"/>`)+(hit?`<circle class="hitc" data-i="${i}" cx="${P[i][0]}" cy="${P[i][1]}" r="30"/>`:'')).join('');
+  $('#labs').innerHTML=labels?c.st.map((s,i)=>s[0]?`<text class="slab" x="${P[i][0]+12}" y="${P[i][1]-10}">${s[0]}</text>`:'').join(''):''};
+const infoHTML=c=>`<div class="info"><h3>${c.n}</h3><span class="tag">${c.s}の よぞら</span><br>${c.k}。<br>⭐ ${c.b}。</div>`;
+
+const KEY='hoshi-v1';
+let S={best:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));V=vs.find(v=>/Kyoko|O-ren|Google/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\s+/g,''));u.lang='ja-JP';u.rate=.9;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32);t+=.1})}catch(e){}};
+
+/* ---- メニュー ---- */
+const MD=[{id:'a',ic:'🔭',n:'せいざ あて',d:'ほしの ならびを みて、なんの せいざか あてよう'},{id:'m',ic:'💫',n:'あかるさ くらべ',d:'いちばん あかるく みえる ほしは どれ？ ほしの なまえを おぼえよう'},{id:'k',ic:'🗓️',n:'きせつの せいざ',d:'この せいざは、どの きせつの よぞらで みえる？'},{id:'t',ic:'✨',n:'ほしを つなごう',d:'ほしを じゅんばんに タッチして、せいざの せんを ひこう'},{id:'u',ic:'🪐',n:'うちゅう クイズ',d:'わくせい・つき・たいよう・だいさんかくの クイズ'},{id:'z',ic:'📖',n:'ほしぞら ずかん',d:'せいざと たいようけいの わくせいを しらべよう'}];
+const drawHome=()=>{$('#mds').innerHTML=MD.map(m=>`<button class="md" data-m="${m.id}"><span class="ic">${m.ic}</span><h2>${m.n}</h2><small>${m.d}</small>${m.id!='z'?`<span class="st">${'★'.repeat(S.best[m.id]||0)}<i>${'★'.repeat(3-(S.best[m.id]||0))}</i></span>`:''}</button>`).join('');$('#total').textContent=Object.values(S.best).reduce((a,b)=>a+b,0);S.found=S.found||[];$('#mds').insertAdjacentHTML('beforeend',`<p class="found" style="grid-column:1/-1;margin:4px 0 0;font-size:17px">🔭 せいざ あてで みつけた せいざ：<b>${S.found.length} / ${C.length}</b>　${C.map(c=>S.found.includes(c.id)?'⭐':'・').join('')}</p>`)};
+const show=k=>{for(const s of ['home','play','uchu','zukan','done'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+$('#mds').addEventListener('click',e=>{const b=e.target.closest('.md');if(!b)return;const m=b.dataset.m;m=='a'?startA():m=='t'?startT():(m=='u'||m=='m'||m=='k')?startU(m):zukan()});
+
+let G={};
+const fin=(mode,n,f,extra='')=>{const s=f>=n?3:f>=n*.7?2:f>=n*.4?1:0,prev=S.best[mode]||0;if(s>prev){S.best[mode]=s;save()}
+  $('#big').innerHTML='<i>'+'★'.repeat(s).split('').join('</i><i>')+'</i>'+'★'.repeat(3-s);if(!s)$('#big').innerHTML='★★★';
+  $('#dt').textContent=s==3?'ほしぞら はかせ！':'よぞらに くわしく なったね！';$('#dp').textContent=`${n}もん ちゅう ${f}もん いっかいで せいかい${extra}`;
+  G.again=mode;tone([523,659,784,1047]);say('よく がんばったね');show('done');drawHome()};
+$('#again').onclick=()=>G.again=='a'?startA():G.again=='t'?startT():startU(G.again);
+
+/* ---- せいざ あて ---- */
+const startA=()=>{G={mode:'a',qs:shuf(C).slice(0,8),i:0,first:0};$('#pt').textContent='せいざ あて';show('play');askA()};
+const askA=()=>{const c=G.qs[G.i];G.tries=0;G.lock=false;$('#pc').textContent=`${G.i+1} / ${G.qs.length}`;drawC(c);
+  const ch=shuf([c,...shuf(C.filter(x=>x!=c)).slice(0,3)]);
+  $('#side').innerHTML=`<div class="ask"><p class="q">この ほしの ならびは なに ざ かな？</p><div class="msg" id="msg"></div></div><div class="chs" id="chs">${ch.map(x=>`<button class="ch" data-id="${x.id}">${x.n}</button>`).join('')}</div><div id="inf"></div>`;
+  $('#chs').onclick=e=>{const b=e.target.closest('.ch');if(!b||G.lock||b.classList.contains('ng'))return;
+    if(b.dataset.id==c.id){G.lock=true;b.classList.add('ok');if(!G.tries)G.first++;S.found=S.found||[];if(!S.found.includes(c.id)){S.found.push(c.id);save()}tone([784,1047,1319]);$('#msg').textContent='せいかい！';$('#msg').className='msg ok';revealA(c)}
+    else{G.tries++;b.classList.add('ng','shake');tone([220]);if(G.tries>=2){G.lock=true;$(`.ch[data-id="${c.id}"]`).classList.add('ok');$('#msg').textContent='こたえは これだよ';$('#msg').className='msg ng';revealA(c)}else{$('#msg').textContent='ちがうよ。かたちを よく みてね';$('#msg').className='msg ng'}}}};
+const revealA=c=>{drawC(c,{labels:true});$('#inf').innerHTML=infoHTML(c)+`<button class="nx" id="nx" style="margin-top:10px">${G.i<G.qs.length-1?'つぎの もんだい':'けっかを みる'}</button>`;say(c.n+'。'+c.k);$('#nx').onclick=()=>{G.i++;G.i<G.qs.length?askA():fin('a',G.qs.length,G.first)}};
+
+/* ---- ほしを つなごう ---- */
+const startT=()=>{G={mode:'t',qs:shuf(C.filter(c=>c.ln.length>=3)).slice(0,5),i:0,first:0};$('#pt').textContent='ほしを つなごう';show('play');askT()};
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const askT=()=>{const c=G.qs[G.i];G.sel=null;G.done=new Set();G.miss=0;G.guide=false;G.lock=false;$('#pc').textContent=`${G.i+1} / ${G.qs.length}`;drawC(c,{lines:false,hit:true});
+  $('#side').innerHTML=`<div class="ask"><p class="q">「${c.n}」の ほしを つなごう！</p><p style="margin:6px 0 0;color:var(--soft)">ほしを 1つ タッチして、つぎに つながる ほしを タッチすると せんが ひけるよ。</p><div class="msg" id="msg"></div></div><div class="row"><button id="gd">ヒント（うすい せん）</button><button id="rs">やりなおす</button></div><div id="inf"></div>`;
+  $('#gd').onclick=()=>{G.guide=!G.guide;G.hinted=true;redrawT()};$('#rs').onclick=()=>{G.done=new Set();G.sel=null;redrawT()};say(c.n+'の ほしを つなごう')};
+const redrawT=()=>{const c=G.qs[G.i],P=G.P;$('#lines').innerHTML=(G.guide?c.ln.map(([a,b])=>`<line class="ln g" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join(''):'')+c.ln.filter(([a,b])=>G.done.has(key(a,b))).map(([a,b])=>`<line class="ln" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('');
+  $$('.str').forEach(s=>s.classList.toggle('sel',s.id=='st'+G.sel))};
+$('#stars').addEventListener('click',e=>{if(G.mode!='t'||G.lock)return;const h=e.target.closest('.hitc');if(!h)return;const i=+h.dataset.i,c=G.qs[G.i];
+  if(G.sel===null||G.sel===i){G.sel=G.sel===i?null:i;tone([660]);redrawT();return}
+  const k=key(G.sel,i);
+  if(c.ln.some(([a,b])=>key(a,b)==k)){if(!G.done.has(k)){G.done.add(k);tone([880,1175])}G.sel=i;redrawT();
+    if(G.done.size==c.ln.length){G.lock=true;const ok=!G.miss&&!G.hinted;if(ok)G.first++;drawC(c,{labels:true});$('#msg').textContent=G.miss?`できた！（まちがい ${G.miss}かい）`:'かんぺき！';$('#msg').className='msg ok';tone([523,659,784,1047,1319]);
+      $('#inf').innerHTML=infoHTML(c)+`<button class="nx" id="nx" style="margin-top:10px">${G.i<G.qs.length-1?'つぎの せいざ':'けっかを みる'}</button>`;say('できた！'+c.n);G.hinted=false;
+      $('#nx').onclick=()=>{G.i++;G.i<G.qs.length?askT():fin('t',G.qs.length,G.first)}}}
+  else{tone([440]);$('#msg').textContent='その ほしとは つながらないよ。ここから つなげてみよう';$('#msg').className='msg';G.sel=i;redrawT()}});
+
+/* ---- うちゅう クイズ ---- */
+const UQ=[
+ ['🪐','たいようけいで いちばん おおきい わくせいは？',['もくせい','ちきゅう','どせい'],'もくせいは ちきゅうが 1300こ いじょう はいる ほど おおきい ガスの わくせいだよ。',0],
+ ['☀️🪐','たいように いちばん ちかい わくせいは？',['すいせい','きんせい','かせい'],'たいように ちかい じゅんに、すいせい・きんせい・ちきゅう・かせい・もくせい・どせい・てんのうせい・かいおうせい だよ。',0],
+ ['🌌','たいように いちばん とおい わくせいは？',['かいおうせい','どせい','てんのうせい'],'かいおうせいは たいようから とても とおく、たいようの まわりを 1しゅう するのに やく 165ねん かかるよ。',0],
+ ['🪐💍','おおきな わ（リング）が めだつ わくせいは？',['どせい','かせい','すいせい'],'どせいの わは、こおりや いわの つぶが あつまって できているよ。もくせい・てんのうせい・かいおうせいにも うすい わが あるんだ。',0],
+ ['🔴','あかく みえる わくせいは？',['かせい','きんせい','もくせい'],'かせいの じめんには さびた てつを ふくむ すなが おおく、あかく みえるよ。',0],
+ ['🌇✨','ゆうがたや あけがたに とても あかるく ひかって みえる「よいの みょうじょう」は？',['きんせい','かせい','もくせい'],'きんせいは ちきゅうの となりの わくせいで、よぞらで つきの つぎに あかるく みえるよ。',0],
+ ['🌍','ちきゅうは たいようの まわりを 1しゅう するのに どれくらい かかる？',['やく 1ねん','やく 1にち','やく 1かげつ'],'ちきゅうは 1ねん かけて たいようの まわりを まわっているよ。1にち 1かい まわるのは「じてん」だよ。',0],
+ ['☀️','たいようは なんの なかま？',['じぶんで ひかる「こうせい」','つきの なかま','わくせい'],'たいようは じぶんで ひかって ねつを だす こうせいだよ。よぞらの ほしの おおくも、とおくに ある たいようの ような こうせいなんだ。',0],
+ ['🌕','つきが ひかって みえるのは なぜ？',['たいようの ひかりを はねかえしているから','じぶんで もえているから','でんきが ついているから'],'つきは じぶんでは ひからないよ。たいようの ひかりが あたって はねかえった ところが ひかって みえるんだ。',6],
+ ['🌑🌕','まんげつから つぎの まんげつまで、だいたい どれくらい？',['やく 1かげつ（30にち）','やく 1しゅうかん','やく 1ねん'],'つきの かたちは、しんげつ → みかづき → じょうげんの つき → まんげつ → かげんの つき と かわって、やく 30にちで もとに もどるよ。',4],
+ ['🌕🐰','つきは いつも ちきゅうに どんな かおを むけている？',['いつも おなじ がわ','まいにち ちがう がわ','うらがわだけ'],'つきは ちきゅうに いつも おなじ がわを むけて まわっているよ。だから うさぎの もようは いつも みえるんだ。',0],
+ ['🌙🌇','ゆうがた、にしの そらに ほそい つきが みえた。どんな かたち？',['みかづき（みぎがわが ひかる）','まんげつ','ひだりがわが ひかる つき'],'ゆうがた にしの ひくい そらに みえるのは、みぎがわが ひかる ほそい みかづきだよ。たいようの ある ほうが ひかるんだ。',6],
+ ['💫','なつの だいさんかくを つくる ほしは？',['ベガ・アルタイル・デネブ','シリウス・プロキオン・ベテルギウス','ほっきょくせい・リゲル・アンタレス'],'ことざの ベガ、わしざの アルタイル、はくちょうざの デネブを むすぶと、なつの だいさんかくに なるよ。',4],
+ ['❄️💫','ふゆの だいさんかくを つくる ほしは？',['ベテルギウス・シリウス・プロキオン','ベガ・アルタイル・デネブ','レグルス・スピカ・アークトゥルス'],'オリオンざの ベテルギウス、おおいぬざの シリウス、こいぬざの プロキオンで ふゆの だいさんかくに なるよ。',4],
+ ['🎋','たなばたの「おりひめ」と「ひこぼし」は どの ほし？',['ベガ と アルタイル','シリウス と プロキオン','カストル と ポルックス'],'おりひめは ことざの ベガ、ひこぼしは わしざの アルタイル。2つの あいだには あまのがわが ながれているよ。',0],
+ ['🧭⭐','いつも きたの そらに あって、ほとんど うごかない ほしは？',['ほっきょくせい','シリウス','ベガ'],'ほっきょくせいは きたの そらの ほぼ おなじ ところに みえるので、むかしから ほうがくを しる めじるしに なってきたよ。',4],
+ ['🌃','ほしが じかんと ともに うごいて みえるのは なぜ？',['ちきゅうが まわっている（じてん）から','ほしが はしっているから','かぜで ながされるから'],'ちきゅうが 1にちに 1かい まわっているので、ほしは ひがしから のぼって にしへ しずむように みえるよ。',0],
+ ['🔴⚪','ほしの いろの ちがいは なにを あらわしている？',['ほしの ひょうめんの おんど','ほしの とおさ','ほしの おもさ'],'あかい ほしは ひょうめんの おんどが ひくめ、あおじろい ほしは たかめ だよ。オリオンざの ベテルギウスは あか、リゲルは あおじろいね。',0],
+ ['💡⏱️','たいようの ひかりが ちきゅうに とどくまで どれくらい？',['やく 8ぷん','いっしゅんで とどく','やく 1にち'],'ひかりは 1びょうで ちきゅうを 7しゅうはん する はやさだけど、たいようは とても とおいので やく 8ぷん かかるよ。',0],
+ ['🌍🌕','ちきゅうの まわりを まわっている つきは いくつ？',['1こ','2こ','たくさん'],'ちきゅうの つきは 1こ だよ。もくせいや どせいには、つきが たくさん あるんだ。',0],
+['🌙','つきは じぶんで ひかっている？',['ひかっていない（たいようの ひかりを はねかえしている）','じぶんで ひかっている','よるだけ じぶんで ひかる'],'つきは たいようの ひかりが あたった ところが あかるく みえているよ。だから かたちが かわって みえるんだ。',6],
+ ['🌕','まんげつの あと、つきは どう みえていく？',['だんだん かけていく','もっと まるく なる','かわらない'],'つきは やく 1かげつで、しんげつ → みかづき → はんげつ → まんげつ → また かけていく、を くりかえすよ。',4],
+ ['🌌','なつの だいさんかくに はいって いない ほしは？',['シリウス','ベガ','デネブ'],'なつの だいさんかくは ベガ（ことざ）・アルタイル（わしざ）・デネブ（はくちょうざ）。シリウスは ふゆの ほしだよ。',4],
+ ['❄️⭐','ふゆの だいさんかくを つくる ほしは？',['ベテルギウス・シリウス・プロキオン','ベガ・アルタイル・デネブ','アークトゥルス・スピカ・デネボラ'],'ふゆの だいさんかくは、オリオンざの ベテルギウス、おおいぬざの シリウス、こいぬざの プロキオン だよ。',4],
+ ['🧭','ほっきょくせいが みえる ほうがくは？',['きた','みなみ','ひがし'],'ほっきょくせいは きたの そらに あって、ほとんど うごかないよ。むかしから ほうがくを しる めじるしに なってきたんだ。',0],
+ ['🔴🔵','ほしの いろが ちがうのは なぜ？',['ひょうめんの おんどが ちがうから','きょりが ちがうから だけ','そらの いろが うつるから'],'あおじろい ほしは ひょうめんが とても あつく、あかい ほしは それより ひくいよ。いろは ほしの おんどの めやす なんだ。',4],
+ ['📏🌙','ちきゅうから つきまでの きょりは だいたい どのくらい？',['やく 38まん km','やく 3800 km','やく 1おく5000まん km'],'つきまでは やく 38まん km。ちきゅうを 10しゅう するくらいの きょりだよ。たいようまでは やく 1おく5000まん km。',0],
+ ['🪐','どせいの わは なにで できている？',['こおりや いわの つぶ','ガスの くも','きんぞくの いた'],'どせいの わは、たくさんの こおりや いわの つぶが どせいの まわりを まわって できているよ。',0],
+ ['🔴','かせいが あかく みえるのは なぜ？',['ひょうめんの すなに さびた てつが おおいから','とても あついから','ひが もえているから'],'かせいの すなには さびた てつ（さんかてつ）が たくさん ふくまれていて、あかく みえるよ。',0],
+ ['☀️','たいようは なんの なかま？',['じぶんで ひかる ほし（こうせい）','わくせい','つきの なかま'],'たいようは じぶんで ひかって ねつを だす「こうせい」。よぞらの ほしの おおくも、とおくに ある たいようの なかまだよ。',0],
+ ['🌠','ながれぼしの しょうたいは？',['うちゅうの ちりが ちきゅうの くうきに とびこんで ひかった もの','ほしが おちてきた もの','ひこうきの ひかり'],'ちいさな ちりや すなつぶが すごい はやさで ちきゅうの くうきに とびこみ、あつく なって ひかるよ。',0],
+ ['🔄','ほしが ひがしから のぼって にしに しずむように みえるのは なぜ？',['ちきゅうが じてん しているから','ほしが はしっているから','かぜで ながされるから'],'ほしが うごいているのでは なく、ちきゅうが 1にちに 1かい まわっているので、そう みえるよ。',0],
+ ['🌍☀️','ちきゅうが たいようの まわりを 1しゅう するのに かかる じかんは？',['やく 1ねん','やく 1にち','やく 1かげつ'],'ちきゅうは やく 365にちで たいようの まわりを 1しゅう するよ（こうてん）。',0],
+ ['👩‍🚀','うちゅうステーションの なかで ひとが ふわふわ うくのは なぜ？',['ステーションごと ちきゅうの まわりを おちつづけて いるから','うちゅうに くうきが ないから','からだが かるく なったから'],'ステーションは すごい はやさで ちきゅうの まわりを まわりながら おちつづけて いるので、なかの ひとも いっしょに ういているように なるよ。',0],
+ ['🌑','つきの まるい くぼみ（クレーター）は どうして できた？',['いんせきが ぶつかって できた','うさぎが ほった','あめで けずれた'],'つきには くうきが ないので、いんせきが そのまま ぶつかって くぼみが のこるよ。',0]
+].map(([em,q,ch,ex,g])=>({em,q,ch,ex,g}));
+const GRT=g=>g==0?'まめちしき（ちゅうがくで ならう ことも）':`${g}ねんせいの りかで ならうよ`;
+const mkBright=()=>{const named=C.flatMap(c=>c.st.filter(s=>s[0]).map(s=>({n:s[0],m:s[4],c:c.n}))).filter((x,i,a)=>a.findIndex(y=>y.n==x.n)==i),out=[];let g=0;
+  while(out.length<10&&g++<300){const t=shuf(named).slice(0,3);t.sort((a,b)=>a.m-b.m);if(t[1].m-t[0].m<.3)continue;const k=t.map(x=>x.n).join();if(out.some(o=>o.k==k))continue;out.push({k,em:'💫',q:`いちばん あかるく みえる ほしは どれ？`,ch:t.map(x=>`${x.n}（${x.c}）`),ex:`ほしの あかるさは「とうきゅう」で あらわし、かずが ちいさい ほど あかるいよ。${t.map(x=>`${x.n} ${x.m}とう`).join('、')}。`,g:4})}return out};
+const SEA=c=>(c.s.match(/^(はる|なつ|あき|ふゆ)/)||[,''])[1];
+const mkSeason=()=>shuf(C.filter(c=>SEA(c)&&!c.s.includes('みなみの'))).slice(0,10).map(c=>{const a=SEA(c),o=shuf(['はる','なつ','あき','ふゆ'].filter(x=>x!=a)).slice(0,2);return {em:'🗓️',q:`${c.n}が よく みえる きせつは？`,ch:[a,...o],ex:`${c.n}は ${c.s}の よぞらの せいざ。${c.k}。`,g:4}});
+const startU=(mode='u')=>{const qs=mode=='m'?mkBright():mode=='k'?mkSeason():shuf(UQ).slice(0,10);G={mode,qs,i:0,first:0};show('uchu');askU()};
+const askU=()=>{const q=G.qs[G.i];G.tries=0;G.lock=false;$('#uc').textContent=`${G.i+1} / ${G.qs.length}`;const o=shuf([0,1,2]);
+  $('#uq').innerHTML=`<div class="scene"><div class="em">${q.em}</div><p class="q">${q.q}</p><span class="gr">${GRT(q.g)}</span></div><div class="chs" id="uchs">${o.map(i=>`<button class="ch" data-o="${i}">${q.ch[i]}</button>`).join('')}</div><div class="msg" id="umsg"></div><div id="uinf"></div>`;say(q.q);
+  $('#uchs').onclick=e=>{const b=e.target.closest('.ch');if(!b||G.lock||b.classList.contains('ng'))return;
+    if(b.dataset.o=='0'){G.lock=true;b.classList.add('ok');if(!G.tries)G.first++;tone([784,1047,1319]);$('#umsg').textContent='せいかい！';$('#umsg').className='msg ok';revealU(q)}
+    else{G.tries++;b.classList.add('ng','shake');tone([220]);if(G.tries>=2){G.lock=true;$('#uchs .ch[data-o="0"]').classList.add('ok');$('#umsg').textContent='こたえは これだよ';$('#umsg').className='msg ng';revealU(q)}else{$('#umsg').textContent='ちがうよ。もう いちど';$('#umsg').className='msg ng'}}}};
+const revealU=q=>{$('#uinf').innerHTML=`<div class="info"><h3>💡 なるほど！</h3>${q.ex}</div><button class="nx" id="unx" style="margin-top:10px">${G.i<G.qs.length-1?'つぎの もんだい':'けっかを みる'}</button>`;say(q.ex);$('#unx').onclick=()=>{G.i++;G.i<G.qs.length?askU():fin(G.mode,G.qs.length,G.first)}};
+
+/* ---- ずかん ---- */
+const PL=[['すいせい','#a8a29e',14,'たいように いちばん ちかい。ひるは とても あつく、よるは とても さむい。'],['きんせい','#facc15',24,'ちきゅうと ほぼ おなじ おおきさ。あつい くもに おおわれ、よぞらで とても あかるく みえる。'],['ちきゅう','#3b82f6',25,'わたしたちが すんでいる わくせい。うみと くうきが あり、いきものが いる。'],['かせい','#ef4444',18,'あかい すなの わくせい。おおきな やまや たにが ある。'],['もくせい','#d6a36a',62,'いちばん おおきい わくせい。しまもようと おおきな うずが ある。'],['どせい','#e9c98b',54,'おおきな わが めだつ わくせい。とても かるい ガスで できている。'],['てんのうせい','#7dd3fc',36,'あおみどりいろ。よこだおしに なって まわっている。'],['かいおうせい','#4f6bed',35,'いちばん とおい わくせい。こい あおいろで、つよい かぜが ふいている。']];
+const miniC=c=>{const P=proj(c,280,200,28);return `<svg viewBox="0 0 280 200">${c.ln.map(([a,b])=>`<line class="ln" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('')}${c.st.map((s,i)=>`<circle class="str" cx="${P[i][0]}" cy="${P[i][1]}" r="${Math.max(2.2,rr(s[4])*.6)}"/>`).join('')}</svg>`};
+const zukan=(tab='c')=>{show('zukan');$$('#ztabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==tab));
+  if(tab=='c')$('#zbody').innerHTML=`<div class="zk">${['はる','なつ','あき','ふゆ'].flatMap(s=>C.filter(c=>c.s.startsWith(s)).map(c=>`<button class="zc" data-c="${c.id}">${miniC(c)}<h3>${c.n}</h3><small>${c.s}の よぞら ／ ${c.b}</small></button>`)).join('')}</div>`;
+  else{$('#zbody').innerHTML=`<div class="ss"><div class="track"><span style="font-size:70px;line-height:1">☀️</span>${PL.map((p,i)=>`<button class="pl" data-p="${i}"><i style="width:${p[2]}px;height:${p[2]}px;background:${p[1]}${p[0]=='どせい'?';box-shadow:0 0 0 4px #070c22,0 0 0 8px #e9c98b88,inset -8px -6px 14px #0007':''}"></i>${p[0]}</button>`).join('')}</div></div><div class="pinfo" id="pinfo">わくせいを タッチしてね。ひだりから たいように ちかい じゅんに ならんでいるよ（おおきさは めやす）。</div>`}};
+$('#ztabs').onclick=e=>{const b=e.target.closest('button');if(b)zukan(b.dataset.z)};
+$('#zbody').addEventListener('click',e=>{const z=e.target.closest('.zc');if(z){const c=C.find(x=>x.id==z.dataset.c);G={mode:'z'};$('#pt').textContent='ずかん';$('#pc').textContent='';show('play');drawC(c,{labels:true});$('#side').innerHTML=infoHTML(c);say(c.n+'。'+c.k);return}
+  const p=e.target.closest('.pl');if(p){const i=+p.dataset.p,d=PL[i];$$('.pl').forEach(x=>x.classList.toggle('sel',x==p));$('#pinfo').innerHTML=`<h3>${d[0]}</h3>たいようから ${i+1}ばんめ。${d[3]}`;say(d[0]+'。'+d[3])}});
+for(const id of ['#back','#back2','#back3','#toHome'])$(id).onclick=()=>{try{speechSynthesis.cancel()}catch(_){}if(G.mode=='z'){zukan('c');G={};return}G={};show('home');drawHome()};
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

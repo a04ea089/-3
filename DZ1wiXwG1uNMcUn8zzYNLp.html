@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かけざんナビ">
+<title>かけざん あんざん ナビ</title>
+<meta name="claude:search" content="1×1から100×100までの かけざんを、いちばん らくな あんざんの わざで あんないする ナビ。インド式を ふくむ 21の わざを ステップで みせ、わざ どうじょうで わざごとに れんしゅうして メダルを あつめる。10もん チャレンジの タイム きろくも ある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ものしりな なかま。「この もんだいは こう とくと らくだよ」と おしえてくれる
+   IDEA: カーナビの ように、いちばん らくな みちを えらんで あんない する
+   PICTURE: おおきな「□×□」と、1だんずつ ひらく みちあんない カード
+   COLOUR and TYPE: しろい 地、みちしるべの あお、ゴールの オレンジ、ステップの きいろ／M PLUS Rounded 1c
+   LAYOUT: ひだり＝もんだい と すうじボタン、みぎ＝いちばん らくな やりかた（iPad たてでは うえした） */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#10151c);--card:light-dark(#fff,#1b232e);--ink:light-dark(#1c2633,#ecf2f8);--soft:light-dark(#5d6b7a,#a7b5c3);--line:light-dark(#d7e1ec,#2e3b4a);--nav:light-dark(#1f6fe0,#5ea0ff);--goal:light-dark(#ef6a1f,#ff8a45);--step:light-dark(#fff4cc,#3a3215);--grn:light-dark(#2b9650,#53c879);--red:light-dark(#d93a32,#ff6a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--nav);outline-offset:3px}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(3vw,12px) 24px}
+@keyframes pop{40%{transform:scale(1.12)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font-size:clamp(28px,5vw,42px);flex:1}
+.top h1 span{color:var(--nav)}
+.lay{display:grid;gap:16px}
+@media (min-width:900px){.lay{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px}
+.rng{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rng span{font-weight:800;color:var(--soft);font-size:15px}
+.rng button{min-height:46px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 14px;font-size:16px}
+.rng button[aria-pressed=true]{background:var(--nav);border-color:var(--nav);color:#fff}
+.prob{display:flex;align-items:center;justify-content:center;gap:.15em;font-weight:800;font-size:clamp(32px,7vw,64px);line-height:1.1;font-variant-numeric:tabular-nums;flex-wrap:nowrap}
+@media (min-width:900px){.prob{font-size:clamp(30px,4.6vw,58px)}}
+.box{min-width:1.6em;padding:0 .15em;border:0;border-bottom:6px solid var(--line);background:none;font-size:inherit;font-weight:800;text-align:center;border-radius:10px 10px 0 0;min-height:1.2em}
+.box.sel{background:light-dark(#e7f0ff,#1d3050);border-bottom-color:var(--nav)}
+.box.ans{color:var(--goal)}
+.box.ok{color:var(--grn);border-bottom-color:var(--grn);animation:pop .4s}
+.tip{text-align:center;color:var(--soft);font-size:13px;margin:4px 0 0}
+.msg{text-align:center;font-weight:800;font-size:19px;min-height:28px;margin:2px 0 0}
+.msg.ok{color:var(--grn)}.msg.ng{color:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:430px;margin:12px auto 0}
+.pad button{min-height:clamp(46px,6.6dvh,62px);border-radius:16px;border:0;background:light-dark(#eef3f9,#232e3b);font-size:28px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.pad .del{font-size:19px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:430px;margin:14px auto 0}
+.acts button{min-height:52px;border-radius:16px;border:0;font-weight:800;font-size:15px;line-height:1.2;color:#fff}
+.acts .r{background:light-dark(#6b7a8c,#556273)}.acts .c{background:var(--grn)}.acts .h{background:var(--nav)}
+</style>
+<header class="top"><h1>かけざん あんざん <span>ナビ</span></h1></header>
+<div class="lay">
+  <section class="panel">
+    <div class="rng" id="rng"><span>もんだいの はんい</span></div>
+    <p class="wzbar" id="wzbar" hidden></p>
+    <div class="prob"><button class="box" id="bA" data-f="a"></button><span>×</span><button class="box" id="bB" data-f="b"></button><span>=</span><button class="box ans" id="bC" data-f="c"></button></div>
+    <p class="tip">□を タッチすると、じぶんで かずを いれられるよ（1〜100）</p>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="pad" id="pad"></div>
+    <div class="acts"><button class="r" id="rand">べつの もんだい</button><button class="c" id="chk">こたえ あわせ</button><button class="h" id="how">らくな やりかた</button></div>
+    <div class="mrow"><button id="chal">⏱ 10もん チャレンジ</button><span id="tot"></span></div>
+  </section>
+
+<style>
+.navi{min-height:300px}
+.navi .empty{color:var(--soft);text-align:center;padding:40px 10px;font-size:18px}
+.mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mh .tag.ind,.alt .tag.ind{background:#e2741f;color:#fff;border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.mh .tag{background:var(--nav);color:#fff;border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.mh h2{font-size:clamp(24px,3.6vw,32px)}
+.why{margin:8px 0 12px;font-size:18px;line-height:1.6;background:light-dark(#eef5ff,#16263d);border-radius:14px;padding:10px 14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--step);border-radius:16px;padding:10px 12px;animation:rise .35s}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--nav);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.steps .ex{font-weight:800;font-size:clamp(22px,3.4vw,32px);line-height:1.3;font-variant-numeric:tabular-nums}
+.steps .ex b{color:var(--goal)}
+.steps small{display:block;font-size:15px;color:var(--soft);font-weight:500;line-height:1.4}
+.steps li.goal{background:light-dark(#ffe9dc,#3b2416)}
+.steps li.goal::before{content:"★";background:var(--goal)}
+.nbtn{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.nbtn button{min-height:52px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 20px;font-size:17px}
+.nbtn .go{background:var(--nav);border-color:var(--nav);color:#fff}
+.alt{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
+.alt h3{margin:0 0 8px;font-size:16px;color:var(--soft)}
+.alt button{display:block;width:100%;text-align:left;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;margin-bottom:8px;font-weight:800}
+.alt button small{font-weight:500;color:var(--soft);margin-left:8px}
+.dojo{grid-column:1/-1}.dojo h2{font-size:24px}.dl{color:var(--soft);margin:4px 0 12px;font-size:15px}
+.wz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.wz button{text-align:left;min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-weight:800;display:grid;gap:2px}
+.wz button small{font-weight:500;color:var(--soft);font-size:13px}
+.wz button[aria-pressed=true]{border-color:var(--nav);box-shadow:inset 0 0 0 2px var(--nav)}
+.wz .md{font-size:20px;line-height:1}
+.wzbar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:light-dark(#eef5ff,#16263d);border-radius:14px;padding:6px 12px;margin:0 0 10px;font-weight:800}
+.wzbar button{min-height:40px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:800;font-size:14px}
+.mrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.mrow button{min-height:50px;border-radius:99px;border:0;background:var(--goal);color:#fff;font-weight:800;padding:0 20px;font-size:16px}
+.mrow span{color:var(--soft);font-size:14px}
+</style>
+  <section class="panel navi" id="navi"><p class="empty">「らくな やりかた」を おすと、<br>この もんだいを いちばん かんたんに とく みちを あんない するよ。</p></section>
+  <section class="panel dojo"><h2>🥋 わざ どうじょう</h2><p class="dl" id="dl"></p><div class="wz" id="wz"></div></section>
+</div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const p2=n=>String(n).padStart(2,'0');
+const T=n=>Math.floor(n/10)*10,O=n=>n%10;
+
+/* ---- やりかた（a×b）: {name,why,steps:[[しき,こたえ,せつめい]],cost} ---- */
+const M=[];
+const add=(fn)=>M.push(fn);
+// 1を かける
+add((a,b)=>b==1?{n:'1を かける',w:`1を かけても かずは かわらないよ。`,c:0,s:[[`${a} × 1`,a]]}:null);
+// 10・100
+add((a,b)=>b==10||b==100?{n:`${b}を かける`,w:`${b}を かけるときは、うしろに 0を ${b==10?1:2}こ つけるだけ！`,c:1,s:[[`${a} の うしろに 0を ${b==10?1:2}こ`,a*b]]}:null);
+// 九九
+add((a,b)=>a<=9&&b<=9?{n:'九九',w:'1けた どうしは 九九で こたえよう。',c:1,s:[[`${a} × ${b}`,a*b,`${a}のだん`]]}:null);
+// 0を とって 九九
+add((a,b)=>{const za=a%10==0&&a<100,zb=b%10==0&&b<100;if(!za&&!zb)return null;const a1=za?a/10:a,b1=zb?b/10:b,z=(za?1:0)+(zb?1:0);if(a1>9||b1>9)return null;
+  return{n:'0を とって 九九',w:`0を いったん かくして、${a1}×${b1} の 九九に しよう。さいごに 0を ${z}こ もどすよ。`,c:2,s:[[`${a1} × ${b1}`,a1*b1,'0を かくした 九九'],[`${a1*b1} の うしろに 0を ${z}こ`,a*b]]}});
+// 11を かける
+add((a,b)=>{if(b!=11||a<10||a>99)return null;const x=Math.floor(a/10),y=a%10,s=x+y;
+  return s<10?{n:'11の わざ',w:`2けた × 11 は、2つの すうじの あいだに、たした かずを はさむだけ！`,c:2,s:[[`${x} + ${y}`,s,'あいだに はさむ かず'],[`${x} と ${y} の あいだに ${s}`,a*b]]}
+   :{n:'11の わざ（くりあがり）',w:`あいだに はさむ かずが 10を こえたら、1を 十のくらいに くりあげるよ。`,c:3,s:[[`${x} + ${y}`,s,'10を こえた！'],[`${x}＋1 と ${s-10} と ${y} を ならべる`,a*b]]}});
+// 5・25・50
+add((a,b)=>{if(b!=5||a<10)return null;return a%2==0?{n:'5の わざ',w:'5は 10の はんぶん。さきに はんぶんに して から 10ばい しよう。',c:2,s:[[`${a} の はんぶん`,a/2],[`${a/2} × 10`,a*b]]}
+  :{n:'5の わざ',w:'5は 10の はんぶん。10ばい して から はんぶんに しよう。',c:2.5,s:[[`${a} × 10`,a*10],[`${a*10} の はんぶん`,a*b]]}});
+add((a,b)=>{if(b!=25||a==25)return null;return a%4==0?{n:'25の わざ',w:'25が 4こで 100。だから 4こずつ まとめよう。',c:2,s:[[`${a} ÷ 4`,a/4,`${a}の なかに 4が いくつ？`],[`${a/4} × 100`,a*b]]}
+  :{n:'25の わざ',w:'25は 100の 4ぶんの1。100ばい して、はんぶんの はんぶん に しよう。',c:3.5,s:[[`${a} × 100`,a*100],[`${a*100} の はんぶん`,a*50],[`${a*50} の はんぶん`,a*b]]}});
+add((a,b)=>{if(b!=50||a<10||a==50)return null;return a%2==0?{n:'50の わざ',w:'50は 100の はんぶん。',c:2,s:[[`${a} の はんぶん`,a/2],[`${a/2} × 100`,a*b]]}
+  :{n:'50の わざ',w:'50は 100の はんぶん。100ばい して はんぶん に しよう。',c:2.5,s:[[`${a} × 100`,a*100],[`${a*100} の はんぶん`,a*b]]}});
+// たして10（十のくらいが おなじ）
+add((a,b)=>{if(a<10||b<10||a>99||b>99)return null;const t=Math.floor(a/10),y=a%10,z=b%10;if(Math.floor(b/10)!=t||y+z!=10)return null;const u=t*(t+1),v=y*z;
+  return{n:y==5?'5の 2じょうの わざ':'たして10の わざ',w:`十のくらいが おなじ（${t}）で、一のくらいを たすと 10（${y}+${z}）。この ときは 2つを ならべるだけ！`,c:2.5,s:[[`${t} × ${t+1}`,u,'十のくらい ×（十のくらい＋1）'],[`${y} × ${z}`,p2(v),'一のくらい どうし（2けたで かく）'],[`${u} と ${p2(v)} を ならべる`,a*b]]}});
+// 100に ちかい どうし
+add((a,b)=>{if(a<88||b<88||a>99||b>99)return null;const d1=100-a,d2=100-b,v=d1*d2;if(v>=100)return null;
+  return{n:'100に ちかい わざ',w:`${a}は 100より ${d1}、${b}は 100より ${d2} ちいさい。この 「たりない かず」を つかうよ。`,c:2.5,s:[[`${a} − ${d2}`,a-d2,`${a}から ${b}の たりない かず（${d2}）を ひく`],[`${d1} × ${d2}`,p2(v),'たりない かず どうし（2けたで かく）'],[`${a-d2} と ${p2(v)} を ならべる`,a*b]]}});
+// じゅういくつ どうし
+add((a,b)=>{if(a<11||a>19||b<11||b>19)return null;const u=a+b-10,v=(a-10)*(b-10);
+  return{n:'じゅういくつ どうし',w:`11〜19 どうしは、かたほうに もう かたほうの 一のくらいを たすのが コツ。`,c:3.5,s:[[`${a} + ${b-10}`,u,`${b}の 一のくらいを たす`],[`${u} × 10`,u*10],[`${a-10} × ${b-10}`,v,'一のくらい どうし'],[`${u*10} + ${v}`,a*b]]}});
+// はんぶんと 2ばい（〇5 × ぐうすう）
+add((a,b)=>{if(a%2||b%10!=5||b<15||b>95)return null;const h=a/2,d=b*2;if(h>9||d>=100)return null;
+  return{n:'はんぶんと 2ばい',w:`${b}を 2ばいすると ${d} で きりが いい！ その かわり ${a}を はんぶんに しよう。`,c:3,s:[[`${a} の はんぶん`,h],[`${b} の 2ばい`,d],[`${h} × ${d}`,a*b,`${h}×${d/10} の 九九に 0を つける`]]}});
+// まんなかの かず（2じょう ひく）
+add((a,b)=>{if(a>=b||(a+b)%2)return null;const m=(a+b)/2,d=(b-a)/2;if(m%10||m>90||d>9||d<1)return null;
+  return{n:'まんなかの わざ',w:`${a}と ${b}の まんなかは ${m}。${m}×${m}から、ずれ（${d}）の ${d}×${d}を ひけば いいよ。`,c:3.5,s:[[`${m} × ${m}`,m*m,'まんなか どうし'],[`${d} × ${d}`,d*d,'ずれ どうし'],[`${m*m} − ${d*d}`,a*b]]}});
+// きりの いい かずから（19×7＝20×7−7）
+add((a,b)=>{if(a<10||a>99||b>9)return null;const o=a%10;let r,d;if(o==8||o==9){r=T(a)+10;d=r-a}else if(o==1||o==2){r=T(a);d=a-r}else return null;if(r<10||r>=100)return null;
+  const rb=r*b,db=d*b,up=r>a;return{n:'きりの いい かずから',w:`${a}は ${r}に ちかいね。さきに ${r}で かけて、${up?'かけすぎた ぶんを ひこう':'たりない ぶんを たそう'}。`,c:3,s:[[`${r} × ${b}`,rb,`${r/10}×${b} に 0を つける`],[`${d} × ${b}`,db,up?'かけすぎた ぶん':'たりない ぶん'],[`${rb} ${up?'−':'+'} ${db}`,a*b]]}});
+add((a,b)=>{if(a<10||a>99||b<10||b>99)return null;const o=a%10;let r,d;if(o==9){r=T(a)+10;d=1}else if(o==1){r=T(a);d=-1}else return null;if(r>90||b%10==0)return null;
+  const k=r/10,rb=r*b,up=d>0;return{n:'きりの いい かずから',w:`${a}は ${r}に ちかいね。${r}×${b} を だして、${b}を 1こ ${up?'ひこう':'たそう'}。`,c:5,s:[[`${b} × ${k}`,b*k,`${T(b)}×${k}＋${b%10}×${k}`],[`${b*k} × 10`,rb,`${r}×${b}`],[`${rb} ${up?'−':'+'} ${b}`,a*b]]}});
+// 2けた × 1けた
+add((a,b)=>{if(a<10||a>99||b>9||a%10==0)return null;const t=T(a),o=O(a);
+  return{n:'わけて かける',w:`${a}を ${t}と ${o}に わけて、べつべつに かけてから たそう。`,c:4,s:[[`${t} × ${b}`,t*b,`${t/10}×${b} に 0を つける`],[`${o} × ${b}`,o*b,'九九'],[`${t*b} + ${o*b}`,a*b]]}});
+// 〇0 × 2けた
+add((a,b)=>{if(a%10||a<20||a>90||b<11||b>99||b%10==0)return null;const k=a/10,t=T(b),o=O(b);
+  return{n:'0を とって わけて かける',w:`${a}の 0を いったん かくして ${b}×${k} を けいさん。さいごに 0を つけるよ。`,c:5,s:[[`${t} × ${k}`,t*k],[`${o} × ${k}`,o*k],[`${t*k} + ${o*k}`,b*k,`${b}×${k}`],[`${b*k} の うしろに 0`,a*b]]}});
+// 2けた × 2けた（4つに わける）
+add((a,b)=>{if(a<11||a>99||b<11||b>99)return null;const t1=T(a),o1=O(a),t2=T(b),o2=O(b);const parts=[[t1,t2],[t1,o2],[o1,t2],[o1,o2]].filter(([x,y])=>x&&y);if(parts.length<3)return null;
+  const vals=parts.map(([x,y])=>x*y);const st=parts.map(([x,y],i)=>[`${x} × ${y}`,vals[i],x>=10&&y>=10?`${x/10}×${y/10} に 0を 2こ`:x>=10||y>=10?`九九に 0を 1こ`:'九九']);
+  st.push([vals.join(' + '),a*b,'ぜんぶ たす']);return{n:'4つに わけて かける',w:`${a}＝${t1}＋${o1}、${b}＝${t2}＋${o2} に わけて、しかくを 4つに わける ように かけて たそう。`,c:7,s:st}});
+// ---- インド式 ----
+// 一のくらいが おなじ・十のくらいを たすと 10（37×77）
+add((a,b)=>{if(a<10||b<10||a>99||b>99)return null;const x=Math.floor(a/10),y=a%10,x2=Math.floor(b/10);if(b%10!=y||x+x2!=10||x==x2)return null;const u=x*x2+y,v=y*y;
+  return{n:'一のくらいが おなじ わざ',w:`一のくらいが おなじ（${y}）で、十のくらいを たすと 10（${x}+${x2}）。「十のくらい どうし ＋ 一のくらい」と「一のくらい × 一のくらい」を ならべる！`,c:2.5,s:[[`${x} × ${x2} + ${y}`,u,'十のくらい どうしに 一のくらいを たす'],[`${y} × ${y}`,p2(v),'一のくらい どうし（2けたで かく）'],[`${u} と ${p2(v)} を ならべる`,a*b]]}});
+// 一のくらいが 5 どうし（35×75）
+add((a,b)=>{if(a%10!=5||b%10!=5||a==b||a<15||b<15)return null;const t1=Math.floor(a/10),t2=Math.floor(b/10);if((t1+t2)%2)return null;const m=(t1+t2)/2,u=t1*t2+m;
+  return{n:'5 どうしの わざ',w:`一のくらいが どちらも 5。十のくらいを たすと ${t1+t2}（ぐうすう）なので、さいごは かならず 25 に なるよ。`,c:3,s:[[`${t1} × ${t2} + ${m}`,u,`十のくらい どうし ＋ ${t1}と${t2}の まんなか`],[`${u} と 25 を ならべる`,a*b]]}});
+// 十のくらいが おなじ（23×28）
+add((a,b)=>{if(a<20||b<20||a>99||b>99)return null;const t=Math.floor(a/10);if(Math.floor(b/10)!=t||a==b&&a%10==0)return null;const y=a%10,z=b%10;if(!y||!z)return null;const u=a+z,w=u*t*10,v=y*z;
+  return{n:'十のくらいが おなじ わざ',w:`十のくらいが どちらも ${t}。${a}に ${b}の 一のくらい（${z}）を たして ${t*10}ばい、さいごに 一のくらい どうしを たすよ。`,c:t<=5?4.5:5.5,s:[[`${a} + ${z}`,u,`${b}の 一のくらいを たす`],[`${u} × ${t*10}`,w,`${u}×${t} に 0を つける`],[`${y} × ${z}`,v,'一のくらい どうし'],[`${w} + ${v}`,a*b]]}});
+// 50に ちかい どうし（47×46, 53×54）
+add((a,b)=>{if(a<41||a>59||b<41||b>59||a==50||b==50)return null;const da=a-50,db=b-50;if(Math.sign(da)!=Math.sign(db))return null;const up=da>0,u=a+db,w=u*50,v=da*db;
+  return{n:'50に ちかい わざ',w:`${a}も ${b}も 50に ちかい。50を きじゅんに して、${up?'おおい':'たりない'} ぶんを つかうよ。`,c:3.5,s:[[up?`${a} + ${db}`:`${a} − ${-db}`,u,up?`${b}の 50より おおい ぶんを たす`:`${b}の 50より たりない ぶんを ひく`],[`${u} × 50`,w,`${u}×100 の はんぶん`],[up?`${da} × ${db}`:`${-da} × ${-db}`,v,up?'おおい ぶん どうし':'たりない ぶん どうし'],[`${w} + ${v}`,a*b]]}});
+// たすきがけ（どんな 2けた×2けたでも）
+add((a,b)=>{if(a<11||a>99||b<11||b>99)return null;const t1=Math.floor(a/10),o1=a%10,t2=Math.floor(b/10),o2=b%10;const v1=o1*o2,c1=Math.floor(v1/10),v2=t1*o2+o1*t2+c1,c2=Math.floor(v2/10),v3=t1*t2+c2;
+  return{n:'たすきがけ',w:`インド式の きほん。一のくらい → たすきがけ（ななめに かけて たす）→ 十のくらい の じゅんに 1けたずつ きめていくよ。`,c:6,s:[[`${o1} × ${o2}`,v1,`一のくらいは ${v1%10}${c1?`、${c1}を くりあげ`:''}`],[`${t1}×${o2} + ${o1}×${t2} + ${c1}`,v2,`ななめに かけて たす → 十のくらいは ${v2%10}${c2?`、${c2}を くりあげ`:''}`],[`${t1} × ${t2} + ${c2}`,v3,'十のくらい どうし ＋ くりあがり'],[`${v3} と ${v2%10} と ${v1%10} を ならべる`,a*b]]}});
+// 100 × 100
+add((a,b)=>a==100&&b==100?{n:'0を つける',w:'100×100は 1の うしろに 0が 4こ。',c:1,s:[['1 の うしろに 0を 4こ',10000]]}:null);
+
+const INDIA=new Set(['たして10の わざ','5の 2じょうの わざ','100に ちかい わざ','じゅういくつ どうし','11の わざ','11の わざ（くりあがり）','一のくらいが おなじ わざ','5 どうしの わざ','十のくらいが おなじ わざ','50に ちかい わざ','たすきがけ']);
+const cost=m=>m.c-(S.ind&&INDIA.has(m.n)?2.5:0);
+const solve=(a,b)=>{const out=[];for(const f of M)for(const [x,y] of a==b?[[a,b]]:[[a,b],[b,a]]){const r=f(x,y);if(r&&!out.some(o=>o.n==r.n)){r.x=x;r.y=y;out.push(r)}}return out.sort((p,q)=>cost(p)-cost(q)||p.c-q.c)};
+
+/* ---- がめん ---- */
+const RANGES=[{n:'九九',a:[2,9],b:[2,9]},{n:'11〜19 どうし',a:[11,19],b:[11,19]},{n:'〜20',a:[2,20],b:[2,20]},{n:'2けた×1けた',a:[11,99],b:[2,9]},{n:'〜50',a:[2,50],b:[2,50]},{n:'〜100',a:[2,100],b:[2,100]}];
+const KEY='kakezan-navi-v1';
+let S={r:5,ind:false,wz:{},chb:{},tot:0};try{const o=JSON.parse(localStorage.getItem(KEY))||{};if(o.r!=null&&o.v!==2){o.r+=2}o.v=2;Object.assign(S,o)}catch(e){}S.wz=S.wz||{};S.chb=S.chb||{};S.tot=S.tot||0;S.v=2;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let A=7,B=8,C='',F='c',sol=null,shown=0;
+const TTS='speechSynthesis' in window;
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);t+=.1})}catch(e){}};
+
+$('#rng').insertAdjacentHTML('beforeend',RANGES.map((r,i)=>`<button data-r="${i}">${r.n}</button>`).join(''));
+$('#rng').insertAdjacentHTML('afterend','<div class="rng" style="margin-top:-4px"><button id="ind" aria-pressed="false">インド式を ゆうせん</button></div>');
+const drawR=()=>{$$('#rng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r==S.r));$('#ind').setAttribute('aria-pressed',S.ind)};
+$('#ind').onclick=()=>{S.ind=!S.ind;save();drawR();if(sol)how(0)};
+const drawP=()=>{$('#bA').textContent=A||'□';$('#bB').textContent=B||'□';$('#bC').textContent=C||'？';
+  for(const [id,f] of [['#bA','a'],['#bB','b'],['#bC','c']])$(id).classList.toggle('sel',F==f);$('#bC').classList.remove('ok')};
+const resetNavi=()=>{sol=null;$('#navi').innerHTML='<p class="empty">「らくな やりかた」を おすと、<br>この もんだいを いちばん かんたんに とく みちを あんない するよ。</p>'};
+const rand=()=>{const r=RANGES[S.r];let a,b,k=0;
+  if(WZ){[a,b]=wzGen(WZ)}else do{a=R(...r.a);b=R(...r.b);k++}while(k<50&&(a==1||b==1||(a<=10&&b<=10&&S.r==5)));
+  A=a;B=b;C='';F='c';tried=false;$('#msg').textContent='';drawP();resetNavi();drawBar()};
+/* ---- わざ どうじょう・チャレンジ ---- */
+const WZL=[['九九','2〜9 どうし'],['0を とって 九九','30×4 など'],['11の わざ','2けた × 11'],['5の わざ','× 5'],['25の わざ','× 25'],['50の わざ','× 50'],['たして10の わざ','34×36 など'],['5の 2じょうの わざ','35×35 など'],['100に ちかい わざ','97×96 など'],['じゅういくつ どうし','13×17 など'],['はんぶんと 2ばい','8×35 など'],['まんなかの わざ','38×42 など'],['きりの いい かずから','19×7 など'],['わけて かける','2けた×1けた'],['0を とって わけて かける','30×24 など'],['一のくらいが おなじ わざ','37×77 など'],['5 どうしの わざ','35×75 など'],['十のくらいが おなじ わざ','23×28 など'],['50に ちかい わざ','47×46 など'],['4つに わけて かける','どんな 2けたでも'],['たすきがけ','どんな 2けたでも']];
+const WG={'九九':()=>[R(2,9),R(2,9)],'0を とって 九九':()=>[R(2,9)*10,R(2,9)],'11の わざ':()=>[R(12,99),11],'5の わざ':()=>[R(11,99),5],'25の わざ':()=>[R(3,40),25],'50の わざ':()=>[R(11,60),50],
+ 'たして10の わざ':()=>{const t=R(1,9),y=R(1,9);return[10*t+y,10*t+10-y]},'5の 2じょうの わざ':()=>{const a=R(1,9)*10+5;return[a,a]},'100に ちかい わざ':()=>[R(88,99),R(90,99)],'じゅういくつ どうし':()=>[R(11,19),R(11,19)],
+ 'はんぶんと 2ばい':()=>[R(1,9)*2,R(1,4)*10+5],'まんなかの わざ':()=>{const m=R(2,9)*10,d=R(1,9);return[m-d,m+d]},'きりの いい かずから':()=>[R(1,9)*10+[1,2,8,9][R(0,3)],R(3,9)],'わけて かける':()=>[R(12,99),R(3,9)],
+ '0を とって わけて かける':()=>[R(2,9)*10,R(12,99)],'一のくらいが おなじ わざ':()=>{let x;do{x=R(1,9)}while(x==5);const y=R(1,9);return[10*x+y,10*(10-x)+y]},'5 どうしの わざ':()=>{const t=R(1,9);let u;do{u=R(1,9)}while(u==t||(t+u)%2);return[10*t+5,10*u+5]},
+ '十のくらいが おなじ わざ':()=>{const t=R(2,9);return[10*t+R(1,9),10*t+R(1,9)]},'50に ちかい わざ':()=>R(0,1)?[R(41,49),R(41,49)]:[R(51,59),R(51,59)],'4つに わけて かける':()=>[R(12,99),R(12,99)],'たすきがけ':()=>[R(12,99),R(12,99)]};
+const has=(a,b,n)=>solve(a,b).some(m=>m.n.startsWith(n));
+const wzGen=n=>{for(let i=0;i<400;i++){let [a,b]=(WG[n]||(()=>[R(2,99),R(2,99)]))();if(a%10==0&&b%10==0&&n!='0を とって 九九')continue;if(a>=1&&b>=1&&a<=100&&b<=100&&has(a,b,n))return R(0,1)&&n!='11の わざ'&&n!='5の わざ'&&n!='25の わざ'&&n!='50の わざ'?[b,a]:[a,b]}return[R(12,99),R(12,99)]};
+const MED=c=>c>=25?'🥇':c>=10?'🥈':c>=3?'🥉':'・';
+const drawDojo=()=>{const got=WZL.filter(([n])=>(S.wz[n]||0)>=3).length;$('#dl').textContent=`わざを えらぶと、その わざで とける もんだいが つづけて でるよ。3もんで 🥉、10もんで 🥈、25もんで 🥇。メダル ${got} / ${WZL.length}`;
+  $('#wz').innerHTML=WZL.map(([n,d])=>`<button data-w="${n}" aria-pressed="${WZ==n}"><span><span class="md">${MED(S.wz[n]||0)}</span> ${n}</span><small>${d}・${S.wz[n]||0}もん</small></button>`).join('');
+  $('#tot').textContent=`これまで ${S.tot}もん せいかい・チャレンジ さいこう ${S.chb[S.r]?S.chb[S.r]+'びょう':'—'}（${RANGES[S.r].n}）`};
+let WZ=null,CH=null,tried=false;
+const drawBar=()=>{const b=$('#wzbar');if(WZ){b.hidden=false;b.innerHTML=`🥋 ${WZ}：${S.wz[WZ]||0}もん ${MED(S.wz[WZ]||0)}<button id="wzx">やめる</button>`}else if(CH){b.hidden=false;b.innerHTML=`⏱ チャレンジ ${CH.i+1} / 10（${RANGES[S.r].n}）<button id="wzx">やめる</button>`}else b.hidden=true;drawDojo()};
+$('#wzbar').addEventListener('click',e=>{if(e.target.id=='wzx'){WZ=null;CH=null;rand()}});
+$('#wz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH=null;WZ=WZ==b.dataset.w?null:b.dataset.w;rand();window.scrollTo({top:0,behavior:'smooth'})});
+$('#chal').onclick=()=>{WZ=null;CH={i:0,t0:Date.now(),pen:0};rand();say('よーい、スタート')};
+const onRight=()=>{if(!tried){S.tot++;if(WZ)S.wz[WZ]=(S.wz[WZ]||0)+1;save()}tried=true;
+  if(CH){CH.i++;if(CH.i>=10){const t=Math.round((Date.now()-CH.t0)/1000)+CH.pen,pb=S.chb[S.r];if(!pb||t<pb){S.chb[S.r]=t;save()}const m=$('#msg');CH=null;drawBar();m.textContent=`チャレンジ クリア！ ${t}びょう`+(!pb||t<pb?'（きろく こうしん！）':`（さいこう ${pb}びょう）`);m.className='msg ok';say(`クリア。${t}びょう`);tone([523,659,784,1047]);return}setTimeout(()=>{if(CH)rand()},700);drawBar();return}
+  if(WZ){drawBar();setTimeout(()=>{if(WZ&&+C===A*B)rand()},1400)}};
+const onWrong=()=>{tried=true;if(CH)CH.pen+=5};
+const press=k=>{
+  if(k=='del'){if(F=='a')A=Math.floor(A/10);else if(F=='b')B=Math.floor(B/10);else C=C.slice(0,-1)}
+  else{if(F=='c'){if(C.length<5)C=(C=='0'?'':C)+k}else{const v=(F=='a'?A:B)*10+ +k,nv=v>100?+k:v;F=='a'?A=nv:B=nv;C='';resetNavi()}}
+  $('#msg').textContent='';$('#msg').className='msg';drawP()};
+const valid=()=>A>=1&&A<=100&&B>=1&&B<=100;
+const check=()=>{const m=$('#msg');if(!valid()){m.textContent='1〜100の かずを いれてね';m.className='msg ng';return}if(C===''){F='c';drawP();m.textContent='こたえを いれてね';m.className='msg ng';return}
+  if(+C===A*B){$('#bC').classList.add('ok');m.textContent=CH?'せいかい！':'せいかい！ らくな やりかたも みてみよう';m.className='msg ok';tone([784,1047,1319]);if(!CH)say('せいかい');onRight()}
+  else{onWrong();m.textContent=CH?'おしい！ +5びょう':'おしい！ 「らくな やりかた」を みてみよう';m.className='msg ng';tone([220]);const p=$('.prob');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}};
+const how=(idx=0)=>{if(!valid()){$('#msg').textContent='1〜100の かずを いれてね';$('#msg').className='msg ng';return}
+  sol=solve(A,B);if(WZ&&idx==0){const k=sol.findIndex(x=>x.n.startsWith(WZ));if(k>0)idx=k}const m=sol[idx];shown=1;drawNavi(idx);say(m.n+'。 '+m.w.replace(/[（）]/g,' '))};
+const drawNavi=idx=>{const m=sol[idx],all=shown>=m.s.length;
+  $('#navi').innerHTML=`<div class="mh"><span class="tag">${idx==0?(S.ind&&INDIA.has(m.n)?'インド式で とく！':'いちばん らく！'):'べつの やりかた'}</span>${INDIA.has(m.n)?'<span class="tag ind">インド式</span>':''}<h2>${m.n}</h2></div>
+  <p class="why">${m.w}</p>
+  <ol class="steps">${m.s.slice(0,shown).map(([e,v,sm],i)=>`<li class="${i==m.s.length-1?'goal':''}"><div class="ex">${e} ＝ <b>${v}</b>${sm?`<small>${sm}</small>`:''}</div></li>`).join('')}</ol>
+  <div class="nbtn">${all?`<button data-n="re">さいしょから</button>`:`<button class="go" data-n="nx">つぎの ステップ</button><button data-n="all">ぜんぶ みる</button>`}</div>
+  ${sol.length>1?`<div class="alt"><h3>ほかの やりかた</h3>${sol.map((s,i)=>i==idx?'':`<button data-alt="${i}">${s.n}${INDIA.has(s.n)?'<span class="tag ind" style="margin-left:8px">インド式</span>':''}<small>${s.s.length}ステップ</small></button>`).join('')}</div>`:''}`;
+  $('#navi').dataset.i=idx;
+  if(all){const last=m.s[m.s.length-1];if(String(last[1])==String(A*B))say(`こたえは ${A*B}`)}};
+$('#navi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sol)return;const idx=+$('#navi').dataset.i;
+  if(b.dataset.n=='nx'){shown++;tone([660+shown*60]);drawNavi(idx)}else if(b.dataset.n=='all'){shown=sol[idx].s.length;drawNavi(idx)}else if(b.dataset.n=='re'){shown=1;drawNavi(idx)}
+  else if(b.dataset.alt){shown=1;drawNavi(+b.dataset.alt);const m=sol[+b.dataset.alt];say(m.n)}});
+
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="del" data-k="del">けす</button><button data-k="0">0</button><button class="del" data-k="next">つぎの □</button>';
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k=='next'){F=F=='a'?'b':F=='b'?'c':'a';drawP();return}press(b.dataset.k)});
+$$('.box').forEach(b=>b.onclick=()=>{F=b.dataset.f;if(F!='c'){if(F=='a')A=0;else B=0;C='';resetNavi()}drawP()});
+$('#rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.r=+b.dataset.r;WZ=null;save();drawR();rand()});
+$('#rand').onclick=rand;$('#chk').onclick=check;$('#how').onclick=()=>how(0);
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key=='Backspace')press('del');else if(e.key=='Enter'){e.preventDefault();check()}});
+window.__solve=solve;
+drawR();rand();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

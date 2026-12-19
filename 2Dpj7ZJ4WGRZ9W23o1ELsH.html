@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="きょうとバス">
+<title>きょうと バスてい クイズ</title>
+<meta name="claude:search" content="きょうと しない の ちずで バスていを さがす クイズ。めいしょ・とおりの こうさてん・ほうがく・とおりの なまえ・となりの とおり・めじるしに ちかい バスてい・60びょう さがしで あそび、みつけた バスていは スタンプちょうに たまる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: きょうとの まちを バスで めぐる たび。とおりの なまえが わかると まちが みえてくる
+   IDEA: ごばんの めの とおりが ひかれた ろせんず。バスていは とおりと とおりの まじわる ところ
+   PICTURE: きたが うえの おおきな ちず、かもがわ、ごしょ、にじょうじょう、めいしょの え、バスていの まる
+   COLOUR and TYPE: きなりの 地、とおりの こん、かもがわの みずいろ、バスの みどり（しバスいろ）／M PLUS Rounded 1c
+   LAYOUT: あそびかた えらび → クイズ（もんだい｜ちず）→ けっか */
+:root{color-scheme:light dark;--bg:light-dark(#f5f1e8,#15130e);--card:light-dark(#fff,#24211a);--ink:light-dark(#232019,#f3eee3);--soft:light-dark(#6c6556,#bcb4a2);--line:light-dark(#e2dac8,#403a2d);--map:#fbf8f0;--road:#4b5563;--bus:#16a34a;--ok:#ffc21f;--ng:#ef4444;--blu:light-dark(#2563eb,#6ea9ff);--grn:light-dark(#15803d,#53c879);--red:light-dark(#dc2626,#ff6a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+ruby{ruby-align:center}ruby rt{font-size:.58em;font-weight:800;color:var(--blu);ruby-align:center}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(3vw,12px) 20px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.15)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== メニュー ===== -->
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{font-size:clamp(30px,5.6vw,46px);flex:1;line-height:1.6}
+.top h1 span{color:var(--bus)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--ok);font-size:22px;line-height:1}
+.lead{font-size:19px;color:var(--soft);margin:0 0 14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.md{background:var(--card);border:3px solid var(--line);border-bottom:7px solid var(--bus);border-radius:20px;padding:14px;text-align:left;display:grid;gap:4px;transition:transform .15s}
+.md:hover{transform:translateY(-3px)}
+.md .ic{font-size:38px;line-height:1.1}
+.md h2{font-size:21px;line-height:1.6}
+.md small{color:var(--soft);font-size:15px;line-height:1.45}
+.md .st{color:var(--ok);font-size:19px;letter-spacing:2px;line-height:1}
+.md .st i{font-style:normal;color:var(--line)}
+.note{margin-top:20px;font-size:14px;color:var(--soft);line-height:1.7}
+</style>
+<section id="home">
+  <header class="top"><h1><ruby>京都<rt>きょうと</rt></ruby> バスてい <span>クイズ</span></h1><span class="pill"><b>★</b><span id="total">0</span></span></header>
+  <p class="lead">きょうとの まちは、とおりが ごばんの めの ように ならんでいるよ。「<ruby>四条<rt>しじょう</rt></ruby><ruby>河原町<rt>かわらまち</rt></ruby>」は、<ruby>四条<rt>しじょう</rt></ruby>どおりと <ruby>河原町<rt>かわらまち</rt></ruby>どおりが まじわる ところ。なまえを ヒントに ちずで さがそう！</p>
+  <div class="modes" id="modes"></div>
+  <h2 class="sh">🚏 バスてい スタンプちょう <small id="stampN"></small></h2><p class="bnote">ちずで みつけた バスていに スタンプが おされるよ。ぜんぶ あつめよう！</p><div class="stamps" id="stamps"></div>
+  <style>.sh{font-size:22px;margin:22px 0 8px}.sh small{font-size:15px;color:var(--soft)}.bnote{color:var(--soft);font-size:15px;margin:0 0 8px}
+  .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.stamps span{min-height:64px;display:grid;place-items:center;align-content:center;border-radius:14px;border:2px dashed var(--line,#ddd);color:var(--soft);font-size:18px;text-align:center;padding:4px}.stamps .on{border-style:solid;border-color:#16a34a;color:inherit;font-size:24px;background:light-dark(#effaf3,#173225)}.stamps small{font-size:13px;line-height:1.25;font-weight:800}
+  .chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.chs button{min-height:58px;border-radius:14px;border:3px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:800;font-size:18px;line-height:1.3;color:inherit}.chs button.ok{border-color:#16a34a;background:light-dark(#e3f7ec,#173225)}.chs button.ng{border-color:#dc2626;opacity:.6}</style>
+  <p class="note">おうちのかたへ：きょうと しバスの おもな バスてい 37か所を のせています。ちずは とおりの ならびと だいたいの いちを あらわした「ろせんず」で、じっさいの きょりや かたちとは すこし ちがいます。はるか にしの あらしやま などは のせていません。</p>
+</section>
+
+<!-- ===== クイズ ===== -->
+<style>
+#play:not([hidden]){display:flex;flex-direction:column;height:calc(100vh - 32px);height:calc(100dvh - 32px)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex:none;flex-wrap:wrap}
+.bar h2{font-size:19px;flex:1}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.icon[aria-pressed=true]{background:var(--bus);border-color:var(--bus);color:#fff}
+.cnt{font-weight:800;color:var(--soft);white-space:nowrap}
+.lay{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+@media (orientation:landscape) and (min-width:800px){.lay{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.5fr)}}
+.ask{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex:none;overflow:auto}
+.q1{font-size:16px;color:var(--soft);font-weight:800}
+.stop{font-size:clamp(30px,5.4vw,50px);font-weight:800;line-height:1.85;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.stop rt{font-size:.5em}
+.hint{font-size:17px;line-height:1.6;background:light-dark(#eef7f0,#16281b);border-radius:12px;padding:8px 12px}
+.hint rt{font-size:.6em}
+.msg{font-size:19px;font-weight:800;min-height:28px;line-height:1.7}
+.msg.ok{color:var(--grn)}.msg.ng{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{min-height:48px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800;padding:0 16px}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px;margin:4px auto 0}
+.dirs button{min-height:64px;border-radius:16px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:20px;line-height:1.2}
+.dirs button small{display:block;font-size:13px;color:var(--soft)}
+.dirs .c{border:0;background:none;font-size:30px;cursor:default}
+.dirs button.ok{border-color:var(--grn);background:light-dark(#e3f6e8,#1f3a27)}
+.dirs button.ng{opacity:.35}
+.mapbox{flex:1;min-height:280px;position:relative;background:var(--map);border-radius:22px;overflow:hidden;border:3px solid var(--line)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.st-dot{fill:#fff;stroke:var(--bus);stroke-width:3.5}
+.st-dot.ok{fill:var(--ok);stroke:#b07d00}
+.st-dot.ng{fill:var(--ng);stroke:#991b1b}
+.st-dot.hl{fill:#7dd3fc;stroke:#0369a1;animation:blink .6s 4}
+.st-dot.a{fill:#2563eb;stroke:#1e3a8a}
+.st-dot.b{fill:#f97316;stroke:#9a3412}
+@keyframes blink{50%{fill:#fff}}
+.rd{stroke:#9aa1ab;stroke-width:5;stroke-linecap:round}
+.rlab{font-weight:800;fill:#3f4652;font-size:15px;paint-order:stroke;stroke:#fbf8f0;stroke-width:4px}
+.rlab.y{font-size:10px;fill:#2563eb}
+.slab{font-weight:800;fill:#14532d;font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:3.5px;pointer-events:none}
+.lm{pointer-events:none}
+.zoomb{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}
+.zoomb button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:22px}
+</style>
+<section id="play" hidden>
+  <div class="bar"><button class="icon" id="back">← もどる</button><h2 id="pt"></h2><button class="icon" id="names" aria-pressed="true">とおりの なまえ</button><span class="cnt" id="pc"></span></div>
+  <div class="lay">
+    <div class="ask" id="ask"></div>
+    <div class="mapbox"><svg id="map" viewBox="0 0 800 980" role="img" aria-label="きょうとの ろせんず"><g id="base"></g><g id="roadlab"></g><g id="fx"></g><g id="stops"></g><g id="slabs"></g></svg>
+      <div class="zoomb"><button id="zin" aria-label="おおきく">＋</button><button id="zout" aria-label="ちいさく">−</button><button id="zall" aria-label="ぜんたい" style="font-size:15px;width:auto;padding:0 10px">ぜんぶ</button></div></div>
+  </div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:16px}
+.big{font-size:clamp(60px,15vw,100px);letter-spacing:8px;line-height:1.1;color:var(--line)}
+.big i{font-style:normal;color:var(--ok);display:inline-block;animation:pop .5s backwards}
+.big i:nth-child(2){animation-delay:.25s}.big i:nth-child(3){animation-delay:.5s}
+#done h2{font-size:clamp(30px,6vw,44px);margin:6px 0}
+#done p{font-size:19px;margin:6px 0 18px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:19px}
+.acts .main{background:var(--bus);border-color:var(--bus);color:#fff}
+</style>
+<section id="done" hidden>
+  <div class="big" id="big"></div>
+  <h2 id="dt"></h2>
+  <p id="dp"></p>
+  <div class="acts"><button class="main" id="again">もういちど</button><button id="toHome">あそびかた えらびへ</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ちずの まど：けいど 135.712〜135.800、いど 35.064〜34.976 */
+const X=lon=>(lon-135.712)*9090,Y=lat=>(35.064-lat)*9090*1.22;
+/* とおり */
+const NS=[['西大路','にしおおじ',135.7320],['千本','せんぼん',135.7425],['大宮','おおみや',135.7488],['堀川','ほりかわ',135.7520],['烏丸','からすま',135.7597],['河原町','かわらまち',135.7690],['東大路','ひがしおおじ',135.7783]];
+const EW=[['北大路','きたおおじ',35.0415],['今出川','いまでがわ',35.0295],['丸太町','まるたまち',35.0175],['御池','おいけ',35.0105],['三条','さんじょう',35.0088],['四条','しじょう',35.0035],['五条','ごじょう',34.9955],['七条','しちじょう',34.9890],['九条','くじょう',34.9810]];
+const RD=Object.fromEntries([...NS,...EW].map(r=>[r[0],r[1]]));
+/* バスてい：[よみがな つき なまえ, けいど, いど, レベル(1=めいしょ 2=こうさてん), ヒント] */
+const k=(t,y)=>[t,y];
+const ST=[
+ [[k('京都駅','きょうとえき'),k('前','まえ')],135.7590,34.9870,1,'🚉 しんかんせんも とまる きょうとの げんかん。ちずの みなみの ほう'],
+ [[k('四条','しじょう'),k('河原町','かわらまち')],135.7690,35.0035,2,'x:四条,河原町'],
+ [[k('四条','しじょう'),k('烏丸','からすま')],135.7597,35.0037,2,'x:四条,烏丸'],
+ [[k('河原町','かわらまち'),k('三条','さんじょう')],135.7690,35.0088,2,'x:三条,河原町'],
+ [[k('四条','しじょう'),k('大宮','おおみや')],135.7488,35.0035,2,'x:四条,大宮'],
+ [[k('西大路','にしおおじ'),k('四条','しじょう')],135.7320,35.0035,2,'x:四条,西大路'],
+ [[k('堀川','ほりかわ'),k('丸太町','まるたまち')],135.7520,35.0175,2,'x:丸太町,堀川'],
+ [[k('烏丸','からすま'),k('今出川','いまでがわ')],135.7597,35.0295,2,'x:今出川,烏丸'],
+ [[k('河原町','かわらまち'),k('今出川','いまでがわ')],135.7690,35.0295,2,'x:今出川,河原町'],
+ [[k('千本','せんぼん'),k('今出川','いまでがわ')],135.7425,35.0295,2,'x:今出川,千本'],
+ [[k('烏丸','からすま'),k('御池','おいけ')],135.7597,35.0105,2,'x:御池,烏丸'],
+ [[k('京都','きょうと'),k('市役所','しやくしょ'),k('前','まえ')],135.7690,35.0105,2,'x:御池,河原町;🏢 しやくしょは ごいけどおりと かわらまちどおりの かど'],
+ [[k('七条','しちじょう'),k('河原町','かわらまち')],135.7690,34.9893,2,'x:七条,河原町'],
+ [[k('祇園','ぎおん')],135.7783,35.0035,1,'⛩️ やさかじんじゃの まえ。しじょうどおりの ひがしの はし'],
+ [[k('知恩院','ちおんいん'),k('前','まえ')],135.7783,35.0065,1,'🛕 ちおんいん。ぎおんの すこし きた'],
+ [[k('東山','ひがしやま'),k('安井','やすい')],135.7783,35.0005,1,'ひがしおおじどおり。ぎおんの すこし みなみ'],
+ [[k('清水道','きよみずみち')],135.7783,34.9975,1,'🏯 きよみずでらへ のぼる みちの いりぐち'],
+ [[k('五条坂','ごじょうざか')],135.7783,34.9955,1,'ごじょうどおりと ひがしおおじどおりの かど。きよみずでらへの さか'],
+ [[k('博物館','はくぶつかん'),k('三十三間堂','さんじゅうさんげんどう'),k('前','まえ')],135.7735,34.9890,1,'🏛️ しちじょうどおり。かもがわの ひがし'],
+ [[k('百万遍','ひゃくまんべん')],135.7783,35.0295,1,'いまでがわどおりと ひがしおおじどおりの かど。きょうとだいがくの ちかく'],
+ [[k('出町柳','でまちやなぎ'),k('駅','えき'),k('前','まえ')],135.7728,35.0303,1,'🚃 かもがわと たかのがわが あわさる ところ'],
+ [[k('銀閣寺','ぎんかくじ'),k('道','みち')],135.7920,35.0270,1,'🏯 ぎんかくじ。いまでがわどおりを ひがしへ ずっと いった ところ'],
+ [[k('南禅寺','なんぜんじ'),'・',k('永観堂','えいかんどう'),k('道','みち')],135.7915,35.0130,1,'🛕 やまの ふもと。へいあんじんぐうの ひがし'],
+ [[k('岡崎公園','おかざきこうえん'),' ',k('美術館','びじゅつかん'),'・',k('平安神宮','へいあんじんぐう'),k('前','まえ')],135.7825,35.0135,1,'⛩️ おおきな とりいの ある へいあんじんぐう'],
+ [[k('二条城','にじょうじょう'),k('前','まえ')],135.7520,35.0120,1,'🏯 にじょうじょうの ひがしがわ。ほりかわどおり'],
+ [[k('二条駅','にじょうえき'),k('前','まえ')],135.7420,35.0110,1,'🚃 にじょうじょうの にし'],
+ [[k('西本願寺','にしほんがんじ'),k('前','まえ')],135.7520,34.9920,1,'🛕 ほりかわどおり。きょうとえきの きたにし'],
+ [[k('東寺','とうじ'),k('東門','ひがしもん'),k('前','まえ')],135.7488,34.9810,1,'🗼 ごじゅうのとう。くじょうどおり'],
+ [[k('梅小路公園','うめこうじこうえん'),'・',k('京都','きょうと'),k('鉄道','てつどう'),k('博物館','はくぶつかん'),k('前','まえ')],135.7430,34.9870,1,'🚂 てつどうはくぶつかん。きょうとえきの にし'],
+ [[k('金閣寺','きんかくじ'),k('道','みち')],135.7320,35.0365,1,'🏯 きんかくじ。にしおおじどおりの きたの ほう'],
+ [[k('北野天満宮','きたのてんまんぐう'),k('前','まえ')],135.7355,35.0290,1,'⛩️ がくもんの かみさま。いまでがわどおりの にしの ほう'],
+ [[k('竜安寺','りょうあんじ'),k('前','まえ')],135.7195,35.0330,1,'🪨 いしの にわ。きんかくじの にし'],
+ [[k('北大路','きたおおじ'),'バスターミナル'],135.7597,35.0415,1,'🚌 きたおおじどおりと からすまどおりの かど。バスが たくさん あつまる'],
+ [[k('下鴨神社','しもがもじんじゃ'),k('前','まえ')],135.7725,35.0380,1,'⛩️ かもがわと たかのがわの あいだの もり'],
+ [[k('植物園','しょくぶつえん'),k('前','まえ')],135.7640,35.0490,1,'🌷 かもがわの ちかく。きたおおじどおりより きた'],
+ [[k('上賀茂神社','かみがもじんじゃ'),k('前','まえ')],135.7525,35.0590,1,'⛩️ ちずの いちばん きた'],
+].map(([p,lon,lat,lv,h],i)=>({i,p,x:X(lon),y:Y(lat),lv,h,kj:p.map(t=>typeof t=='string'?t:t[0]).join(''),yomi:p.map(t=>typeof t=='string'?(t=='バスターミナル'?'バスターミナル':t):t[1]).join('')}));
+const rb=p=>p.map(t=>typeof t=='string'?t:`<ruby>${t[0]}<rt>${t[1]}</rt></ruby>`).join('');
+const rr=n=>`<ruby>${n}<rt>${RD[n]}</rt></ruby>どおり`;
+const hintHTML=s=>s.h.split(';').map(h=>h.startsWith('x:')?(()=>{const [a,b]=h.slice(2).split(',');return `${rr(a)}と ${rr(b)}が まじわる ところ`})():h).join('<br>');
+/* めじるし */
+const LM=[['🏯',135.7292,35.0394,'きんかくじ'],['🏯',135.7983,35.0270,'ぎんかくじ'],['🏯',135.7850,34.9949,'きよみずでら'],['⛩️',135.7800,35.0045,'やさかじんじゃ'],['⛩️',135.7350,35.0313,'きたのてんまんぐう'],['⛩️',135.7727,35.0395,'しもがもじんじゃ'],['⛩️',135.7525,35.0612,'かみがもじんじゃ'],['⛩️',135.7824,35.0160,'へいあんじんぐう'],['🗼',135.7470,34.9800,'とうじ'],['🚂',135.7420,34.9882,'てつどうはくぶつかん'],['🚉',135.7590,34.9855,'きょうとえき']];
+const KEY='kyoto-bus-v1';
+let S={best:{},names:true};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));V=vs.find(v=>/Kyoko|O-ren|Google/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);t+=.1})}catch(e){}};
+
+/* ---- ちずを かく ---- */
+const pl=pts=>pts.map(([lo,la])=>`${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join(' ');
+const drawBase=()=>{
+  const kamo=[[135.756,35.064],[135.7625,35.045],[135.7705,35.033],[135.7722,35.028],[135.7718,35.012],[135.7715,35.003],[135.7700,34.995],[135.7690,34.989],[135.7660,34.976]];
+  const takano=[[135.7722,35.029],[135.7790,35.040],[135.7870,35.056],[135.7900,35.064]];
+  let h=`<rect x="0" y="0" width="800" height="980" fill="#fbf8f0"/>`;
+  h+=`<path d="M${X(135.786)},0 Q${X(135.786)},${Y(35.03)} ${X(135.792)},${Y(35.00)} T${X(135.790)},980 L800,980 L800,0Z" fill="#dcebd2" opacity=".7"/><text x="${X(135.796)}" y="${Y(34.985)}" font-size="13" fill="#4d7c3a" font-weight="800" text-anchor="middle">ひがしやま</text>`;
+  h+=`<rect x="${X(135.7597)}" y="${Y(35.0290)}" width="${X(135.7665)-X(135.7597)}" height="${Y(35.0180)-Y(35.0290)}" fill="#e3efd8" stroke="#9cbf86"/><text x="${(X(135.7597)+X(135.7665))/2}" y="${(Y(35.029)+Y(35.018))/2}" font-size="13" fill="#4d7c3a" font-weight="800" text-anchor="middle" dominant-baseline="middle">ごしょ</text>`;
+  h+=`<rect x="${X(135.7455)}" y="${Y(35.0160)}" width="${X(135.7515)-X(135.7455)}" height="${Y(35.0118)-Y(35.0160)}" fill="#efe3c8" stroke="#b9975b"/>`;
+  h+=`<rect x="${X(135.7555)}" y="${Y(34.9866)}" width="${X(135.7625)-X(135.7555)}" height="${Y(34.9850)-Y(34.9866)}" fill="#d1d5db" stroke="#6b7280"/>`;
+  h+=`<polyline points="${pl(kamo)}" fill="none" stroke="#7cc4ea" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pl(takano)}" fill="none" stroke="#7cc4ea" stroke-width="9" stroke-linecap="round"/>`;
+  h+=`<text x="${X(135.7735)}" y="${Y(34.981)}" font-size="13" fill="#0369a1" font-weight="800" transform="rotate(80 ${X(135.7735)} ${Y(34.981)})">かもがわ</text>`;
+  NS.forEach(([n,y,lon])=>h+=`<line class="rd" x1="${X(lon)}" y1="${Y(35.050)}" x2="${X(lon)}" y2="${Y(34.977)}"/>`);
+  EW.forEach(([n,y,lat])=>h+=`<line class="rd" x1="${X(135.716)}" y1="${Y(lat)}" x2="${X(135.786)}" y2="${Y(lat)}"/>`);
+  LM.forEach(([e,lo,la])=>h+=`<text class="lm" x="${X(lo)}" y="${Y(la)}" font-size="22" text-anchor="middle" dominant-baseline="central">${e}</text>`);
+  h+=`<g transform="translate(60,70)"><circle r="30" fill="#fff" stroke="#9aa1ab" stroke-width="2"/><path d="M0,-24 L8,0 L0,-5 L-8,0Z" fill="#dc2626"/><path d="M0,24 L8,0 L0,5 L-8,0Z" fill="#9aa1ab"/><text y="-36" text-anchor="middle" font-size="15" font-weight="800" fill="#dc2626">きた</text><text y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#6b7280">みなみ</text><text x="-40" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#6b7280">にし</text><text x="44" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#6b7280">ひがし</text></g>`;
+  $('#base').innerHTML=h;
+  $('#roadlab').innerHTML=NS.map(([n,y,lon])=>{const o=n=='大宮'?-30:0,ax=n=='大宮'?'end':n=='堀川'?'start':'middle',dx=n=='大宮'?6:n=='堀川'?-6:0;return `<text class="rlab" x="${X(lon)+dx}" y="${Y(35.050)-22+o}" text-anchor="${ax}">${n}</text><text class="rlab y" x="${X(lon)+dx}" y="${Y(35.050)-8+o}" text-anchor="${ax}">${y}</text>`}).join('')+
+    EW.map(([n,y,lat],i)=>`<text class="rlab" x="${X(135.716)+2}" y="${Y(lat)-(n=='三条'?-14:6)}">${n}</text><text class="rlab y" x="${X(135.716)+2+n.length*15+4}" y="${Y(lat)-(n=='三条'?-14:6)}">${y}</text>`).join('');
+  $('#stops').innerHTML=ST.map(s=>`<circle class="st-dot" id="s${s.i}" data-i="${s.i}" cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="9"/>`).join('');
+};
+let VB=[0,0,800,980];
+const setVB=v=>{VB=v;$('#map').setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '))};
+const zoom=(f,cx,cy)=>{const [x,y,w,h]=VB;cx??=x+w/2;cy??=y+h/2;const nw=Math.min(800,Math.max(160,w*f)),nh=nw*980/800;setVB([cx-(cx-x)*nw/w,cy-(cy-y)*nh/h,nw,nh])};
+$('#zin').onclick=()=>zoom(.7);$('#zout').onclick=()=>zoom(1.4);$('#zall').onclick=()=>setVB([0,0,800,980]);
+const svgPt=e=>{const m=$('#map'),pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(m.getScreenCTM().inverse())};
+let drag=null;
+$('#map').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:VB.slice(),moved:false};try{$('#map').setPointerCapture(e.pointerId)}catch(_){}});
+$('#map').addEventListener('pointermove',e=>{if(!drag)return;const r=$('#map').getBoundingClientRect(),sc=Math.max(drag.vb[2]/r.width,drag.vb[3]/r.height);if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>10)drag.moved=true;if(drag.moved)setVB([drag.vb[0]-(e.clientX-drag.x)*sc,drag.vb[1]-(e.clientY-drag.y)*sc,drag.vb[2],drag.vb[3]])});
+$('#map').addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const p=svgPt(e),r=$('#map').getBoundingClientRect(),tol=Math.max(16,26*VB[2]/r.width);let best=null,bd=1e9;for(const s of ST){const dd=Math.hypot(s.x-p.x,s.y-p.y);if(dd<bd){bd=dd;best=s}}if(best&&bd<=tol)tapStop(best)});
+const labels=()=>{$('#roadlab').style.display=S.names?'':'none';$('#names').setAttribute('aria-pressed',S.names)};
+$('#names').onclick=()=>{S.names=!S.names;save();labels()};
+const showLabel=(s,cls='')=>{$('#slabs').insertAdjacentHTML('beforeend',`<text class="slab" x="${s.x+12}" y="${s.y-12}">${s.kj}</text>`)};
+
+/* ---- あそびかた ---- */
+const MODES=[
+ {id:'m1',ic:'⛩️',n:'めいしょの バスてい',d:'おてらや じんじゃ、えきの ちかくの バスていを さがそう',pool:()=>ST.filter(s=>s.lv==1),type:'find'},
+ {id:'m2',ic:'✚',n:'とおりの こうさてん',d:'「しじょう からすま」は どこ？ とおりの なまえを ヒントに さがそう',pool:()=>ST.filter(s=>s.lv==2),type:'find'},
+ {id:'m3',ic:'🧭',n:'どっちの ほうがく？',d:'バスていから バスていへ。きた・みなみ・ひがし・にし の どっち？',type:'dir'},
+ {id:'m4',ic:'🚌',n:'ぜんぶ ミックス（ヒント なし）',d:'とおりの なまえも かくれて むずかしい！',pool:()=>ST,type:'find',hard:1},
+ {id:'m5',ic:'🔤',n:'とおりの なまえ',d:'「烏丸」は なんて よむ？ かんじと よみを むすぼう',type:'choice',gen:()=>mkRoad()},
+ {id:'m6',ic:'↔️',n:'となりの とおり',d:'からすまどおりの ひとつ ひがしは？ とおりの じゅんばんを おぼえよう',type:'choice',gen:()=>mkNb()},
+ {id:'m7',ic:'📍',n:'めじるしに ちかい バスてい',d:'きんかくじに いちばん ちかい バスていは どれ？',type:'choice',gen:()=>mkNear()},
+ {id:'m8',ic:'⏱️',n:'60びょう バスてい さがし',d:'60びょうで いくつ みつけられる？',pool:()=>ST,type:'find',ta:1},
+ {id:'x',ic:'🗺️',n:'ちずを みる',d:'バスていを タッチして なまえを しらべよう',type:'explore'}
+];
+const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+S.stamp=S.stamp||[];S.ta=S.ta||0;
+const ORD=['とおりの なまえ',...[]];
+const rdR=n=>`<ruby>${n}<rt>${RD[n]}</rt></ruby>`;
+const mkRoad=()=>shuf([...NS,...EW]).slice(0,10).map(([n,y])=>{const rev=Math.random()<.4,all=[...NS,...EW];if(rev){const o=shuf([[n,y],...shuf(all.filter(r=>r[0]!==n)).slice(0,3)]);return {t:`「${y}」どおりを かんじで かくと？`,sp:y+'どおりを かんじで かくと？',opts:o.map(r=>r[0]+'通'),ci:o.findIndex(r=>r[0]===n),ok:`${rdR(n)}通`}}const o=shuf([y,...shuf(all.filter(r=>r[0]!==n).map(r=>r[1])).slice(0,3)]);return {t:`<span style="font-size:1.6em">${n}通</span> は なんて よむ？`,sp:'この とおりの なまえは なんて よむ？',opts:o.map(v=>v+'どおり'),ci:o.indexOf(y),ok:`${rdR(n)}通`}});
+const mkNb=()=>{const out=[];let g=0;while(out.length<10&&g++<200){const ns=Math.random()<.5,L=ns?NS:EW,i=R(0,L.length-1),dir=ns?(R(0,1)?1:-1):(R(0,1)?1:-1),j=i+dir;if(j<0||j>=L.length)continue;const w=ns?(dir>0?'ひがし':'にし'):(dir>0?'みなみ':'きた'),ans=L[j],o=shuf([ans,...shuf(L.filter(r=>r!==ans&&r!==L[i])).slice(0,3)]);if(out.some(q=>q.k==i+''+j+ns))continue;
+  out.push({k:i+''+j+ns,t:`${rdR(L[i][0])}どおりの ひとつ <b>${w}</b>の とおりは？`,sp:`${L[i][1]}どおりの ひとつ ${w}の とおりは？`,opts:o.map(r=>rdR(r[0])+'どおり'),ci:o.indexOf(ans),ok:`${rdR(ans[0])}どおり`})}return out};
+const mkNear=()=>shuf(LM).slice(0,10).map(([e,lo,la,nm])=>{const x=X(lo),y=Y(la),d=ST.map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).sort((a,b)=>a.d-b.d),best=d[0],far=shuf(d.filter(o=>o.d>best.d*2.2+40)).slice(0,3).map(o=>o.s),o=shuf([best.s,...far]);return {t:`${e} <b>${nm}</b>に いちばん ちかい バスていは どれ？`,sp:nm+'に いちばん ちかい バスていは どれ？',opts:o.map(s=>rb(s.p)),ci:o.indexOf(best.s),ok:rb(best.s.p),stop:best.s,lm:{x,y}}});
+const drawHome=()=>{$('#modes').innerHTML=MODES.map((m,i)=>`<button class="md" data-m="${i}"><span class="ic">${m.ic}</span><h2>${m.n}</h2><small>${m.d}</small>${m.type=='explore'?'':m.ta?`<span class="st">さいこう ${S.ta}こ</span>`:`<span class="st">${stars(S.best[m.id]||0)}</span>`}</button>`).join('');
+  $('#stampN').textContent=`${S.stamp.length} / ${ST.length}`;$('#stamps').innerHTML=ST.map(x=>S.stamp.includes(x.i)?`<span class="on">🚏<small>${x.kj}</small></span>`:'<span>？</span>').join('');$('#total').textContent=Object.values(S.best).reduce((a,b)=>a+b,0)};
+const show=k=>{for(const s of ['home','play','done'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+
+let G=null;
+const resetMap=()=>{$$('.st-dot').forEach(d=>d.setAttribute('class','st-dot'));$('#slabs').innerHTML='';$('#fx').innerHTML=''};
+const start=mi=>{const m=MODES[mi];show('play');if(!$('#base').innerHTML)drawBase();resetMap();setVB([0,0,800,980]);
+  $('#pt').textContent=m.n;
+  if(m.hard){S._names=S.names;S.names=false}labels();
+  if(m.type=='explore'){G={m,mi};$('#pc').textContent='';ST.forEach(s=>showLabel(s));$('#ask').innerHTML='<div class="q1">バスていを タッチしてね</div><p class="stop" style="color:var(--soft)">？</p><div class="msg">＋で おおきく、ゆびで うごかせるよ。</div>';return}
+  const qs=m.type=='dir'?mkDir():m.type=='choice'?m.gen():m.ta?shuf(m.pool()):shuf(m.pool()).slice(0,10);
+  clearInterval(TI);G={m,mi,qs,i:0,first:0,tries:0,lock:false,end:m.ta?Date.now()+60000:0};
+  if(G.end)TI=setInterval(()=>{if(!G||!G.end){clearInterval(TI);return}const r=Math.max(0,Math.ceil((G.end-Date.now())/1000));$('#pc').textContent=`のこり ${r}びょう・${G.first}こ`;if(r<=0){clearInterval(TI);G.lock=true;finish()}},250);
+  ask()};
+let TI=0;
+const mkDir=()=>{const out=[];let g=0;while(out.length<10&&g++<500){const a=ST[R(0,ST.length-1)],b=ST[R(0,ST.length-1)];if(a==b)continue;const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Math.hypot(dx,dy)<120)continue;if(Math.max(ax,ay)<1.9*Math.min(ax,ay))continue;const d=ax>ay?(dx>0?'ひがし':'にし'):(dy>0?'みなみ':'きた');if(out.some(o=>o.a==a&&o.b==b))continue;out.push({a,b,d})}return out};
+const ask=()=>{const q=G.qs[G.i];G.tries=0;G.lock=false;resetMap();if(!G.end)$('#pc').textContent=`${G.i+1} / ${G.qs.length}`;
+  if(G.m.type=='choice'){if(q.lm)$('#fx').innerHTML=`<circle cx="${q.lm.x}" cy="${q.lm.y}" r="20" fill="none" stroke="#f97316" stroke-width="4"/>`;
+    $('#ask').innerHTML=`<div class="q1" style="font-size:20px;line-height:1.6">${q.t}</div><div class="chs" id="chs">${q.opts.map((o,i)=>`<button data-c="${i}">${o}</button>`).join('')}</div><div class="msg" id="msg"></div>`;
+    $('#chs').onclick=e=>{const b=e.target.closest('button');if(!b||G.lock||b.disabled)return;
+      if(+b.dataset.c===q.ci){if(!G.tries)G.first++;G.lock=true;b.classList.add('ok');if(q.stop){$(`#s${q.stop.i}`).setAttribute('class','st-dot ok');showLabel(q.stop)}$('#msg').innerHTML=`せいかい！ ${q.ok}`;$('#msg').className='msg ok';tone([784,1047]);say('せいかい');setTimeout(next,1900)}
+      else{G.tries++;b.classList.add('ng');b.disabled=true;tone([220]);if(G.tries>=2){G.lock=true;$('#chs').children[q.ci].classList.add('ok');$('#msg').innerHTML=`こたえは ${q.ok}`;$('#msg').className='msg ng';if(q.stop){$(`#s${q.stop.i}`).setAttribute('class','st-dot hl');showLabel(q.stop)}setTimeout(next,2400)}else{$('#msg').textContent='ちがうよ。もう いちど';$('#msg').className='msg ng'}}};
+    say(q.sp);return}
+  if(G.m.type=='find'){
+    $('#ask').innerHTML=`<div class="q1">この バスていは どこかな？ ちずの まるを タッチ！</div><p class="stop">${rb(q.p)}</p>${G.m.hard?'<div class="row"><button id="hintB">ヒントを みる</button><button id="sayB">きく</button></div><div class="hint" id="hintT" hidden></div>':`<div class="hint">${hintHTML(q)}</div><div class="row"><button id="sayB">きく</button></div>`}<div class="msg" id="msg"></div>`;
+    if($('#hintB'))$('#hintB').onclick=()=>{$('#hintT').innerHTML=hintHTML(q);$('#hintT').hidden=false;G.tries=Math.max(G.tries,1)};
+    $('#sayB').onclick=()=>say(q.yomi);say(q.yomi+'は どこかな')}
+  else{const {a,b}=q;$(`#s${a.i}`).setAttribute('class','st-dot a');$(`#s${b.i}`).setAttribute('class','st-dot b');showLabel(a);showLabel(b);
+    $('#ask').innerHTML=`<div class="q1"><span style="color:#2563eb">●</span> から <span style="color:#f97316">●</span> へ いくと、だいたい どっちの ほうがく？</div><div class="hint" style="font-size:20px;font-weight:800;line-height:1.9"><span style="color:#2563eb">●</span> ${rb(a.p)}<br>→ <span style="color:#f97316">●</span> ${rb(b.p)}</div><div class="dirs" id="dirs"><span></span><button data-d="きた">きた<small>↑ うえ</small></button><span></span><button data-d="にし">にし<small>← ひだり</small></button><span class="c">🧭</span><button data-d="ひがし">ひがし<small>みぎ →</small></button><span></span><button data-d="みなみ">みなみ<small>↓ した</small></button><span></span></div><div class="msg" id="msg"></div>`;
+    $('#dirs').onclick=e=>{const bt=e.target.closest('button');if(!bt||G.lock||bt.classList.contains('ng'))return;
+      if(bt.dataset.d==q.d){if(!G.tries)G.first++;G.lock=true;bt.classList.add('ok');arrow(a,b);$('#msg').innerHTML=`せいかい！ ${rb(b.p)}は ${q.d}の ほう`;$('#msg').className='msg ok';tone([784,1047]);say('せいかい！ '+q.d);setTimeout(next,2200)}
+      else{G.tries++;bt.classList.add('ng','shake');tone([220]);if(G.tries<3){$('#msg').textContent='ちがうよ。ちずの きた（うえ）を みて かんがえよう';$('#msg').className='msg ng'}
+        else{G.lock=true;arrow(a,b);$(`#dirs [data-d="${q.d}"]`).classList.add('ok');$('#msg').textContent=`こたえは ${q.d}`;$('#msg').className='msg ng';setTimeout(next,2400)}}};
+    say(a.yomi+'から '+b.yomi+'は どっち')}
+};
+const arrow=(a,b)=>{$('#fx').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f97316"/></marker></defs><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f97316" stroke-width="5" stroke-dasharray="10 8" marker-end="url(#ah)"/>`};
+const tapStop=s=>{if(!G)return;
+  if(G.m.type=='explore'){$$('.st-dot').forEach(d=>d.setAttribute('class','st-dot'));$(`#s${s.i}`).setAttribute('class','st-dot ok');$('#ask').innerHTML=`<div class="q1">バスてい</div><p class="stop">${rb(s.p)}</p><div class="hint">${hintHTML(s)}</div><div class="row"><button id="sayB">きく</button></div>`;$('#sayB').onclick=()=>say(s.yomi);say(s.yomi);tone([660]);return}
+  if(G.m.type!='find'||G.lock)return;const q=G.qs[G.i],m=$('#msg'),dot=$(`#s${s.i}`);
+  if(s==q){if(!G.tries)G.first++;G.lock=true;if(!S.stamp.includes(q.i)){S.stamp.push(q.i);save()}dot.setAttribute('class','st-dot ok');showLabel(s);m.innerHTML=`あたり！ ${rb(q.p)}`;m.className='msg ok';tone([784,1047,1319]);say('あたり！ '+q.yomi);setTimeout(next,2000)}
+  else{G.tries++;dot.setAttribute('class','st-dot ng');showLabel(s);tone([220]);const a=$('#ask');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
+    if(G.tries<3){m.innerHTML=`そこは ${rb(s.p)}だよ。もう いちど`;m.className='msg ng';say('そこは '+s.yomi)}
+    else{G.lock=true;const d=$(`#s${q.i}`);d.setAttribute('class','st-dot hl');showLabel(q);m.innerHTML=`ひかっている ところが ${rb(q.p)}だよ`;m.className='msg ng';say(q.yomi+'は ここ');setTimeout(next,3000)}}};
+const next=()=>{if(!G||G.fin)return;G.i++;if(G.end&&Date.now()>=G.end){finish();return}G.i<G.qs.length?ask():finish()};
+const finish=()=>{if(G.fin)return;G.fin=true;clearInterval(TI);
+  if(G.end){const f=G.first,prev=S.ta;if(f>prev)S.ta=f;save();$('#big').textContent=f+'こ';$('#dt').textContent='タイムアップ！';$('#dp').textContent=`60びょうで ${f}こ みつけた`+(f>prev?'　きろく こうしん！':`（さいこう ${prev}こ）`);tone([523,659,784,1047]);say(f+'こ みつけたよ');show('done');drawHome();return}
+  const n=G.qs.length,f=G.first,s=f>=10?3:f>=7?2:f>=4?1:0,prev=S.best[G.m.id]||0;if(s>prev)S.best[G.m.id]=s;if(G.m.hard)S.names=S._names??true;save();
+  $('#big').innerHTML='<i>'+'★'.repeat(s).split('').join('</i><i>')+'</i>'+'★'.repeat(3-s);if(!s)$('#big').innerHTML='★★★';
+  $('#dt').textContent=s==3?'ぜんもん いっぱつ せいかい！':'きょうとの まちに くわしく なったね！';$('#dp').textContent=`${n}もん ちゅう ${f}もん いっかいで せいかい`+(s>prev&&prev>0?'　きろく こうしん！':'');
+  tone([523,659,784,1047]);say('ゴール！ きょうと マスターに ちかづいたね');show('done');drawHome()};
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('.md');if(b)start(+b.dataset.m)});
+$('#back').onclick=()=>{clearInterval(TI);if(G&&G.m.hard)S.names=S._names??true;save();G=null;try{speechSynthesis.cancel()}catch(_){}show('home');drawHome()};
+$('#again').onclick=()=>start(G.mi);$('#toHome').onclick=()=>{show('home');drawHome()};
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

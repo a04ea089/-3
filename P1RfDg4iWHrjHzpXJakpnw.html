@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おかねのがっこう">
+<title>おかねの がっこう</title>
+<meta name="claude:search" content="こどもが おかねの しくみを まなぶ ゲーム。ジュースやさんの けいえい、かぶの しじょう、おかいもの クイズ（おつり・わりびき・どっちが おとく）、ちょきん チャレンジの 4つで あそび、バッジを あつめる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: しゃちょうさん きぶん。じぶんで きめて、けっかから まなぶ
+   IDEA: まちかどの ジュースやさんと、かいしゃの かぶを うりかいする しじょう
+   PICTURE: てんきよほう・ねだん・しいれの つまみ、うりあげの けいさん、かぶかの グラフ
+   COLOUR and TYPE: クリームいろの 地、もうけの みどり、そんの あか、おかねの きんいろ／M PLUS Rounded 1c
+   LAYOUT: メニュー → おみせ けいえい（あさ → よる）／ かぶ の しじょう（ニュース → うりかい）→ けっか */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ec,#16140f);--card:light-dark(#fff,#24211a);--ink:light-dark(#26221a,#f4efe4);--soft:light-dark(#6d6656,#bdb5a3);--line:light-dark(#e8dfca,#413a2c);--up:light-dark(#15803d,#4ade80);--down:light-dark(#dc2626,#f87171);--gold:#f5b100;--blu:light-dark(#2563eb,#6ea9ff);--lemon:#ffd84d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed}
+h1,h2,h3{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+.wrap{max-width:1150px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(3vw,12px) 24px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== メニュー ===== -->
+<style>
+.top h1{font-size:clamp(32px,6vw,50px);margin-bottom:6px}
+.top h1 span{color:var(--gold)}
+.lead{font-size:19px;color:var(--soft);margin:0 0 16px}
+.mds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.md{background:var(--card);border:3px solid var(--line);border-bottom:8px solid var(--c);border-radius:22px;padding:16px;text-align:left;display:grid;gap:6px;transition:transform .15s}
+.md:hover{transform:translateY(-3px)}
+.md .ic{font-size:46px;line-height:1.1}
+.md h2{font-size:23px}
+.md small{color:var(--soft);font-size:15px;line-height:1.5}
+.md .best{font-weight:800;font-size:15px;color:var(--gold)}
+.words{margin-top:20px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 18px}
+.words h3{font-size:19px;margin-bottom:6px}
+.words dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:16px;line-height:1.55}
+.words dt{font-weight:800;white-space:nowrap}
+.words dd{margin:0;color:var(--soft)}
+.note{margin-top:14px;font-size:14px;color:var(--soft);line-height:1.7}
+</style>
+<section id="home">
+  <header class="top"><h1>おかねの <span>がっこう</span></h1></header>
+  <p class="lead">しゃちょうさんに なって おみせを うごかしたり、かいしゃの「かぶ」を かったり してみよう！</p>
+  <div class="mds">
+    <button class="md" data-m="shop" style="--c:#f5b100"><span class="ic">🍋🏪</span><h2>ジュースやさん けいえい</h2><small>てんきよほうを みて、つくる かずと ねだんを きめよう。うりあげ・ひよう・りえきを けいさんして、10にちで おかねを ふやそう。</small><span class="best" id="bestShop"></span></button>
+    <button class="md" data-m="kabu" style="--c:#2563eb"><span class="ic">📈🏢</span><h2>かぶの しじょう</h2><small>5つの かいしゃの かぶを うりかい しよう。まいにちの ニュースで かぶかが うごくよ。10にちで いくらに なるかな？</small><span class="best" id="bestKabu"></span></button>
+    <button class="md" data-m="quiz" style="--c:#16a34a"><span class="ic">🛒🧮</span><h2>おかいもの クイズ</h2><small>おかねを かぞえる、おつり、わりびき、どっちが おとく？ 3つの レベルで 10もんずつ。</small><span class="best" id="bestQuiz"></span></button>
+    <button class="md" data-m="save" style="--c:#e11d74"><span class="ic">🐷💰</span><h2>ちょきん チャレンジ</h2><small>まいしゅう 300えんの おこづかい。がまんと たのしみの バランスを とって、8しゅうで ほしい ものを かおう！</small><span class="best" id="bestSave"></span></button>
+  </div>
+  <div class="words"><h3>🏅 バッジ <small id="badgeN"></small></h3><div class="badges" id="badges"></div></div>
+  <style>.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}.badges span{display:flex;gap:8px;align-items:center;border:2px dashed var(--line,#ddd);border-radius:14px;padding:8px 10px;font-size:14px;color:var(--soft,#666)}.badges span b{font-size:26px}.badges .on{border-style:solid;border-color:#f5b100;color:inherit;font-weight:800}
+  .qz2{display:grid;gap:12px;max-width:720px;margin:0 auto}.qq{font-size:clamp(20px,4vw,26px);font-weight:800;line-height:1.6}.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qopts button{min-height:64px;border-radius:16px;border:3px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:800;font-size:20px;color:inherit}.qopts button.ok{border-color:#16a34a;background:light-dark(#e3f7ec,#173225)}.qopts button.ng{border-color:#dc2626;opacity:.6}
+  .lvb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}.lvb button{min-height:90px;border-radius:18px;border:3px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;text-align:left;padding:12px;color:inherit}.lvb b{font-size:20px;display:block}.lvb small{color:var(--soft,#666)}
+  .wk{display:grid;gap:10px}.wk button.ch{min-height:60px;border-radius:16px;border:3px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:800;font-size:18px;text-align:left;padding:10px 14px;color:inherit}.meter{display:flex;gap:4px;font-size:24px}.pig{height:22px;border-radius:99px;background:var(--line,#eee);overflow:hidden}.pig i{display:block;height:100%;background:linear-gradient(90deg,#f9a8d4,#e11d74)}</style>
+  <div class="words"><h3>📖 おかねの ことば</h3><dl>
+    <dt>うりあげ</dt><dd>うれた おかねの ぜんぶ（うれた かず × ねだん）</dd>
+    <dt>ひよう</dt><dd>しょうひんを つくったり（ざいりょうだい）、おみせを うごかしたり（おみせだい）するのに つかった おかね</dd>
+    <dt>りえき（もうけ）</dt><dd>うりあげ − ひよう。マイナスに なったら「そん（あかじ）」</dd>
+    <dt>かぶ（かぶしき）</dt><dd>かいしゃの ちいさな「もちぶん」。かうと その かいしゃを すこし おうえん できる</dd>
+    <dt>かぶか</dt><dd>かぶ 1つの ねだん。かいしゃの にんきや ニュースで まいにち かわる</dd>
+    <dt>ぶんさん</dt><dd>いくつかの かいしゃに わけて かう こと。1つが さがっても ほかで おぎなえる</dd>
+  </dl></div>
+  <p class="note">おうちのかたへ：かいしゃや ニュースは すべて つくりもので、じっさいの かいしゃや しじょうとは かんけい ありません。かぶかの うごきは「ニュースの えいきょう」と「よそうできない ゆれ」を くみあわせた かんたんな しくみで、しくみを たいけんする ための ものです。とうしの すすめや じょげんでは ありません。</p>
+</section>
+
+<!-- ===== ジュースやさん ===== -->
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bar h2{font-size:19px;flex:1}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:800}
+.chip b{color:var(--gold)}
+.lay{display:grid;gap:14px}
+@media (min-width:860px){.lay{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 16px}
+.card h3{font-size:20px;margin-bottom:8px}
+.fc{display:flex;align-items:center;gap:14px}
+.fc .em{font-size:64px;line-height:1}
+.fc b{font-size:26px}
+.fc small{display:block;color:var(--soft);font-size:14px}
+.ctl{display:grid;gap:4px;margin-bottom:12px}
+.ctl label{font-weight:800}
+.ctl .v{display:flex;align-items:center;gap:10px}
+.ctl .v button{width:56px;height:56px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-size:26px;font-weight:800}
+.ctl .v b{font-size:30px;min-width:4.2em;text-align:center}
+.ctl small{color:var(--soft);font-size:14px}
+.tog{display:flex;gap:8px;flex-wrap:wrap}
+.tog button{min-height:52px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:800;padding:0 14px}
+.tog button[aria-pressed=true]{border-color:var(--gold);background:light-dark(#fff3c4,#3a3010)}
+.go{width:100%;min-height:62px;border-radius:18px;border:0;background:var(--gold);color:#2a2100;font-weight:800;font-size:21px}
+.calc{display:grid;gap:8px}
+.calc div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:2px dashed var(--line);padding-bottom:6px;font-size:18px;flex-wrap:wrap}
+.calc div b{font-size:24px}
+.calc .tot{border:0;font-size:22px}
+.calc .tot b{font-size:32px}
+.street{font-size:34px;line-height:1.3;letter-spacing:2px;min-height:48px;word-break:break-all}
+.tip{background:light-dark(#eef5ff,#16263d);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.7;animation:rise .4s}
+.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.q3 button{min-height:56px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:20px}
+.q3 .ok{border-color:var(--up);background:light-dark(#e6f6ea,#1b3324)}
+.q3 .ng{opacity:.35}
+.hist{display:flex;align-items:flex-end;gap:6px;height:90px;padding-top:6px}
+.hist i{flex:1;border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.hist i span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--soft)}
+</style>
+<section id="shop" hidden>
+  <div class="bar"><button class="icon" data-back>← もどる</button><h2>🍋 ジュースやさん</h2><span class="chip num">📅 <b id="sDay"></b>にちめ / 10</span><span class="chip num">💰 <b id="sCash"></b>えん</span></div>
+  <div id="shopBody"></div>
+</section>
+
+<!-- ===== かぶ ===== -->
+<style>
+.news{background:light-dark(#fff8dc,#332c12);border:3px solid var(--gold);border-radius:20px;padding:12px 16px;display:flex;gap:14px;align-items:center;animation:rise .4s}
+.news .em{font-size:52px;line-height:1}
+.news b{font-size:20px;line-height:1.45}
+.news small{display:block;color:var(--soft);font-size:14px}
+.cos{display:grid;gap:10px}
+.co{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.co .em{font-size:40px;line-height:1;grid-row:span 2}
+.co h3{font-size:18px}
+.co .px{font-size:22px;font-weight:800;text-align:right}
+.co .ch{font-size:14px;font-weight:800;text-align:right}
+.co svg{grid-column:2/3;width:100%;height:36px}
+.co .own{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:2px dashed var(--line);padding-top:8px;margin-top:4px}
+.co .own span{flex:1;font-weight:800;font-size:15px}
+.co .own button{min-height:48px;min-width:72px;border-radius:12px;border:0;font-weight:800;font-size:16px;color:#fff}
+.buy{background:var(--up)}.sell{background:var(--down)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.sum div{background:var(--bg);border-radius:14px;padding:8px 4px}
+.sum small{display:block;color:var(--soft);font-size:13px;font-weight:800}
+.sum b{font-size:22px}
+.nextd{margin-top:12px}
+</style>
+<section id="kabu" hidden>
+  <div class="bar"><button class="icon" data-back>← もどる</button><h2>📈 かぶの しじょう</h2><span class="chip num">📅 <b id="kDay"></b>にちめ / 10</span></div>
+  <div class="lay">
+    <div style="display:grid;gap:12px">
+      <div id="news"></div>
+      <div class="card"><h3>わたしの おかね</h3><div class="sum"><div><small>てもとの おかね</small><b class="num" id="kCash"></b></div><div><small>かぶの ねうち</small><b class="num" id="kStock"></b></div><div><small>ぜんぶで</small><b class="num" id="kTotal"></b></div></div>
+        <p id="kGain" style="margin:10px 0 0;font-weight:800;text-align:center"></p>
+        <button class="go nextd" id="kNext">つぎの ひへ ▶</button></div>
+      <div class="tip" id="kTip"></div>
+    </div>
+    <div class="cos" id="cos"></div>
+  </div>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:16px;max-width:760px;margin:0 auto}
+#done .em{font-size:80px;line-height:1.1}
+#done h2{font-size:clamp(28px,6vw,42px);margin:6px 0}
+#done p{font-size:19px;margin:6px 0 10px;line-height:1.7}
+.lessons{text-align:left;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 18px;margin:12px 0 18px;font-size:17px;line-height:1.75}
+.lessons li{margin:4px 0}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:19px}
+.acts .main{background:var(--gold);border-color:var(--gold);color:#2a2100}
+</style>
+<section id="quiz" hidden><div class="bar2"><button data-back class="bk">← メニュー</button></div><div class="qz2" id="quizBody"></div></section>
+<section id="save" hidden><div class="bar2"><button data-back class="bk">← メニュー</button></div><div class="qz2" id="saveBody"></div></section>
+<style>.bar2{margin-bottom:12px}.bk{min-height:44px;border-radius:99px;border:2px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:800;padding:0 16px;color:inherit}</style>
+<section id="done" hidden>
+  <div class="em" id="dEm"></div>
+  <h2 id="dT"></h2>
+  <p id="dP"></p>
+  <ul class="lessons" id="dL"></ul>
+  <div class="acts"><button class="main" id="again">もういちど</button><button data-back>メニューへ</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=n=>Math.floor(Math.random()*n);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const yen=n=>`${n<0?'−':''}${Math.abs(Math.round(n)).toLocaleString('ja-JP')}えん`;
+const KEY='okane-v1';
+let S={bestShop:0,bestKabu:0,quiz:[0,0,0],saveOk:0};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+S.quiz=S.quiz||[0,0,0];S.saveOk=S.saveOk||0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));V=vs.find(v=>/Kyoko|O-ren|Google/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\s+/g,''));u.lang='ja-JP';u.rate=.95;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);t+=.09})}catch(e){}};
+const show=k=>{for(const s of ['home','shop','kabu','done','quiz','save'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+const BADGE=[['🏪','ジュースやさんで 3,000えんに',()=>S.bestShop>=3000],['🏆','ジュースやさんで 6,000えんに',()=>S.bestShop>=6000],['📈','かぶで 12,000えんに',()=>S.bestKabu>=12000],['🚀','かぶで 15,000えんに',()=>S.bestKabu>=15000],['🧮','おかいもの クイズで ★3',()=>S.quiz.some(v=>v>=3)],['💎','クイズ ぜんぶの レベルで ★3',()=>S.quiz.every(v=>v>=3)],['🐷','ちょきん チャレンジ せいこう',()=>S.saveOk>=1],['👑','ちょきん チャレンジ 3かい せいこう',()=>S.saveOk>=3]];
+const drawHome=()=>{$('#badges').innerHTML=BADGE.map(([e,n,f])=>f()?`<span class="on"><b>${e}</b>${n}</span>`:`<span><b>🔒</b>${n}</span>`).join('');$('#badgeN').textContent=`${BADGE.filter(b=>b[2]()).length} / ${BADGE.length}`;$('#bestQuiz').textContent=S.quiz.some(v=>v)?`さいこう：${S.quiz.map((v,i)=>`レベル${i+1} ★${v}`).join('・')}`:'';$('#bestSave').textContent=S.saveOk?`せいこう ${S.saveOk}かい`:'';$('#bestShop').textContent=S.bestShop?`さいこう きろく：${yen(S.bestShop)} に ふやした`:'';$('#bestKabu').textContent=S.bestKabu?`さいこう きろく：${yen(S.bestKabu)} に ふやした`:''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){try{speechSynthesis.cancel()}catch(_){}show('home');drawHome()}const m=e.target.closest('.md');if(m)({shop:shopStart,kabu:kabuStart,quiz:quizHome,save:saveStart})[m.dataset.m]()});
+
+/* ================= ジュースやさん ================= */
+const WX=[{id:'hot',n:'とても あつい',em:'🥵☀️',base:70},{id:'sun',n:'はれ',em:'☀️',base:50},{id:'cloud',n:'くもり',em:'☁️',base:32},{id:'rain',n:'あめ',em:'🌧️',base:14}];
+const COST=40,RENT=200,AD=100,START=1000;
+let P=null;
+const pickWx=()=>{const r=Math.random();return r<.2?0:r<.55?1:r<.82?2:3};
+const shopStart=()=>{P={day:1,cash:START,rep:1,hist:[],price:100,make:20,ad:false,soldOutDays:0,lossDays:0,adUsed:0};show('shop');morning()};
+const hud=()=>{$('#sDay').textContent=P.day;$('#sCash').textContent=Math.round(P.cash).toLocaleString('ja-JP')};
+const histHTML=()=>{if(!P.hist.length)return'';const mx=Math.max(...P.hist.map(h=>Math.abs(h)),1);return `<div class="card"><h3>まいにちの りえき</h3><div class="hist">${P.hist.map((h,i)=>`<i style="height:${Math.abs(h)/mx*80+3}px;background:${h>=0?'var(--up)':'var(--down)'}"><span>${i+1}</span></i>`).join('')}</div><div style="height:16px"></div></div>`};
+const morning=()=>{hud();P.fc=pickWx();P.wx=Math.random()<.8?P.fc:pickWx();const f=WX[P.fc];
+  const maxMake=Math.max(0,Math.floor((P.cash-RENT-(P.ad?AD:0))/COST));P.make=Math.max(0,Math.min(P.make,maxMake));
+  $('#shopBody').innerHTML=`<div class="lay"><div style="display:grid;gap:12px">
+    <div class="card"><h3>📺 きょうの てんきよほう</h3><div class="fc"><span class="em">${f.em}</span><div><b>${f.n}</b><small>よほうは ときどき はずれるよ（あたる のは だいたい 10かいに 8かい）</small></div></div></div>
+    ${histHTML()}
+    <div class="tip">💡 ${P.day==1?'ジュース 1ぱいを つくるのに 40えん、おみせを ひらくのに まいにち 200えん（おみせだい）かかるよ。つくりすぎて あまると、その ぶんの おかねは もどってこないよ。':['あつい ひは おきゃくさんが ふえるよ。あめの ひは へるよ。','ねだんを たかく すると 1ぱいの もうけは ふえるけど、かう ひとは へるよ。','うりきれると、かえれなかった おきゃくさんの ぶん そんを しているよ。','チラシを くばると おきゃくさんが ふえるけど、100えん かかるよ。','やすすぎると、たくさん うれても もうけが すくないよ。'][R(5)]}</div>
+  </div><div class="card"><h3>🍋 きょうの けいかく</h3>
+    <div class="ctl"><label>つくる ジュースの かず</label><div class="v"><button data-d="make,-5">−</button><b class="num" id="vMake"></b><button data-d="make,5">＋</button></div><small id="mkCost"></small></div>
+    <div class="ctl"><label>1ぱいの ねだん</label><div class="v"><button data-d="price,-10">−</button><b class="num" id="vPrice"></b><button data-d="price,10">＋</button></div><small>50えん 〜 200えん</small></div>
+    <div class="ctl"><label>チラシを くばる？（100えん）</label><div class="tog"><button data-ad="0">くばらない</button><button data-ad="1">くばる 📰</button></div></div>
+    <button class="go" id="open">おみせを ひらく！</button></div></div>`;
+  plan();say('きょうの てんきよほうは '+f.n)};
+const plan=()=>{const maxMake=Math.max(0,Math.floor((P.cash-RENT-(P.ad?AD:0))/COST));P.make=Math.max(0,Math.min(P.make,maxMake));
+  $('#vMake').textContent=P.make+'はい';$('#vPrice').textContent=P.price+'えん';
+  $('#mkCost').innerHTML=`ざいりょうだい：${P.make}はい × ${COST}えん ＝ <b>${yen(P.make*COST)}</b>（もっている おかねで つくれるのは ${maxMake}はい まで）`;
+  $$('[data-ad]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.ad=='1')==P.ad));$('#open').disabled=P.make<=0};
+$('#shopBody').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d){const [k,v]=d.dataset.d.split(',');P[k]+= +v;if(k=='price')P.price=Math.max(50,Math.min(200,P.price));if(k=='make')P.make=Math.max(0,P.make);tone([600]);plan();return}
+  const a=e.target.closest('[data-ad]');if(a){P.ad=a.dataset.ad=='1';plan();return}
+  if(e.target.closest('#open'))evening()});
+const evening=()=>{const w=WX[P.wx],frac=Math.max(0,Math.min(1,(230-P.price)/160)),ad=P.ad?1.3:1;
+  const cust=Math.max(0,Math.round(w.base*frac*P.rep*ad*rnd(.85,1.15)+ (P.price<=80?R(4):0)));
+  const sold=Math.min(cust,P.make),miss=cust-sold,left=P.make-sold;
+  const sales=sold*P.price,cost=P.make*COST+RENT+(P.ad?AD:0),profit=sales-cost;
+  P.cash+=profit;P.hist.push(profit);if(miss>0)P.soldOutDays++;if(profit<0)P.lossDays++;if(P.ad)P.adUsed++;
+  P.rep=Math.max(.75,Math.min(1.3,P.rep+(P.price<=120?.03:P.price>=170?-.04:0)+(miss>sold*.3?-.02:0)));
+  P.cashShown=1;
+  const opts=[sales,sold*(P.price+10),Math.max(0,(sold-2)*P.price)].sort(()=>Math.random()-.5);
+  $('#shopBody').innerHTML=`<div class="lay"><div style="display:grid;gap:12px">
+    <div class="card"><h3>🌆 ${P.day}にちめの けっか</h3><div class="fc"><span class="em">${w.em}</span><div><b>ほんとうの てんき：${w.n}</b><small>${P.wx==P.fc?'よほうが あたった！':'よほうが はずれた…'}</small></div></div>
+      <div class="street" aria-label="おきゃくさん ${cust}にん">${'🙂'.repeat(Math.min(sold,40))}${'😢'.repeat(Math.min(miss,20))}</div>
+      <p style="margin:4px 0 0">おきゃくさん <b>${cust}にん</b>、うれた ジュース <b>${sold}はい</b>${miss?`、うりきれで かえった ひと <b class="down">${miss}にん</b>`:''}${left?`、あまった ジュース <b>${left}はい</b>`:''}</p></div>
+    <div class="card" id="qz"><h3>🧮 けいさん チャレンジ</h3><p style="margin:0">${sold}はい うれたよ。1ぱい ${P.price}えん。うりあげは いくら？</p><div class="q3">${opts.map(o=>`<button data-o="${o}">${o.toLocaleString('ja-JP')}えん</button>`).join('')}</div><div id="qm" style="font-weight:800;margin-top:6px"></div></div>
+  </div><div class="card"><h3>📒 きょうの おかねの けいさん</h3><div class="calc" id="calc" style="opacity:.35;filter:blur(8px)">
+    <div><span>うりあげ <small>（${sold}はい × ${P.price}えん）</small></span><b class="num">${yen(sales)}</b></div>
+    <div><span>ひよう <small>（ざいりょう ${P.make}はい × ${COST}えん ＋ おみせだい ${RENT}えん${P.ad?' ＋ チラシ 100えん':''}）</small></span><b class="num">${yen(cost)}</b></div>
+    <div class="tot"><span>りえき <small>（うりあげ − ひよう）</small></span><b class="num ${profit>=0?'up':'down'}">${profit>=0?'＋':''}${yen(profit)}</b></div>
+    <div style="border:0"><span>おみせの おかね</span><b class="num">${yen(P.cash)}</b></div></div>
+    <div class="tip" id="lesson" hidden></div>
+    <button class="go" id="nextDay" style="margin-top:12px" hidden>${P.day<10?'つぎの ひへ ▶':'10にちかんの けっかを みる'}</button></div></div>`;
+  const lesson=miss>5?`うりきれで ${miss}にんの おきゃくさんが かえってしまったよ。もっと たくさん つくれば、うりあげが ふえたかも！`:left>8?`ジュースが ${left}はい あまったよ。あまった ぶんの ざいりょうだい ${yen(left*COST)} が むだに なったね。`:profit<0?'きょうは あかじ（そん）だったね。ねだんや つくる かずを みなおしてみよう。':P.price>=170?'ねだんが たかいと、かって くれる ひとが へるよ。':'いい かんじ！ てんきと ねだんの バランスが よかったね。';
+  $('#qz').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||b.classList.contains('ng')||$('#calc').style.opacity=='1')return;
+    if(+b.dataset.o==sales){b.classList.add('ok');$('#qm').innerHTML=`<span class="up">せいかい！ ${sold} × ${P.price} ＝ ${sales.toLocaleString('ja-JP')}</span>`;tone([784,1047]);reveal()}
+    else{b.classList.add('ng');$('#qm').innerHTML='<span class="down">ちがうよ。かけざんで けいさんしてみよう</span>';tone([220]);if($$('#qz .ng').length>=2){$(`#qz [data-o="${sales}"]`).classList.add('ok');reveal()}}});
+  const reveal=()=>{$('#calc').style.opacity='1';$('#calc').style.filter='none';hud();$('#lesson').hidden=false;$('#lesson').textContent='💡 '+lesson;$('#nextDay').hidden=false;say((profit>=0?'りえきは ':'きょうは あかじ。')+Math.abs(profit)+'えん');$('#nextDay').onclick=()=>{if(P.day<10){P.day++;morning()}else shopEnd()}};
+  if(sold==0){$('#qz').innerHTML='<h3>🧮 けいさん</h3><p style="margin:0">1ぱいも うれなかったので、うりあげは 0えん だよ。</p>';reveal()}
+  tone(profit>=0?[523,659,784]:[330,262])};
+const shopEnd=()=>{const g=P.cash-START,best=Math.max(S.bestShop,P.cash);S.bestShop=best;save();
+  $('#dEm').textContent=g>=2000?'🏆':g>=800?'🥇':g>0?'🙂':'💪';$('#dT').textContent=g>0?`おかねが ${yen(P.cash)} に なった！`:`のこった おかねは ${yen(P.cash)}`;
+  $('#dP').textContent=`はじめの おかね ${yen(START)} → ${yen(P.cash)}（${g>=0?'＋':''}${yen(g)}）`;
+  const L=[];if(P.soldOutDays>=3)L.push(`うりきれの ひが ${P.soldOutDays}にち あったよ。てんきが いい ひは おおめに つくると いいね。`);if(P.lossDays>=3)L.push(`あかじの ひが ${P.lossDays}にち あったよ。あめの ひは つくる かずを へらしてみよう。`);
+  L.push('りえき ＝ うりあげ − ひよう。うれる かずと ねだんの ちょうど いい ところを さがすのが しゃちょうの しごと！');L.push('てんきよほうは はずれる ことも ある。「もしも」を かんがえて けいかくを たてよう。');
+  $('#dL').innerHTML=L.map(x=>`<li>${x}</li>`).join('');G.again='shop';tone([523,659,784,1047]);say('10にちかん おつかれさま');show('done')};
+
+/* ================= かぶの しじょう ================= */
+const CO=[{id:'ice',n:'ひんやり アイス',em:'🍦',p:300},{id:'kasa',n:'あめあめ かさ',em:'☂️',p:200},{id:'game',n:'わくわく ゲーム',em:'🎮',p:500},{id:'tetsu',n:'びゅんびゅん てつどう',em:'🚄',p:400},{id:'yasai',n:'みどり やさい',em:'🥬',p:150}];
+const NEWS=[
+ {em:'☀️🥵',t:'あつい ひが つづく よほう',d:{ice:.12,kasa:-.04}},{em:'🌧️☔',t:'つゆいり。あめの ひが ふえそう',d:{kasa:.12,ice:-.06,tetsu:-.02}},
+ {em:'🎮✨',t:'わくわく ゲームの あたらしい ソフトが だいにんき',d:{game:.18}},{em:'🎮💦',t:'わくわく ゲームの ソフトの はつばいが おくれる',d:{game:-.14}},
+ {em:'🏖️🚄',t:'もうすぐ れんきゅう。りょこうに いく ひとが ふえそう',d:{tetsu:.12}},{em:'🚧',t:'せんろの こうじで しんかんせんが すこし とまる',d:{tetsu:-.1}},
+ {em:'🥬🌱',t:'やさいが とれすぎて ねだんが さがる',d:{yasai:-.12}},{em:'🥗💪',t:'やさいを たべる ブームが きた',d:{yasai:.14}},
+ {em:'📈🎉',t:'くにの けいきが よく なっている',d:{ice:.04,kasa:.04,game:.06,tetsu:.06,yasai:.04}},{em:'📉😟',t:'くにの けいきが わるく なっている',d:{ice:-.05,kasa:-.04,game:-.08,tetsu:-.07,yasai:-.03}},
+ {em:'🍦🏆',t:'ひんやり アイスが あたらしい あじで ゆうしょう',d:{ice:.15}},{em:'☂️💡',t:'あめあめ かさが こわれにくい かさを はつめい',d:{kasa:.14}},
+ {em:'📰',t:'きょうは とくに おおきな ニュースは なし',d:{}}
+];
+let K=null;
+const kabuStart=()=>{K={day:1,cash:10000,own:{},px:{},hist:{},bought:new Set()};CO.forEach(c=>{K.px[c.id]=c.p;K.hist[c.id]=[c.p];K.own[c.id]=0});K.news={em:'🔔',t:'しじょうが ひらいたよ！ すきな かいしゃの かぶを かってみよう',d:{}};show('kabu');kDraw()};
+const value=()=>CO.reduce((s,c)=>s+K.own[c.id]*K.px[c.id],0);
+const spark=a=>{const mn=Math.min(...a),mx=Math.max(...a),n=a.length;if(n<2)return'';const pts=a.map((v,i)=>`${(i/(n-1)*200).toFixed(1)},${(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${a[n-1]>=a[0]?'var(--up)':'var(--down)'}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
+const kDraw=()=>{$('#kDay').textContent=K.day;const v=value(),tot=K.cash+v,g=tot-10000;
+  $('#news').innerHTML=`<div class="news"><span class="em">${K.news.em}</span><div><small>${K.day}にちめの ニュース</small><b>${K.news.t}</b></div></div>`;
+  $('#kCash').textContent=yen(K.cash);$('#kStock').textContent=yen(v);$('#kTotal').textContent=yen(tot);
+  $('#kGain').innerHTML=`はじめの 10,000えん から <span class="${g>=0?'up':'down'}">${g>=0?'＋':''}${yen(g)}</span>`;
+  $('#kNext').textContent=K.day<10?'つぎの ひへ ▶':'10にちかんの けっかを みる';
+  $('#cos').innerHTML=CO.map(c=>{const h=K.hist[c.id],p=K.px[c.id],pr=h.length>1?h[h.length-2]:p,d=p-pr,dp=pr?d/pr*100:0;
+    return `<div class="co"><span class="em">${c.em}</span><h3>${c.n}</h3><div class="px num">${p.toLocaleString('ja-JP')}えん</div>${spark(h)}<div class="ch num ${d>0?'up':d<0?'down':''}">${d>0?'▲':d<0?'▼':'ー'} ${Math.abs(d)}えん（${dp>=0?'+':''}${dp.toFixed(1)}%）</div>
+     <div class="own"><span>もっている かぶ：${K.own[c.id]}かぶ${K.own[c.id]?`（${yen(K.own[c.id]*p)}）`:''}</span><button class="buy" data-b="${c.id}" ${K.cash<p?'disabled':''}>かう</button><button class="sell" data-s="${c.id}" ${K.own[c.id]?'':'disabled'}>うる</button></div></div>`}).join('');
+  const nOwn=CO.filter(c=>K.own[c.id]>0).length;
+  $('#kTip').textContent='💡 '+(K.day==1?'かぶを かうと、その かいしゃの「もちぶん」を もてるよ。かぶかが あがれば ねうちが ふえ、さがれば へるよ。':nOwn==1?'1つの かいしゃだけだと、その かいしゃの かぶかが さがった とき たいへん。いくつかに わけて かう（ぶんさん）と あんしん。':nOwn>=3?`いま ${nOwn}つの かいしゃに ぶんさん しているね。1つが さがっても ほかで おぎなえるよ。`:'ニュースは あすの かぶかを おしえてくれない。さきの ことは だれにも わからないよ。')};
+$('#cos').addEventListener('click',e=>{const b=e.target.closest('[data-b]'),s=e.target.closest('[data-s]');
+  if(b){const id=b.dataset.b,p=K.px[id];if(K.cash>=p){K.cash-=p;K.own[id]++;K.bought.add(id);tone([660,880])}kDraw()}
+  if(s){const id=s.dataset.s;if(K.own[id]>0){K.own[id]--;K.cash+=K.px[id];tone([880,660])}kDraw()}});
+$('#kNext').onclick=()=>{if(K.day>=10){kabuEnd();return}K.day++;const n=NEWS[R(NEWS.length)];K.news=n;
+  CO.forEach(c=>{const ch=(n.d[c.id]||0)+rnd(-.05,.05);K.px[c.id]=Math.max(10,Math.round(K.px[c.id]*(1+ch)));K.hist[c.id].push(K.px[c.id])});
+  tone([523,784]);say(n.t);kDraw()};
+const kabuEnd=()=>{const tot=K.cash+value(),g=tot-10000;S.bestKabu=Math.max(S.bestKabu,tot);save();
+  $('#dEm').textContent=g>=1500?'🏆':g>0?'📈':g==0?'🙂':'📉';$('#dT').textContent=`10にちめ：ぜんぶで ${yen(tot)}`;
+  $('#dP').textContent=`はじめの 10,000えん から ${g>=0?'＋':''}${yen(g)}`;
+  const best=CO.map(c=>({c,r:K.px[c.id]/c.p})).sort((a,b)=>b.r-a.r),L=[];
+  L.push(`いちばん あがったのは ${best[0].c.em}${best[0].c.n}（${c2p(best[0].c)}）、いちばん さがったのは ${best[4].c.em}${best[4].c.n}（${c2p(best[4].c)}）。`);
+  L.push(K.bought.size>=3?`${K.bought.size}つの かいしゃに ぶんさん できたね。`:'こんどは いくつかの かいしゃに わけて かってみよう（ぶんさん）。');
+  L.push('かぶかは ニュースや みんなの きもちで うごくよ。あがる ことも さがる ことも ある。');
+  L.push('ほんとうの とうしでは、ながい あいだ もって かいしゃの せいちょうを おうえんする かんがえかたも たいせつ。');
+  $('#dL').innerHTML=L.map(x=>`<li>${x}</li>`).join('');G.again='kabu';tone([523,659,784,1047]);say('10にちかん おつかれさま');show('done')};
+const c2p=c=>{const r=(K.px[c.id]/c.p-1)*100;return `${r>=0?'+':''}${r.toFixed(0)}%`};
+let G={};
+$('#again').onclick=()=>G.again=='shop'?shopStart():G.again=='kabu'?kabuStart():G.again=='save'?saveStart():quizStart(G.lv);
+
+/* ================= おかいもの クイズ ================= */
+const ri=(a,b)=>a+R(b-a+1);
+const sh=a=>a.slice().sort(()=>Math.random()-.5);
+const nopt=(ans,step,u='えん')=>{const o=new Set([ans]);for(const d of sh([1,-1,2,-2,3]))if(o.size<4&&ans+d*step>=0)o.add(ans+d*step);return [...o].map(v=>v.toLocaleString('ja-JP')+u)};
+const QL=[
+ ()=>{const k=R(3);if(k==0){const a=ri(1,4),b=ri(0,4),c=ri(0,9),v=a*100+b*10+c;return{q:`100えんだま ${a}まい、10えんだま ${b}まい、1えんだま ${c}まい。ぜんぶで いくら？`,a:v.toLocaleString('ja-JP')+'えん',o:nopt(v,10)}}
+  if(k==1){const p=ri(1,9)*10;return{q:`100えんで ${p}えんの おかしを かうと、おつりは いくら？`,a:(100-p)+'えん',o:nopt(100-p,10)}}
+  const a=ri(2,9)*10,b=ri(2,9)*10;return{q:`${a}えんの ガムと ${b}えんの あめを かうと、ぜんぶで いくら？`,a:(a+b)+'えん',o:nopt(a+b,10)}},
+ ()=>{const k=R(3);if(k==0){const y=pick([500,1000]),p=ri(12,y/10-2)*10;return{q:`${y.toLocaleString('ja-JP')}えんで ${p}えんの ものを かうと、おつりは いくら？`,a:(y-p).toLocaleString('ja-JP')+'えん',o:nopt(y-p,10)}}
+  if(k==1){const p=ri(2,9)*10,n=ri(3,8);return{q:`1こ ${p}えんの えんぴつを ${n}ほん かうと いくら？`,a:(p*n)+'えん',o:nopt(p*n,p)}}
+  const v=ri(1,9)*100+ri(0,9)*10,h=Math.floor(v/100);return{q:`${v}えんを、いちばん すくない まいすうで はらうと、100えんだまは なんまい？（500えんだまは つかわない）`,a:h+'まい',o:nopt(h,1,'まい')}},
+ ()=>{const k=R(4);if(k==0){const p=ri(2,10)*100,w=pick([1,2,3,5]);const v=p*(10-w)/10;return{q:`${p.toLocaleString('ja-JP')}えんの ふくが ${w==5?'はんがく（5わりびき）':w+'わりびき'}。いくらで かえる？`,a:v.toLocaleString('ja-JP')+'えん',o:nopt(v,p/10)}}
+  if(k==1){let a,b,na,nb;do{na=ri(2,5);nb=ri(2,6);a=ri(3,12)*10*na;b=ri(3,12)*10*nb}while(na==nb||a/na==b/nb);const ok=a/na<b/nb?'A':'B';return{q:`どっちが 1こ あたり やすい？<br>A：${na}こで ${a}えん　B：${nb}こで ${b}えん`,a:ok+'の ほうが やすい',o:['Aの ほうが やすい','Bの ほうが やすい','おなじ','わからない']}}
+  if(k==2){const d=ri(2,10)*10,n=pick([7,10,14,30]);return{q:`まいにち ${d}えんずつ ちょきんすると、${n}にちで いくら たまる？`,a:(d*n).toLocaleString('ja-JP')+'えん',o:nopt(d*n,d)}}
+  const b=ri(10,40)*10,s2=b+ri(2,15)*10;return{q:`${b}えんで しいれた ものを ${s2}えんで うったよ。りえき（もうけ）は いくら？`,a:(s2-b)+'えん',o:nopt(s2-b,10)}}];
+const pick=a=>a[R(a.length)];
+let Z=null;
+const quizHome=()=>{show('quiz');$('#quizBody').innerHTML=`<h2 style="margin:0">🛒 おかいもの クイズ</h2><p style="margin:0">レベルを えらんでね。10もん ちゅう 1かいで せいかいした かずで ★が もらえるよ。</p><div class="lvb">${['かぞえる・おつり（100えん）','おつり（500・1000えん）・まとめがい','わりびき・どっちが おとく・りえき'].map((d,i)=>`<button data-lv="${i}"><b>レベル${i+1} ${'★'.repeat(S.quiz[i])}${'☆'.repeat(3-S.quiz[i])}</b><small>${d}</small></button>`).join('')}</div>`};
+const quizStart=lv=>{Z={lv,i:0,ok:0,tries:0,lock:false,qs:Array.from({length:10},()=>QL[lv]())};show('quiz');quizAsk()};
+const quizAsk=()=>{const q=Z.qs[Z.i];Z.tries=0;Z.lock=false;const o=sh([...new Set([q.a,...q.o])]).slice(0,4);if(!o.includes(q.a))o[0]=q.a;
+  $('#quizBody').innerHTML=`<p style="margin:0;font-weight:800">レベル${Z.lv+1}　${Z.i+1} / 10　⭐ ${Z.ok}</p><div class="qq">${q.q}</div><div class="qopts">${sh(o).map(v=>`<button data-a="${v}">${v}</button>`).join('')}</div><p id="qm2" style="min-height:1.6em;font-weight:800;margin:0"></p>`;say(q.q.replace(/<br>/g,'。'))};
+$('#quizBody').addEventListener('click',e=>{const l=e.target.closest('[data-lv]');if(l){quizStart(+l.dataset.lv);return}const b=e.target.closest('[data-a]');if(!b||!Z||Z.lock||b.disabled)return;const q=Z.qs[Z.i];
+  if(b.dataset.a===q.a){if(!Z.tries)Z.ok++;Z.lock=true;b.classList.add('ok');$('#qm2').innerHTML='<span class="up">せいかい！</span>';tone([784,1047]);setTimeout(()=>{Z.i++;Z.i<10?quizAsk():quizEnd()},1100)}
+  else{Z.tries++;b.classList.add('ng');b.disabled=true;tone([220]);if(Z.tries>=2){Z.lock=true;$$('#quizBody [data-a]').forEach(x=>{if(x.dataset.a===q.a)x.classList.add('ok')});$('#qm2').innerHTML=`<span class="down">こたえは ${q.a}</span>`;setTimeout(()=>{Z.i++;Z.i<10?quizAsk():quizEnd()},2200)}else $('#qm2').innerHTML='<span class="down">ちがうよ。もう いちど</span>'}});
+const quizEnd=()=>{const st=Z.ok>=10?3:Z.ok>=8?2:Z.ok>=5?1:0;if(st>S.quiz[Z.lv]){S.quiz[Z.lv]=st;save()}
+  $('#dEm').textContent='★'.repeat(st)||'💪';$('#dT').textContent=`レベル${Z.lv+1}：10もん ちゅう ${Z.ok}もん せいかい`;$('#dP').textContent=st==3?'かんぺき！ おかいもの マスター！':'もういちど ちょうせんすると ★が ふえるかも';
+  $('#dL').innerHTML=['おつり ＝ はらった おかね − ねだん','「1わりびき」は ねだんの 10ぶんの1 やすく なる こと','どっちが おとくかは「1こ あたりの ねだん」で くらべよう'].map(x=>`<li>${x}</li>`).join('');G.again='quiz';G.lv=Z.lv;tone([523,659,784,1047]);show('done')};
+
+/* ================= ちょきん チャレンジ ================= */
+const ITEMS=[['🚲','あたらしい じてんしゃの ベルと ライト',2000],['🧸','おおきな ぬいぐるみ',2200],['⚽','サッカーボール',1800],['📚','ずかん セット',2000],['🎨','えのぐ セット',1900]];
+let W=null;
+const saveStart=()=>{const it=pick(ITEMS);W={wk:1,cash:0,happy:3,it,log:[]};show('save');saveWeek()};
+const happyH=()=>'😊'.repeat(W.happy)+'<span style="opacity:.25">'+'😊'.repeat(5-W.happy)+'</span>';
+const saveWeek=()=>{if(W.wk>8){saveEnd();return}const ev=Math.random()<.4?pick(['tetsu','oba','sale','risoku']):null;W.ev=ev;
+  const pct=Math.min(100,W.cash/W.it[2]*100);
+  $('#saveBody').innerHTML=`<h2 style="margin:0">🐷 ${W.wk}しゅうめ / 8しゅう</h2>
+  <p style="margin:0">ほしい もの：<b>${W.it[0]} ${W.it[1]}（${W.it[2].toLocaleString('ja-JP')}えん）</b></p>
+  <div class="pig"><i style="width:${pct}%"></i></div><p style="margin:0">ちょきんばこ：<b>${W.cash.toLocaleString('ja-JP')}えん</b>（あと ${Math.max(0,W.it[2]-W.cash).toLocaleString('ja-JP')}えん）</p>
+  <div class="meter">きもち：${happyH()}</div>
+  ${ev?`<div class="tip">${{tetsu:'🧹 おうちの おてつだいを したよ。おこづかいが 100えん ふえた！',oba:'👵 おばあちゃんが あそびに きて 500えん くれた！',sale:'🃏 ほしかった カードが セールで 200えん！ かう？（かうと きもちが ふえるよ）',risoku:'🏦 ぎんこうに あずけて いた ぶんに「りそく」が ついた！ ちょきんの 2%（ふえる おかね）'}[ev]}</div>`:''}
+  <p style="margin:0;font-weight:800">こんしゅうの おこづかい 300えん${ev=='tetsu'?' ＋ 100えん':''}。どうする？</p>
+  <div class="wk"><button class="ch" data-w="all">🐷 ぜんぶ ちょきん（きもち −1）</button><button class="ch" data-w="some">🍬 100えん つかって、のこりは ちょきん</button><button class="ch" data-w="spend">🎈 ぜんぶ つかって あそぶ（きもち ＋1）</button>${ev=='sale'?'<button class="ch" data-w="sale">🃏 セールの カードも かう（−200えん、きもち ＋2）</button>':''}</div>`};
+$('#saveBody').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||!W)return;const w=b.dataset.w;let inc=300+(W.ev=='tetsu'?100:0)+(W.ev=='oba'?500:0);
+  if(W.ev=='risoku')W.cash+=Math.round(W.cash*.02);
+  if(w=='all'){W.cash+=inc;W.happy--}else if(w=='some'){W.cash+=inc-100}else if(w=='spend'){W.cash+=inc-300;W.happy++}else{W.cash+=inc-200;W.happy+=2}
+  W.happy=Math.max(0,Math.min(5,W.happy));if(W.happy==0){W.log.push(`${W.wk}しゅうめ：がまんしすぎて つかれちゃった`);W.cash=Math.max(0,W.cash-200);W.happy=2}
+  tone([660,880]);W.wk++;saveWeek()});
+const saveEnd=()=>{const ok=W.cash>=W.it[2];if(ok){S.saveOk++;save()}
+  $('#dEm').textContent=ok?W.it[0]:'🐷';$('#dT').textContent=ok?`${W.it[1]}を かえた！`:`あと ${(W.it[2]-W.cash).toLocaleString('ja-JP')}えん たりなかった…`;
+  $('#dP').textContent=`8しゅうで ${W.cash.toLocaleString('ja-JP')}えん ためた・きもち ${'😊'.repeat(W.happy)}`;
+  const L=['ちょきんは「いま つかう」か「あとで もっと いい ものを かう」かを えらぶ こと。','すこしずつ でも まいしゅう ためると、おおきな かいものが できるよ。','ぎんこうに あずけると「りそく」が ついて すこし ふえる。',...W.log];
+  $('#dL').innerHTML=L.map(x=>`<li>${x}</li>`).join('');G.again='save';tone(ok?[523,659,784,1047]:[330,262]);show('done');drawHome()};
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

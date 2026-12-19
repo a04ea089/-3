@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天下布武 戦国RPG</title>
+<meta name="claude:search" content="戦国武将を主人公にしたターン制のブラウザRPG。織田信長・武田信玄・上杉謙信から大名を選び、各国の武将と合戦して天下統一を目指す。攻撃・奥義・兵糧・防御のコマンドバトル、レベルアップ、城下町での装備購入がある。漆黒と金と朱の和風デザインで、スマホで遊べるドラクエ風の簡易RPG。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#160b09;--lac:#24120e;--ink:#f3e9d6;--mut:#bfa98a;--gold:#d9ad48;--red:#c8341f;--line:#4a2c22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.m{font-family:"Shippori Mincho B1",serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--lac);font-weight:700}
+.btn.gold{background:var(--gold);color:#1b0d08}.btn.red{background:var(--red);border-color:#f08a6e}
+.btn:disabled{opacity:.4;cursor:default}
+main{max-width:720px;margin:0 auto;padding:16px}
+rt{font-size:.5em;font-weight:500;letter-spacing:0;line-height:1}
+body.nofuri rt{display:none}
+.log{line-height:2}.furi{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:14px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.title{text-align:center;padding-top:20px}
+.title h1{font-size:clamp(44px,13vw,76px);color:var(--gold);letter-spacing:.08em;text-shadow:0 3px 0 #5a1d10}
+.title .sub{color:var(--mut);margin:10px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.card{display:grid;justify-items:center;gap:4px;padding:14px 12px;border-radius:14px;border:2px solid var(--line);background:linear-gradient(#2c1611,#1b0d0a);text-align:center}
+.card:hover,.card:focus-visible{border-color:var(--gold)}
+.card svg{width:130px;height:158px}
+.card b{font-family:"Shippori Mincho B1",serif;font-size:24px}
+.card span{color:var(--mut);font-size:14px}.card em{font-style:normal;color:var(--gold);font-weight:700}
+.card small{font-size:13px;color:var(--mut)}
+.pick{font-family:"Shippori Mincho B1",serif;font-size:20px;margin-top:22px}
+</style>
+<main id="app"><section class="title"><h1>天下布武</h1><p class="sub">戦国武将RPG — 読み込み中…</p></section></main>
+
+<style>
+.bar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--lac);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:sticky;top:0;z-index:2}
+
+.bar h2{font-size:22px}.bar .row{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}
+.bar .row b{color:var(--ink)}
+.gauge{height:10px;border-radius:6px;background:#3a211a;overflow:hidden;margin:4px 0}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#e0573c,#f0a24a);transition:width .35s}
+.gauge.ki i{background:linear-gradient(90deg,#3d7bd9,#8fd3ff)}
+.gauge.xp i{background:var(--gold)}
+.road{position:relative;margin:18px 0;padding-left:8px}
+.road::before{content:"";position:absolute;left:35px;top:20px;bottom:20px;width:4px;background:repeating-linear-gradient(var(--gold) 0 10px,transparent 10px 18px);opacity:.5}
+.node{position:relative;display:grid;grid-template-columns:62px 1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 0;min-height:56px}
+.node .dot{grid-row:span 2;position:relative;width:58px}.node .dot .por{width:58px;height:58px}.node .dot i{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:var(--bg);display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700}
+.node .pv{font-size:13px;color:var(--mut)}.node b{font-family:"Shippori Mincho B1",serif;font-size:20px;grid-column:2}
+.node small{grid-row:1/3;grid-column:3;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.node.done .dot i{background:var(--gold);color:#1b0d08}
+.node.now .dot .por{border-color:#ff7a5c;animation:pulse 1.4s infinite}.node.now .dot i{background:var(--red);color:#fff}.node.lock .por svg{filter:brightness(0)}
+.node.now small{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.node.lock .pv,.node.lock b,.node.lock small{opacity:.4}.node.lock .por{background:#2a1712}
+.node.final b{color:var(--gold)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(200,52,31,.25)}}
+.jmap{margin:14px -16px 4px;border-block:3px solid var(--gold);overflow-x:auto;overflow-y:hidden;background:#13202d;overscroll-behavior-x:contain}
+@media(min-width:760px){.jmap{margin-inline:0;border:3px solid var(--gold);border-radius:16px}}
+.jmap svg{display:block;max-width:none;width:100%;height:auto}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin:2px 0 0}
+.rt{fill:none;stroke:#7a5a34;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round}
+.rt-done{fill:none;stroke:#c8341f;stroke-width:5;stroke-linecap:round;opacity:.85}
+.nd .c{stroke:#1b0d08;stroke-width:3}.nd.done .c{fill:#d9ad48}.nd.now .c{fill:#c8341f;animation:np 1.2s infinite}.nd.lock .c{fill:#8a7a62}
+.nd:not(.lock){cursor:pointer}.nd:focus{outline:none}.nd:focus-visible .c{stroke:#fff;stroke-width:5}
+@keyframes np{50%{stroke-width:9;stroke:#ffb199}}
+.lb{font:800 19px "Shippori Mincho B1",serif;fill:#1b0d08;paint-order:stroke;stroke:#efdcb2;stroke-width:4px;stroke-linejoin:round}
+.rb{font:700 11px "Zen Kaku Gothic New",sans-serif;fill:#1b0d08;paint-order:stroke;stroke:#efdcb2;stroke-width:4px;stroke-linejoin:round}
+.nd.lock .lb,.nd.lock .rb{opacity:.6}
+#fps{fill:#4a2a14;opacity:.8}
+.here{text-align:center;color:var(--gold);font-weight:700;margin:4px 0}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.toast{min-height:24px;color:var(--gold);text-align:center;margin:10px 0;font-weight:700}
+.shop{display:grid;gap:10px;margin-top:12px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:var(--lac);border:1px solid var(--line);border-radius:12px;padding:12px}
+.item b{font-family:"Shippori Mincho B1",serif;font-size:18px}.item span{color:var(--mut);font-size:14px}
+.item .btn{grid-row:1/3;grid-column:2;min-width:96px}
+</style>
+
+<style>
+.arena{position:relative;height:min(64vw,330px);min-height:250px;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:linear-gradient(#2a1420 0%,#7a2f22 52%,#d27a3a 70%,#3b2416 71%,#24150d 100%)}
+.arena .sky{position:absolute;inset:0;width:100%;height:100%}
+.side{position:absolute;bottom:6%;width:42%;display:grid;justify-items:center}
+.side.p{left:3%}.side.e{right:3%}
+.side svg{width:min(38vw,175px);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.side svg{animation:idle 2.6s ease-in-out infinite}.side.e svg{animation-delay:-1.3s}
+@keyframes idle{50%{transform:translateY(-4px)}}
+.por{display:block;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:radial-gradient(circle at 50% 40%,#7a3a26,#1b0d0a)}
+.por svg{width:100%!important;height:100%!important;display:block}
+.flash{position:absolute;left:0;right:0;top:34%;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;background:linear-gradient(90deg,transparent,rgba(10,4,3,.92) 15%,rgba(10,4,3,.92) 85%,transparent);border-block:2px solid var(--gold);animation:fl 1.1s forwards;z-index:3}
+.flash .por{width:70px;height:70px}.flash b{display:block;font:800 26px "Shippori Mincho B1",serif;color:var(--gold)}.flash span{font-size:14px}
+@keyframes fl{0%{transform:translateX(-60%);opacity:0}15%,85%{transform:none;opacity:1}100%{transform:translateX(60%);opacity:0}}
+.cut .por.big{width:150px;height:150px;margin:0 auto 10px;border-width:4px}
+.cut .pv{color:var(--mut);font-size:14px}.cut h2{font-size:34px;margin:2px 0 8px}.cut .q{font-family:"Shippori Mincho B1",serif;font-size:19px}
+.hit{animation:hit .4s}.lunge-p{animation:lp .35s}.lunge-e{animation:le .35s}
+.charge svg{filter:drop-shadow(0 0 12px #ff5a3c) drop-shadow(0 0 4px #ffd27a)}
+@keyframes hit{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes lp{50%{transform:translateX(28px)}}@keyframes le{50%{transform:translateX(-28px)}}
+.fx{position:absolute;top:10%;left:0;right:0;text-align:center;pointer-events:none}
+.pop{position:absolute;left:50%;transform:translateX(-50%);font:800 30px "Shippori Mincho B1",serif;color:#fff;text-shadow:0 2px 0 #000,0 0 8px #000;animation:pop .9s forwards;white-space:nowrap}
+.pop.heal{color:#9df59a}.pop.crit{color:#ffd24a;font-size:38px}.pop.miss{color:#ccc;font-size:22px}
+@keyframes pop{0%{opacity:0;top:20px}15%{opacity:1;top:0}100%{opacity:0;top:-40px}}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.hud>div{background:var(--lac);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.hud b{font-family:"Shippori Mincho B1",serif;font-size:17px;display:block}
+.hud .n{display:flex;justify-content:space-between;color:var(--mut)}
+.log{background:#0e0605;border:2px solid var(--gold);border-radius:12px;padding:10px 14px;min-height:96px;font-size:15px}
+.log p{margin:0 0 2px}.log p:last-child{color:var(--gold);font-weight:700}
+.cmd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cmd .btn{min-height:56px;font-size:17px}
+.cmd .btn small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.cmd .btn.gold small{color:#4a2a10}
+.flee{display:block;margin:12px auto 0;background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px}
+.ov{position:fixed;inset:0;background:rgba(10,4,3,.82);display:grid;place-items:center;padding:16px;z-index:9}
+.ov .box{background:var(--lac);border:2px solid var(--gold);border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center}
+.ov h2{font-size:44px;color:var(--gold);margin-bottom:12px}.ov p{margin:4px 0}
+.ov .btn{margin-top:16px;width:100%}
+.end{text-align:center;padding-top:24px}.end h1{font-size:clamp(48px,15vw,84px);color:var(--gold)}
+.end svg{width:150px;height:auto;margin:16px 0}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const W={
+ nobunaga:{n:'織田信長',home:'尾張',r:'おわり',g:[136.95,35.05],lp:'r',c:'#2a2624',t:'#d9ad48',f:'#d9ad48',mon:'天',crest:'sun',cape:'#b3261e',head:'kabuto',face:'fierce',hair:'mustache',wpn:'gun',q:'是非に及ばず！',hp:100,atk:19,def:6,crit:.1,sk:'三段撃ち',skd:'鉄砲三連射。防御を無視して三回攻撃'},
+ shingen:{n:'武田信玄',home:'甲斐',r:'かい',g:[138.57,35.66],lp:'t',c:'#b8321f',t:'#f0dfa8',f:'#fff',mon:'風',crest:'horns',head:'shaguma',face:'fierce',hair:'beard',wpn:'gunbai',skin:'#e9c39a',q:'人は城、人は石垣',hp:128,atk:15,def:8,crit:.08,sk:'風林火山',skd:'強撃を放ち、体力を25%回復'},
+ kenshin:{n:'上杉謙信',home:'越後',r:'えちご',g:[138.24,37.15],lp:'r',c:'#e6e0d2',t:'#1d2f5c',f:'#1d2f5c',mon:'毘',cape:'#1d2f5c',head:'hood',face:'calm',wpn:'katana',q:'毘沙門天の加護ぞある',hp:110,atk:17,def:7,crit:.2,sk:'車懸りの陣',skd:'2.4倍の一撃。敵の溜めを崩す'}};
+const FOES=[
+ {n:'野盗の頭目',k:'甲賀',r:'こうか',g:[136.17,34.97],lp:'b',p:'甲賀の山中',c:'#6b4a2b',t:'#a8865a',f:'#fff',mon:'賊',head:'band',face:'wild',hair:'stubble',wpn:'yari',skin:'#d9a77c',q:'身ぐるみ置いていけ！'},
+ {n:'今川義元',k:'駿河',r:'するが',g:[138.38,34.98],lp:'b',p:'駿河',c:'#6d4a8c',t:'#e0c15a',f:'#fff',mon:'今',head:'eboshi',face:'noble',wpn:'fan',skin:'#fbf3e6',q:'麿の行列を邪魔するでおじゃるか'},
+ {n:'斎藤道三',k:'美濃',r:'みの',g:[136.76,35.42],lp:'t',p:'美濃',c:'#55652c',t:'#c9b87a',f:'#fff',mon:'斎',head:'bald',face:'sly',hair:'beard',hc:'#6a6460',wpn:'yari',q:'美濃の蝮、甘く見るでないぞ'},
+ {n:'浅井長政',k:'近江',r:'おうみ',g:[136.27,35.45],lp:'l',p:'近江',c:'#2f5d62',t:'#cfd9d0',f:'#fff',mon:'浅',head:'kabuto',crest:'horns',face:'young',wpn:'katana',q:'義のため、ここは通さぬ！'},
+ {n:'北条氏康',k:'相模',r:'さがみ',g:[139.15,35.25],lp:'r',p:'相模',c:'#b07a16',t:'#2a1a0a',f:'#1b0d08',mon:'北',head:'kabuto',crest:'moon',face:'fierce',hair:'mustache',scar:1,wpn:'katana',q:'小田原の守り、破れるものか'},
+ {n:'毛利元就',k:'安芸',r:'あき',g:[132.7,34.66],lp:'b',p:'安芸',c:'#1e4f8a',t:'#e6d48a',f:'#fff',mon:'毛',head:'kabuto',crest:'sun',face:'old',hair:'longwhite',wpn:'arrows',q:'一本の矢は折れても、三本は折れぬ'}];
+const SHOP=[
+ {id:'pill',n:'兵糧丸',d:'合戦中に体力を半分回復（何個でも）',g:30},
+ {id:'sword1',n:'備前長船の太刀',d:'攻撃 +6',g:150,atk:6},
+ {id:'armor1',n:'南蛮胴',d:'防御 +5',g:150,def:5},
+ {id:'gunbai',n:'名軍配',d:'最大体力 +40',g:220,hp:40},
+ {id:'sword2',n:'名刀 正宗',d:'攻撃 +12',g:420,atk:12},
+ {id:'armor2',n:'金小札の当世具足',d:'防御 +10',g:420,def:10}];
+
+/* ---------- furigana ---------- */
+const DICT=new Map();for(const r of `天下布武[てんかふぶ] 戦国[せんごく] 武将[ぶしょう] 群雄[ぐんゆう] 討[う]ち取[と]った 討[う]ち 京[きょう] 上[のぼ]れ 続[つづ]き 国[こく] 平定[へいてい] 新[あら]たに 新[あたら]しく 大名[だいみょう] 選[えら]べ 体力[たいりょく] 体[たい] 攻撃[こうげき] 攻[こう] 防御[ぼうぎょ] 防[ぼう] 会心[かいしん] 出[で]やすい 奥義[おうぎ] 織田信長[おだのぶなが] 武田信玄[たけだしんげん] 上杉謙信[うえすぎけんしん] 尾張[おわり] 甲斐[かい] 越後[えちご] 三段撃[さんだんう]ち 鉄砲[てっぽう] 三連射[さんれんしゃ] 無視[むし] 三回[さんかい] 風林火山[ふうりんかざん] 強撃[きょうげき] 放[はな]ち 放[はな]てぇ 回復[かいふく] 車懸[くるまがか]り 陣[じん] 倍[ばい] 一撃[いちげき] 敵[てき] 溜[た]め 崩[くず]す 崩[くず]れた 野盗[やとう] 頭目[とうもく] 甲賀[こうか] 山中[さんちゅう] 今川義元[いまがわよしもと] 駿河[するが] 斎藤道三[さいとうどうさん] 美濃[みの] 浅井長政[あざいながまさ] 近江[おうみ] 北条氏康[ほうじょううじやす] 相模[さがみ] 毛利元就[もうりもとなり] 安芸[あき] 天下分[てんかわ]け目[め] 天下統一[てんかとういつ] 天下[てんか] 兵糧丸[ひょうろうがん] 合戦中[かっせんちゅう] 半分[はんぶん] 何個[なんこ] 備前長船[びぜんおさふね] 太刀[たち] 南蛮胴[なんばんどう] 名軍配[めいぐんばい] 最大[さいだい] 名刀[めいとう] 正宗[まさむね] 金小札[きんこざね] 当世具足[とうせいぐそく] 具足[ぐそく] 所持金[しょじきん] 所持[しょじ] 金[きん] 城下町[じょうかまち] 刀[かたな] 一度[いちど] 買[か]えば 買[か]う 効[き]く 手[て]に入[い]れた 戻[もど]る 再戦[さいせん] 出陣[しゅつじん] 未踏[みとう] 済[すみ] 鍛錬[たんれん] 足軽大将[あしがるだいしょう] 足軽[あしがる] 稽古場[けいこば] 稽古[けいこ] 休息[きゅうそく] 全快[ぜんかい] 足[た]りぬ 休[やす]み 立[た]ちはだかる 気力[きりょく] 被害[ひがい] 半減[はんげん] 退却[たいきゃく] 態勢[たいせい] 立[た]て直[なお]そう 力[ちから] 残[のこ]り 損害[そんがい] 大損害[だいそんがい] 疾[はや]き 風[かぜ] 如[ごと]く 構[かま]え 食[た]べた 守[まも]り 固[かた]めた 渾身[こんしん] 受[う]け止[と]め 次[つぎ] 備[そな]えよ 勝利[しょうり] 経験[けいけん] 上[あ]がった 強[つよ]く 拾[ひろ]った 入[はい]る 敗走[はいそう] 無念[むねん] 兵[へい] 退[しりぞ]いた 蓄[たくわ]えよう 別[べつ] 始[はじ]める 始[はじ]めます 今[いま] 進[すす]み具合[ぐあい] 消[き]えます 読[よ]み込[こ]み中[ちゅう] 是非[ぜひ] 及[およ]ばず 人[ひと] 城[しろ] 石垣[いしがき] 毘沙門天[びしゃもんてん] 加護[かご] 身[み]ぐるみ 置[お]いて 麿[まろ] 行列[ぎょうれつ] 邪魔[じゃま] 蝮[まむし] 甘[あま]く 見[み]る 義[ぎ] 通[とお]さぬ 小田原[おだわら] 破[やぶ]れる 一本[いっぽん] 矢[や] 折[お]れても 三本[さんぼん] 折[お]れぬ 手加減[てかげん] 勝負[しょうぶ] 現在地[げんざいち] 進軍中[しんぐんちゅう] 着陣[ちゃくじん] 地図[ちず] 指[ゆび] 横[よこ] 動[うご]かせます`.split(/\s+/))DICT.set(r.replace(/\[[^\]]*\]/g,''),r.replace(/([\u4e00-\u9fff々]+)\[([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>'));
+const RE=new RegExp([...DICT.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+function furi(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[\u4e00-\u9fff]/.test(n.data)&&!n.parentElement.closest('ruby,svg,script,style')?1:3});
+ const L=[];while(tw.nextNode())L.push(tw.currentNode);
+ for(const n of L){const e=esc(n.data),h=e.replace(RE,m=>DICT.get(m));if(h===e)continue;const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)}}
+const OPT={childList:true,subtree:true,characterData:true};
+const mo=new MutationObserver(()=>{mo.disconnect();furi(document.body);mo.observe(document.body,OPT)});
+let FON=true;try{FON=localStorage.getItem('sengoku-furi')!=='off'}catch(e){}
+document.body.classList.toggle('nofuri',!FON);
+const fbtn=()=>`<button class="furi" data-furi>ふりがな：${FON?'あり':'なし'}</button>`;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-furi]');if(!b)return;FON=!FON;document.body.classList.toggle('nofuri',!FON);
+ try{localStorage.setItem('sengoku-furi',FON?'on':'off')}catch(e){}document.querySelectorAll('[data-furi]').forEach(x=>x.textContent=`ふりがな：${FON?'あり':'なし'}`);if($('#jm')&&!MOVING)map()});
+const KEY='sengoku-rpg-v1';
+let S=null,B=null;
+const load=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+let UID=0;
+function spr(w,o={}){
+ const id='g'+(++UID),c=w.c,t=w.t||'#d9ad48',sk=w.skin||'#f1d0a8',D='#1c1714',hc=w.hc||D,L=`stroke="${D}" stroke-width="1.8" stroke-linejoin="round"`;
+ const lace=(x1,x2,ys)=>ys.map(y=>`<path d="M${x1} ${y}H${x2}" stroke="${t}" stroke-width="1.6"/>`).join('');
+ let back='',head='',front='',wp='';
+ const crest={sun:`<circle cx="70" cy="27" r="7" fill="${t}" ${L}/><circle cx="70" cy="27" r="3" fill="#c0392b"/>`,
+  moon:`<path d="M50 30Q70 2 90 30Q70 16 50 30Z" fill="#e8c45a" ${L}/>`,
+  horns:`<path d="M66 36Q52 22 56 4M74 36Q88 22 84 4" stroke="${D}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M66 36Q52 22 56 4M74 36Q88 22 84 4" stroke="#e8c45a" stroke-width="4" fill="none" stroke-linecap="round"/>`}[w.crest]||'';
+ const kabuto=`<path d="M54 42Q70 12 86 42Z" fill="#2b2522" ${L}/><path d="M70 17V41M62 21L64 41M78 21L76 41" stroke="#5a4e46" stroke-width="1.4"/>
+  <path d="M51 42Q70 35 89 42L87 47Q70 41 53 47Z" fill="${D}"/><path d="M52 41l-10-6 2 12zM88 41l10-6-2 12z" fill="${c}" ${L}/>`;
+ const shikoro=`<path d="M55 40L38 66L58 62ZM85 40L102 66L82 62Z" fill="${c}" ${L}/><path d="M50 50L58 50M46 56L58 56M90 50L82 50M94 56L82 56" stroke="${t}" stroke-width="1.5"/>`;
+ // headgear
+ if(w.head==='kabuto'){back+=shikoro;head+=kabuto+crest}
+ if(w.head==='shaguma'){back+=`<path d="M58 30Q30 56 40 104Q46 128 32 140Q66 128 62 100Q58 66 80 34Z" fill="#f6f2ea" ${L}/><path d="M52 44Q40 76 46 112M58 44Q50 80 54 110" stroke="#cfc6b6" stroke-width="1.5" fill="none"/>`+shikoro;head+=kabuto+crest}
+ if(w.head==='hood'){back+=`<path d="M56 56Q40 84 46 104L60 100Q56 80 62 62Z" fill="#f6f2ea" ${L}/>`;head+=`<path d="M70 22Q90 22 91 46Q92 70 70 78Q48 70 49 46Q50 22 70 22ZM70 36Q59 36 59 50Q60 64 70 66Q80 64 81 50Q81 36 70 36Z" fill="#f6f2ea" fill-rule="evenodd" ${L}/><path d="M56 30Q70 26 84 30M54 66Q70 74 86 66" stroke="#cfc6b6" stroke-width="1.5" fill="none"/>`}
+ if(w.head==='eboshi'){head+=`<path d="M55 44Q70 30 85 44L85 38Q70 26 55 38Z" fill="${D}"/><path d="M60 37Q57 12 76 2Q90 10 82 37Z" fill="${D}" ${L}/><path d="M66 30Q70 16 78 10" stroke="#4a403a" stroke-width="1.5" fill="none"/>`}
+ if(w.head==='bald'){head+=`<ellipse cx="64" cy="34" rx="5" ry="2.5" fill="#fff" opacity=".55"/>`}
+ if(w.head==='band'){head+=`<path d="M54 46L51 30L58 36L60 22L66 33L71 20L75 33L81 23L83 36L90 30L86 46Q70 36 54 46Z" fill="${D}"/><rect x="54" y="38" width="32" height="6" rx="2" fill="#c0392b"/><path d="M55 40L41 34L44 46Z" fill="#c0392b"/>`}
+ if(w.head==='jingasa'){head+=`<path d="M56 44Q70 34 84 44L84 40Q70 32 56 40Z" fill="${D}"/><path d="M40 41L70 22L100 41Q70 48 40 41Z" fill="#2b2522" ${L}/><circle cx="70" cy="34" r="4" fill="${t}"/>`}
+ // face
+ const fc=w.face==='noble'?'#fbf6ee':sk, fh=w.head==='bald'?`<path d="M55 50Q54 26 70 26Q86 26 85 50Q86 68 70 68Q54 68 55 50Z" fill="${fc}" ${L}/>`:`<ellipse cx="70" cy="51" rx="14.5" ry="16" fill="${fc}" ${L}/>`;
+ const F={fierce:`<path d="M60 43L68 47M80 43L72 47" stroke="${D}" stroke-width="2.8" stroke-linecap="round"/><path d="M61 50.5h6M73 50.5h6" stroke="${D}" stroke-width="2.6" stroke-linecap="round"/><path d="M65 61h10" stroke="#5a2a1a" stroke-width="1.8" stroke-linecap="round"/>`,
+  calm:`<path d="M60 45q4-2.5 8 0M72 45q4-2.5 8 0" stroke="${D}" stroke-width="2" fill="none"/><path d="M61 51q3 2 6 0M73 51q3 2 6 0" stroke="${D}" stroke-width="2" fill="none"/><path d="M66 60q4 2 8 0" stroke="#8a4a3a" stroke-width="1.6" fill="none"/>`,
+  noble:`<ellipse cx="63" cy="40" rx="2.6" ry="1.6" fill="${D}"/><ellipse cx="77" cy="40" rx="2.6" ry="1.6" fill="${D}"/><path d="M61 50q3-1.5 6 0M73 50q3-1.5 6 0" stroke="${D}" stroke-width="1.8" fill="none"/><circle cx="60" cy="56" r="3" fill="#f2a3a3" opacity=".7"/><circle cx="80" cy="56" r="3" fill="#f2a3a3" opacity=".7"/><path d="M67 60q3 2 6 0" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
+  sly:`<path d="M60 45L68 46M72 44L80 41" stroke="${D}" stroke-width="2.4" stroke-linecap="round"/><path d="M61 51L67 50M73 50L79 49" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/><path d="M64 60q6 3 11-2" stroke="#5a2a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  old:`<path d="M59 45q5-3 9 0M72 45q5-3 9 0" stroke="#f4f1ea" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M62 51h4M74 51h4" stroke="${D}" stroke-width="2" stroke-linecap="round"/><path d="M63 38q7-2 14 0M58 55l3 2M82 55l-3 2" stroke="#b88a66" stroke-width="1.2" fill="none"/>`,
+  young:`<path d="M60 45h7M73 45h7" stroke="${D}" stroke-width="2.4" stroke-linecap="round"/><circle cx="64" cy="51" r="2.6" fill="${D}"/><circle cx="76" cy="51" r="2.6" fill="${D}"/><circle cx="65" cy="50" r=".9" fill="#fff"/><circle cx="77" cy="50" r=".9" fill="#fff"/><path d="M66 60q4 2 8 0" stroke="#8a4a3a" stroke-width="1.6" fill="none"/>`,
+  wild:`<path d="M59 43L68 46M81 43L72 46" stroke="${D}" stroke-width="2.6" stroke-linecap="round"/><circle cx="64" cy="51" r="3" fill="#fff" ${L}/><circle cx="76" cy="51" r="3" fill="#fff" ${L}/><circle cx="64.5" cy="51" r="1.3" fill="${D}"/><circle cx="76.5" cy="51" r="1.3" fill="${D}"/><path d="M63 59Q70 65 77 59Z" fill="#fff" ${L}/>`}[w.face]||'';
+ const H={mustache:`<path d="M61 58q4.5-4 9-1q4.5-3 9 1" stroke="${hc}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  beard:`<path d="M56 53Q56 74 70 77Q84 74 84 53Q80 65 70 65Q60 65 56 53Z" fill="${hc}"/><path d="M61 58q4.5-4 9-1q4.5-3 9 1" stroke="${hc}" stroke-width="3" fill="none"/>`,
+  longwhite:`<path d="M59 58Q60 76 70 90Q80 76 81 58Q76 66 70 66Q64 66 59 58Z" fill="#f4f1ea" ${L}/><path d="M62 58q4-3 8-1q4-2 8 1" stroke="#f4f1ea" stroke-width="3" fill="none"/>`,
+  stubble:`<path d="M58 60Q70 72 82 60" stroke="#6b5a4e" stroke-width="3" stroke-dasharray="1 2" fill="none"/>`}[w.hair]||'';
+ const scar=w.scar?`<path d="M75 41L81 58M73 44l4-1M76 49l4-1" stroke="#b5533a" stroke-width="1.6"/>`:'';
+ const armored=w.head!=='eboshi';
+ // weapons (held in front hand at ~107,96)
+ const W2={katana:`<path d="M108 90L134 24" stroke="#5c6670" stroke-width="5.5" stroke-linecap="round"/><path d="M108 90L134 24" stroke="#eef3f6" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="109" cy="88" rx="6" ry="2.6" transform="rotate(-68 109 88)" fill="${t}" ${L}/><path d="M104 102L109 89" stroke="${D}" stroke-width="5" stroke-linecap="round"/>`,
+  gun:`<path d="M44 108L58 98L138 82L139 86L62 104L52 114Z" fill="#7a4a28" ${L}/><path d="M60 98L139 82" stroke="#3b3b3b" stroke-width="3.5" stroke-linecap="round"/><path d="M76 99q-6 10 4 14" stroke="#c0392b" stroke-width="1.6" fill="none"/>`,
+  gunbai:`<path d="M106 98L116 64" stroke="${D}" stroke-width="4" stroke-linecap="round"/><path d="M114 66Q100 54 108 38Q118 24 130 36Q138 52 124 66Q120 70 114 66Z" fill="${t}" ${L}/><circle cx="119" cy="48" r="7" fill="#c0392b"/><circle cx="119" cy="48" r="3" fill="${D}"/>`,
+  yari:`<path d="M106 150L114 22" stroke="#5a3b1e" stroke-width="4" stroke-linecap="round"/><path d="M111 26L115 2L119 27Z" fill="#eef3f6" ${L}/><path d="M108 28h10" stroke="${t}" stroke-width="3"/>`,
+  arrows:[0,6,12].map(d=>`<path d="M${96+d} 116L${124+d} 44" stroke="#8a6a3a" stroke-width="2.4"/><path d="M${124+d} 44l-1-8 5 6z" fill="#ddd" ${L}/><path d="M${97+d} 113l-4 4M${99+d} 110l-4 4" stroke="#fff" stroke-width="2"/>`).join(''),
+  fan:`<path d="M106 96L94 64A32 32 0 0 1 128 66Z" fill="${t}" ${L}/><path d="M106 96L102 64M106 96L111 62M106 96L120 63" stroke="#8a6a2a" stroke-width="1"/><circle cx="111" cy="70" r="4" fill="#c0392b"/>`};
+ const body=`
+ <ellipse cx="70" cy="162" rx="40" ry="6" fill="#000" opacity=".3"/>
+ <rect x="28" y="8" width="3.5" height="112" fill="#5a3b1e"/><path d="M6 10h22v52h-22z" fill="${c}" ${L}/><path d="M6 10h22v6h-22z" fill="${t}"/>
+ ${w.cape?`<path d="M50 70Q28 112 32 148L70 138L108 148Q112 112 90 70Z" fill="${w.cape}" ${L}/><path d="M50 72Q34 112 38 144" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none"/>`:''}
+ ${w.wpn==='gun'?W2.gun:''}
+ <path d="M46 72L36 98" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M40 86L36 98" stroke="${D}" stroke-width="9" stroke-linecap="round"/><circle cx="35" cy="100" r="5" fill="${sk}" ${L}/>
+ <path d="M52 124h15v34h-15zM73 124h15v34h-15z" fill="#2b2420"/>${armored?`<rect x="52" y="134" width="15" height="20" rx="3" fill="${D}" stroke="${t}"/><rect x="73" y="134" width="15" height="20" rx="3" fill="${D}" stroke="${t}"/>`:''}
+ <path d="M47 158h21v6H44zM72 158h21l3 6H72z" fill="#3a2a1e"/>
+ ${armored?[44,57,70,83].map(x=>`<rect x="${x}" y="102" width="13" height="26" rx="2" fill="${c}" ${L}/>${lace(x+1,x+12,[109,116,123])}`).join(''):`<path d="M46 100h48l6 30H40z" fill="${c}" ${L}/><path d="M60 102l-3 28M80 102l3 28" stroke="${D}" stroke-opacity=".4"/>`}
+ ${back}
+ <path d="M48 70Q70 63 92 70L95 106Q70 112 45 106Z" fill="${c}" ${L}/>
+ ${armored?`<path d="M49 80Q70 75 91 80M49 88Q70 83 92 88M48 96Q70 91 93 96" stroke="${t}" stroke-width="1.8" fill="none"/>`:`<path d="M60 68L70 90L80 68" stroke="${t}" stroke-width="3" fill="none"/>`}
+ <path d="M48 70Q70 63 92 70L95 106Q70 112 45 106Z" fill="url(#${id})"/>
+ <rect x="45" y="100" width="50" height="6" rx="2" fill="${t}" ${L}/>
+ ${armored?`<path d="M34 67h17l-2 31H31zM89 67h17l3 31H91z" fill="${c}" ${L}/>${lace(33,49,[75,83,91])}${lace(91,107,[75,83,91])}`:`<path d="M36 68Q42 64 50 68L48 92H32zM90 68Q98 64 104 68L108 92H92z" fill="${c}" ${L}/>`}
+ <rect x="64" y="60" width="12" height="11" fill="${sk}"/>${armored?`<path d="M56 64Q70 73 84 64v7Q70 80 56 71Z" fill="${D}"/>`:''}
+ <ellipse cx="56" cy="53" rx="3.2" ry="5" fill="${sk}" ${L}/>
+ ${fh}${F}${H}${scar}${head}
+ ${w.wpn!=='gun'?W2[w.wpn]||'':''}
+ <path d="M94 72L106 94" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M100 84L106 94" stroke="${D}" stroke-width="9" stroke-linecap="round"/><circle cx="107" cy="96" r="5.5" fill="${sk}" ${L}/>`;
+ const vb=o.face?'36 6 68 68':'0 0 140 170';
+ const tx=o.flip?123:17;
+ return `<svg viewBox="${vb}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs>
+ <g ${o.flip?'transform="translate(140 0) scale(-1 1)"':''}>${body}</g>${o.face?'':`<text x="${tx}" y="46" font-size="17" text-anchor="middle" fill="${w.f}" font-family="Shippori Mincho B1,serif" font-weight="800">${w.mon}</text>`}</svg>`;}
+function st(){const w=W[S.w];let a=w.atk+(S.lv-1)*3,d=w.def+(S.lv-1)*2,h=w.hp+(S.lv-1)*14;
+ for(const i of SHOP)if(S.eq[i.id]){a+=i.atk||0;d+=i.def||0;h+=i.hp||0}return{atk:a,def:d,max:h,crit:W[S.w].crit}}
+function stages(){const r=Object.keys(W).filter(k=>k!==S.w);
+ return [...FOES,{...W[r[0]],p:W[r[0]].home,k:W[r[0]].home},{...W[r[1]],p:'京（天下分け目）',k:'京',r:'きょう',g:[135.76,35.01],lp:'l',final:1}]}
+const need=()=>S.lv*30;
+
+/* ---------- title ---------- */
+function title(){const sv=load();
+ app.innerHTML=`<section class="title"><h1>天下布武</h1><p class="sub">戦国武将RPG ― 群雄を討ち、京へ上れ</p>
+ ${sv?`<button class="btn gold" id="cont">続きから（${W[sv.w].n} Lv${sv.lv}・${sv.cleared}国平定）</button>`:''}
+ ${fbtn()}<p class="pick">${sv?'または新たに':''}大名を選べ</p>
+ <div class="cards">${Object.entries(W).map(([k,w])=>`<button class="card" data-k="${k}">${spr(w)}<b>${w.n}</b><span>体${w.hp}・攻${w.atk}・防${w.def}${w.crit>=.2?'・会心が出やすい':''}</span><em>奥義「${w.sk}」</em><small>${w.skd}</small></button>`).join('')}</div></section>`;
+ if(sv)$('#cont').onclick=()=>{S=sv;map()};
+ app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{if(sv&&!ask('今の進み具合は消えます。新しく始めますか？',()=>start(b.dataset.k)))return;if(!sv)start(b.dataset.k)});}
+function start(k){S={w:k,lv:1,exp:0,gold:60,pill:2,eq:{},cleared:0,pos:-1};S.hp=st().max;save();map()}
+
+function ask(msg,yes){const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="box"><p>${msg}</p><button class="btn red" id="y">はい</button><button class="btn" id="n">やめる</button></div>`;
+ document.body.append(o);o.querySelector('#y').onclick=()=>{o.remove();yes()};o.querySelector('#n').onclick=()=>o.remove();return false}
+
+
+/* ---------- japan map ---------- */
+const P=g=>[(g[0]-131.6)*80,(37.8-g[1])*97];
+const smooth=a=>{const p=a.map(P),n=p.length,f=v=>v.toFixed(1);let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+ for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
+  d+=`C${f(p1[0]+(p2[0]-p0[0])/6)} ${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)} ${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])} ${f(p2[1])}`}return d+'Z'};
+const LAND=[
+ [[130.92,33.95],[130.88,34.15],[131,34.35],[131.4,34.42],[131.6,34.55],[131.85,34.7],[132.1,34.85],[132.4,35],[132.65,35.2],[132.63,35.43],[132.85,35.5],[133.1,35.56],[133.32,35.57],[133.25,35.48],[133.6,35.5],[134.2,35.54],[134.6,35.65],[134.95,35.68],[135.2,35.77],[135.3,35.6],[135.38,35.5],[135.6,35.52],[135.85,35.6],[136.05,35.65],[136.07,35.78],[136.1,36],[136.13,36.22],[136.35,36.42],[136.6,36.6],[136.73,36.85],[136.72,37.1],[136.75,37.3],[136.92,37.45],[137.35,37.53],[137.25,37.35],[137.05,37.15],[137,37],[136.98,36.85],[137.15,36.77],[137.4,36.8],[137.6,36.95],[137.95,37.05],[138.25,37.18],[138.55,37.4],[138.8,37.65],[139.05,37.95],[139.4,38.15],[139.55,38.4],[139.7,38.7],[139.85,39.1],[140,39.8],[141.9,39.8],[141.95,39.3],[141.6,38.5],[141.4,38.3],[141,38.25],[140.95,37.8],[141,37.4],[140.9,36.95],[140.75,36.6],[140.6,36.3],[140.65,36],[140.85,35.73],[140.4,35.48],[140.35,35.15],[139.95,34.9],[139.82,35],[139.85,35.3],[140.05,35.55],[139.85,35.67],[139.65,35.45],[139.7,35.25],[139.65,35.13],[139.55,35.3],[139.35,35.3],[139.15,35.25],[139.1,35.05],[139.15,34.85],[138.95,34.6],[138.75,34.7],[138.78,34.95],[138.85,35.08],[138.65,35.1],[138.5,34.95],[138.4,34.78],[138.22,34.6],[137.9,34.67],[137.6,34.68],[137.3,34.62],[137.02,34.58],[137.2,34.72],[137.25,34.8],[137.05,34.77],[136.95,34.72],[136.92,34.68],[136.85,34.85],[136.85,35],[136.65,35],[136.6,34.75],[136.75,34.5],[136.9,34.4],[136.85,34.25],[136.4,34.15],[136.25,33.95],[135.95,33.65],[135.78,33.45],[135.4,33.65],[135.15,33.85],[135.1,34.2],[135.15,34.3],[135.3,34.5],[135.42,34.65],[135.2,34.7],[134.9,34.65],[134.65,34.78],[134.3,34.72],[134,34.62],[133.8,34.5],[133.5,34.45],[133.2,34.38],[132.9,34.3],[132.6,34.38],[132.45,34.35],[132.25,34.2],[132.1,34.05],[131.8,34.03],[131.5,33.98],[131.25,33.95],[131,33.98]],
+ [[132.02,33.35],[132.4,33.47],[132.7,33.75],[132.75,33.9],[133,34.05],[133.25,34],[133.55,34.05],[133.75,34.25],[134.05,34.33],[134.35,34.25],[134.62,34.2],[134.6,33.95],[134.7,33.8],[134.5,33.6],[134.18,33.25],[133.9,33.48],[133.55,33.5],[133.25,33.35],[133,33],[132.98,32.72],[132.7,32.85],[132.5,33.1],[132.4,33.25]],
+ [[130.92,33.93],[131.05,33.75],[131.25,33.65],[131.55,33.6],[131.7,33.45],[131.7,33.1],[131.9,32.8],[131.6,32],[130.6,31.2],[130.1,32.5],[129.7,33],[129.75,33.3],[130.2,33.6],[130.5,33.85],[130.75,33.9]],
+ [[134.9,34.6],[135.02,34.55],[134.92,34.35],[134.78,34.22],[134.7,34.35],[134.85,34.55]],
+ [[134.15,34.52],[134.35,34.55],[134.35,34.45],[134.2,34.43]],
+ [[138.25,38.33],[138.5,38.3],[138.55,38.05],[138.3,37.8],[138.2,37.85],[138.4,38.05],[138.2,38.2]],
+ [[133.2,36.3],[133.35,36.25],[133.3,36.1],[133.15,36.15]]];
+const BIWA=[[136.05,35.5],[136.25,35.42],[136.15,35.2],[135.95,35.03],[135.88,35.12],[136,35.3]];
+const MTS=[[137.65,36.3,1],[137.75,35.85,.9],[138.1,36.25,.8],[133.3,35.1,.7],[134.5,35.2,.7],[135.9,34.2,.8],[133.4,33.75,.7],[132,34.5,.6],[139.6,36.9,.8]];
+const mt=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-16 8L0-14L16 8Z" fill="#a98a5a" stroke="#6b4a24" stroke-width="1.5"/><path d="M-5-7L0-14L5-7L2-5L0-8L-2-5Z" fill="#f2ebdc"/></g>`;
+const nodeXY=i=>P(i<0?W[S.w].g:stages()[i].g);
+const curve=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return[a,[(a[0]+b[0])/2-dy*.18,(a[1]+b[1])/2+dx*.18],b]};
+const qp=([a,c,b],t)=>[0,1].map(k=>(1-t)**2*a[k]+2*(1-t)*t*c[k]+t*t*b[k]);
+const lab=(lp,x,y)=>lp==='b'?[x,y+34,'middle']:lp==='t'?[x,y-16,'middle']:lp==='l'?[x-14,y+6,'end']:[x+14,y+6,'start'];
+const label=(k,r,lp,x,y)=>{const[lx,ly,an]=lab(lp,x,y);return `<text x="${lx}" y="${ly}" text-anchor="${an}" class="lb">${k}</text>${FON?`<text x="${lx}" y="${ly}" text-anchor="${an}" class="rb" dy="-18">${r}</text>`:''}`};
+function jmap(){const L=stages(),w=W[S.w],pos=S.pos??-1;
+ let rt='';for(let k=0;k<L.length;k++){const[a,c,b]=curve(nodeXY(k-1),nodeXY(k));rt+=`<path d="M${a}Q${c} ${b}" class="${k<S.cleared?'rt-done':'rt'}"/>`}
+ const [hx,hy]=nodeXY(-1),[tx,ty]=nodeXY(pos);
+ const nd=L.map((e,i)=>{const[x,y]=nodeXY(i),c=i<S.cleared?'done':i===S.cleared?'now':'lock';
+  return `<g class="nd ${c}" data-i="${i}" ${c!=='lock'?'tabindex="0" role="button"':''} aria-label="${e.k} ${e.n}"><circle r="22" cx="${x}" cy="${y}" fill="transparent"/><circle class="c" r="9" cx="${x}" cy="${y}"/>
+  ${c==='done'?`<path d="M${x+3} ${y-5}v-19" stroke="#1b0d08" stroke-width="2"/><rect x="${x+3}" y="${y-24}" width="11" height="9" fill="${w.c}" stroke="#1b0d08" stroke-width="2"/>`:''}${label(e.k,e.r,e.lp,x,y)}</g>`}).join('');
+ const face=spr(w,{face:1}).replace('<svg ','<svg x="-18" y="-18" width="36" height="36" ');
+ return `<div class="jmap"><svg viewBox="0 0 700 420" id="jm" role="img" aria-label="進軍の地図">
+ <defs><pattern id="wv" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 12q9-9 18 0t18 0" stroke="#2a4058" fill="none" stroke-width="1.6"/></pattern><clipPath id="tclip"><circle r="17.5"/></clipPath></defs>
+ <rect width="700" height="420" fill="#13202d"/><rect width="700" height="420" fill="url(#wv)"/>
+ <g fill="#d9ad48" opacity=".2"><rect x="14" y="16" width="170" height="28" rx="14"/><rect x="50" y="34" width="140" height="26" rx="13"/><rect x="500" y="356" width="180" height="26" rx="13"/><rect x="540" y="374" width="150" height="24" rx="12"/></g>
+ <text x="28" y="50" class="lb" style="fill:#f3e3bf;stroke:#13202d">進軍図</text>${FON?'<text x="28" y="50" dy="-18" class="rb" style="fill:#f3e3bf;stroke:#13202d">しんぐんず</text>':''}
+ <g fill="#dcc08a" stroke="#6b4a24" stroke-width="2.5" stroke-linejoin="round">${LAND.map(a=>`<path d="${smooth(a)}"/>`).join('')}</g>
+ <path d="${smooth(BIWA)}" fill="#2a4a66" stroke="#6b4a24" stroke-width="1.5"/>
+ ${MTS.map(([lo,la,k])=>{const[x,y]=P([lo,la]);return mt(x,y,k)}).join('')}
+ ${(([x,y])=>`<g transform="translate(${x} ${y}) scale(.8)"><path d="M-22 10L-7-14H7L22 10Z" fill="#6a7fa0" stroke="#1b0d08" stroke-width="1.5"/><path d="M-7-14H7L12-6L6-3L2-7L-3-3L-10-6Z" fill="#fff"/></g>`)(P([138.1,35.42]))}
+ ${rt}<g id="fps"></g>
+ <g transform="translate(${hx} ${hy}) scale(1.2)"><path d="M-10 6h20v-6h-20z" fill="#f2ebdc" stroke="#1b0d08"/><path d="M-13 0L0-9L13 0z" fill="#2b2522"/><path d="M-7-8h14v-5h-14z" fill="#f2ebdc" stroke="#1b0d08"/><path d="M-9-12L0-19L9-12z" fill="#2b2522"/></g>
+ ${label(w.home,w.r,w.lp,hx,hy+(w.lp==='t'?-10:0))}
+ ${nd}
+ <g id="tok" transform="translate(${tx} ${ty})"><g transform="translate(0 -28)"><path d="M-7 15L0 27L7 15Z" fill="#d9ad48" stroke="#1b0d08" stroke-width="2"/><circle r="20" fill="#1b0d0a" stroke="#d9ad48" stroke-width="4"/><g clip-path="url(#tclip)">${face}</g></g></g>
+ </svg></div><p class="hint" id="hint">← 地図は指で横に動かせます →</p><p class="here" id="here">現在地：${pos<0?w.home:L[pos].k}</p>`}
+let MOVING=0;
+function sizeMap(){const sc=$('.jmap'),svg=$('#jm');if(!sc)return;const h=Math.min(innerHeight*.62,560),w=Math.max(sc.clientWidth,h*700/420);
+ svg.style.width=w+'px';svg.style.height=w*420/700+'px';$('#hint').hidden=w<=sc.clientWidth+4}
+function follow(x){const sc=$('.jmap'),svg=$('#jm');if(sc)sc.scrollLeft=x*svg.clientWidth/700-sc.clientWidth/2}
+addEventListener('resize',()=>{if($('#jm'))sizeMap()});
+function walk(to){const from=S.pos??-1;if(from===to)return Promise.resolve();
+ const cv=curve(nodeXY(from),nodeXY(to)),tok=$('#tok'),fp=$('#fps'),len=Math.hypot(cv[2][0]-cv[0][0],cv[2][1]-cv[0][1]);
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=rm?1:Math.min(2800,800+len*5);let last=0,side=1;
+ return new Promise(res=>{const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2,[x,y]=qp(cv,e),d=e*len,bob=rm?0:Math.abs(Math.sin(d/9))*7;
+  tok.setAttribute('transform',`translate(${x} ${y-bob})`);follow(x);
+  if(d-last>13&&t<1){last=d;side=-side;const[x2,y2]=qp(cv,Math.min(1,e+.01)),a=Math.atan2(y2-y,x2-x),fx=x-Math.sin(a)*4*side,fy=y+Math.cos(a)*4*side;
+   fp.insertAdjacentHTML('beforeend',`<ellipse cx="${fx}" cy="${fy}" rx="3.6" ry="2.1" transform="rotate(${a*57.3} ${fx} ${fy})"/>`)}
+  t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function go(i){if(MOVING)return;MOVING=1;const e=stages()[i];
+ app.querySelectorAll('.node').forEach(b=>b.disabled=true);
+ const m=$('.jmap');if(m.getBoundingClientRect().top<0||m.getBoundingClientRect().bottom>innerHeight){m.scrollIntoView({behavior:'smooth',block:'center'});await wait(450)}
+ $('#here').textContent=`${e.k}へ進軍中…`;
+ await walk(i);S.pos=i;save();$('#here').textContent=`${e.k}に着陣！`;await wait(500);MOVING=0;fight('stage',i)}
+
+/* ---------- map ---------- */
+function bar(){const s=st(),w=W[S.w];
+ return `<div class="bar"><span class="por">${spr(w,{face:1})}</span><div><h2>${w.n} <span style="font-size:15px;color:var(--gold)">Lv${S.lv}</span></h2>
+ <div class="gauge"><i style="width:${S.hp/s.max*100}%"></i></div>
+ <div class="row"><span>体力 <b>${S.hp}/${s.max}</b></span><span>攻 <b>${s.atk}</b></span><span>防 <b>${s.def}</b></span><span>金 <b>${S.gold}</b></span><span>兵糧丸 <b>${S.pill}</b></span></div>
+ <div class="gauge xp"><i style="width:${S.exp/need()*100}%"></i></div></div></div>`}
+function map(msg=''){const L=stages();
+ app.innerHTML=`${bar()}${jmap()}<div class="road">${L.map((e,i)=>{const c=i<S.cleared?'done':i===S.cleared?'now':'lock';
+  return `<button class="node ${c} ${e.final?'final':''}" data-i="${i}" ${i>S.cleared?'disabled':''}><span class="dot"><span class="por">${spr(e,{face:1})}</span><i>${i<S.cleared?'済':i+1}</i></span><span class="pv">${e.p}</span><b>${e.n}</b><small>${c==='done'?'再戦':c==='now'?'出陣':'未踏'}</small></button>`}).join('')}</div>
+ <p class="toast">${msg}</p>
+ <div class="acts"><button class="btn" id="train">鍛錬（足軽と稽古）</button><button class="btn" id="shop">城下町</button>
+ <button class="btn" id="rest" ${S.hp>=st().max?'disabled':''}>休息（15金で全快）</button><button class="btn" id="home">タイトルへ</button>${fbtn()}</div>`;
+ sizeMap();follow(nodeXY(S.pos??-1)[0]);
+ app.querySelectorAll('.node,.nd:not(.lock)').forEach(b=>{b.onclick=()=>go(+b.dataset.i);b.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(+b.dataset.i)}}});
+ $('#train').onclick=()=>fight('train');$('#shop').onclick=shop;$('#home').onclick=title;
+ $('#rest').onclick=()=>{if(S.gold<15)return map('金が足りぬ…');S.gold-=15;S.hp=st().max;save();map('陣で休み、体力が全快した')};}
+
+function shop(msg=''){
+ app.innerHTML=`${bar()}<h2 style="margin:18px 0 4px;font-size:28px">城下町</h2><p style="color:var(--mut);margin:0">刀・具足は一度買えばずっと効く</p>
+ <div class="shop">${SHOP.map(i=>{const own=i.id!=='pill'&&S.eq[i.id];
+  return `<div class="item"><b>${i.n}</b><span>${i.d}・${i.g}金</span><button class="btn ${own?'':'gold'}" data-id="${i.id}" ${own||S.gold<i.g?'disabled':''}>${own?'所持':'買う'}</button></div>`}).join('')}</div>
+ <p class="toast">${msg}</p><button class="btn" id="back" style="width:100%">陣へ戻る</button>`;
+ app.querySelectorAll('.item .btn').forEach(b=>b.onclick=()=>{const i=SHOP.find(x=>x.id===b.dataset.id);if(S.gold<i.g)return;
+  S.gold-=i.g;if(i.id==='pill')S.pill++;else{const before=st().max;S.eq[i.id]=1;S.hp+=st().max-before}save();shop(`${i.n}を手に入れた！`)});
+ $('#back').onclick=()=>map();}
+
+/* ---------- battle ---------- */
+function fight(kind,i=0){
+ let e,hp,atk,def,exp,gold;
+ if(kind==='train'){const l=S.lv;e={n:'足軽大将',p:'稽古場',c:'#5b4636',t:'#b39a6a',f:'#fff',mon:'足',head:'jingasa',face:'fierce',hair:'stubble',wpn:'yari',q:'稽古とて手加減せぬぞ！'};hp=40+l*16;atk=8+l*2.6;def=2+l*1.6;exp=10+l*5;gold=10+l*4}
+ else{e=stages()[i];hp=60+i*48;atk=10+i*3.6;def=3+i*2.4;exp=20+i*16;gold=30+i*22;if(i<S.cleared){exp=Math.round(exp*.6);gold=Math.round(gold*.5)}}
+ B={e,hp,max:hp,atk,def,exp,gold,ki:0,guard:0,charge:0,busy:0,kind,i,log:[`${e.p}にて ${e.n} が立ちはだかる！`]};
+ const w=W[S.w];
+ app.innerHTML=`<div class="arena"><svg class="sky" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+  <circle cx="300" cy="120" r="34" fill="#f6c36a" opacity=".85"/>
+  <path d="M0 210L60 150 110 190 170 120 240 200 300 160 360 195 400 170V300H0z" fill="#3d1c1a" opacity=".8"/>
+  <path d="M0 235L80 190 150 225 230 180 320 225 400 200V300H0z" fill="#2a130f"/>
+  <g fill="#1a0c08"><rect x="30" y="175" width="3" height="60"/><rect x="33" y="177" width="12" height="22" fill="${w.c}"/>
+  <rect x="360" y="170" width="3" height="60"/><rect x="348" y="172" width="12" height="22" fill="${e.c}"/></g></svg>
+  <div class="side p" id="sp"><div class="fx" id="fp"></div>${spr(w)}</div>
+  <div class="side e" id="se"><div class="fx" id="fe"></div>${spr(e,{flip:1})}</div></div>
+ <div class="hud"><div><b>${w.n}</b><span class="n"><span>体力</span><span id="php"></span></span><div class="gauge"><i id="pg"></i></div>
+  <span class="n"><span>気力</span><span id="pki"></span></span><div class="gauge ki"><i id="kg"></i></div></div>
+  <div><b>${e.n}</b><span class="n"><span>体力</span><span id="ehp"></span></span><div class="gauge"><i id="eg"></i></div><span class="n" id="est"></span></div></div>
+ <div class="log" id="log" aria-live="polite"></div>
+ <div class="cmd"><button class="btn red" data-c="atk">攻撃<small>気力 +20</small></button>
+  <button class="btn gold" data-c="sk">${w.sk}<small>奥義・気力50</small></button>
+  <button class="btn" data-c="item">兵糧丸<small id="pc"></small></button>
+  <button class="btn" data-c="def">防御<small>被害半減・気力 +30</small></button></div>
+ <button class="flee" id="flee">退却する</button>`;
+ app.querySelectorAll('.cmd .btn').forEach(b=>b.onclick=()=>act(b.dataset.c));
+ $('#flee').onclick=()=>{if(B.busy)return;save();map('退却した…態勢を立て直そう')};
+ upd();scrollTo(0,0);cut(e)}
+function cut(e){B.busy=1;upd();const o=document.createElement('div');o.className='ov cut';
+ o.innerHTML=`<div class="box"><span class="por big">${spr(e,{face:1})}</span><p class="pv">${e.p}</p><h2>${e.n}</h2><p class="q">「${e.q}」</p><button class="btn red" id="go">いざ、勝負！</button></div>`;
+ document.body.append(o);const g=o.querySelector('#go');g.focus();g.onclick=()=>{o.remove();B.busy=0;upd()}}
+function flash(w){const f=document.createElement('div');f.className='flash';f.innerHTML=`<span class="por">${spr(w,{face:1})}</span><div><b>${w.sk}</b><span>「${w.q}」</span></div>`;
+ $('.arena').append(f);setTimeout(()=>f.remove(),1100)}
+function upd(){const s=st();
+ $('#php').textContent=`${S.hp}/${s.max}`;$('#pg').style.width=S.hp/s.max*100+'%';
+ $('#pki').textContent=`${B.ki}/100`;$('#kg').style.width=B.ki+'%';
+ $('#ehp').textContent=`${Math.max(0,B.hp)}/${B.max}`;$('#eg').style.width=Math.max(0,B.hp)/B.max*100+'%';
+ $('#est').textContent=B.charge?'⚠ 力を溜めている':'';$('#se').classList.toggle('charge',!!B.charge);
+ $('#pc').textContent=`残り ${S.pill}`;
+ app.querySelector('[data-c=sk]').disabled=B.ki<50||B.busy;
+ app.querySelectorAll('.cmd .btn:not([data-c=sk])').forEach(b=>b.disabled=B.busy);
+ $('#log').innerHTML=B.log.slice(-4).map(t=>`<p>${t}</p>`).join('')}
+const say=t=>{B.log.push(t);upd()};
+function pop(id,t,c=''){const s=document.createElement('span');s.className='pop '+c;s.textContent=t;$('#'+id).append(s);setTimeout(()=>s.remove(),950)}
+function anim(id,c){const el=$('#'+id);el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+const dmg=(a,d,m,ig)=>Math.max(1,Math.round(a*m*rnd(.88,1.12)-(ig?0:d*.5)));
+function hitE(v,c=''){B.hp-=v;pop('fe',v,c);anim('se','hit')}
+
+async function act(c){if(B.busy)return;const s=st(),w=W[S.w];
+ if(c==='item'&&S.pill<1)return say('兵糧丸がない！');
+ B.busy=1;upd();
+ if(c==='atk'){anim('sp','lunge-p');await wait(180);const cr=Math.random()<s.crit;const v=dmg(s.atk,B.def,cr?1.6:1);hitE(v,cr?'crit':'');B.ki=Math.min(100,B.ki+20);say(cr?`会心の一撃！ ${B.e.n}に ${v} の損害！`:`${w.n}の攻撃！ ${B.e.n}に ${v} の損害`)}
+ else if(c==='sk'){B.ki-=50;flash(w);await wait(900);anim('sp','lunge-p');
+  if(S.w==='nobunaga'){say('「放てぇ！」 三段撃ち！');for(let k=0;k<3;k++){await wait(260);hitE(dmg(s.atk,0,.75,1))}}
+  else if(S.w==='shingen'){await wait(180);const v=dmg(s.atk,B.def,1.7);hitE(v,'crit');const h=Math.round(s.max*.25);S.hp=Math.min(s.max,S.hp+h);pop('fp','+'+h,'heal');say(`疾きこと風の如く！ ${v} の損害、体力 ${h} 回復`)}
+  else{await wait(180);const v=dmg(s.atk,B.def,2.4);hitE(v,'crit');const br=B.charge;B.charge=0;say(`車懸りの陣！ ${v} の大損害${br?'。敵の構えが崩れた！':''}`)}}
+ else if(c==='item'){S.pill--;const h=Math.round(s.max*.5);S.hp=Math.min(s.max,S.hp+h);pop('fp','+'+h,'heal');say(`兵糧丸を食べた。体力が ${h} 回復`)}
+ else{B.guard=1;B.ki=Math.min(100,B.ki+30);say(`${w.n}は守りを固めた`)}
+ upd();await wait(650);
+ if(B.hp<=0)return win();
+ await foe();
+ if(S.hp<=0)return lose();
+ B.guard=0;B.busy=0;upd()}
+
+async function foe(){const s=st(),n=B.e.n;
+ if(B.charge){B.charge=0;anim('se','lunge-e');await wait(180);let v=dmg(B.atk,s.def,2.1);if(B.guard)v=Math.round(v/2.5);S.hp=Math.max(0,S.hp-v);pop('fp',v,'crit');anim('sp','hit');B.ki=Math.min(100,B.ki+10);say(B.guard?`${n}の渾身の一撃！ 守りで受け止め ${v} の損害`:`${n}の渾身の一撃！ ${v} の大損害！`)}
+ else if(Math.random()<.2+B.i*.02&&B.kind!=='train'||Math.random()<.12){B.charge=1;say(`${n}は力を溜めている…！ 次の一撃に備えよ`)}
+ else{anim('se','lunge-e');await wait(180);let v=dmg(B.atk,s.def,1);if(B.guard)v=Math.round(v/2);S.hp=Math.max(0,S.hp-v);pop('fp',v);anim('sp','hit');B.ki=Math.min(100,B.ki+10);say(`${n}の攻撃！ ${v} の損害`)}
+ await wait(450)}
+
+function over(h,lines,btn,fn){const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="box"><h2>${h}</h2>${lines.map(l=>`<p>${l}</p>`).join('')}<button class="btn gold" id="ok">${btn}</button></div>`;
+ document.body.append(o);const b=o.querySelector('#ok');b.focus();b.onclick=()=>{o.remove();fn()}}
+function win(){const L=[`${B.e.n}を討ち取った！`,`経験 +${B.exp}・金 +${B.gold}`];
+ S.exp+=B.exp;S.gold+=B.gold;
+ while(S.exp>=need()){S.exp-=need();S.lv++;L.push(`<b style="color:var(--gold)">Lv${S.lv} に上がった！ 体・攻・防が強くなった</b>`)}
+ const s=st();S.hp=Math.min(s.max,S.hp+Math.round(s.max*.3));
+ if(B.kind==='train'&&Math.random()<.3){S.pill++;L.push('兵糧丸を拾った')}
+ let end=0;if(B.kind==='stage'&&B.i===S.cleared){S.cleared++;L.push(`${B.e.p}を平定した`);end=S.cleared>=stages().length}
+ save();over('勝利',L,end?'京へ入る':'陣へ戻る',end?ending:()=>map())}
+function lose(){S.gold=Math.floor(S.gold/2);S.hp=st().max;save();
+ over('敗走…',['無念…兵をまとめて退いた','金が半分になった','鍛錬や城下町で力を蓄えよう'],'陣へ戻る',()=>map())}
+function ending(){const w=W[S.w];
+ app.innerHTML=`<section class="end"><h1>天下統一</h1>${spr(w)}<p class="m" style="font-size:22px">${w.n}、ついに天下を平定す</p>
+ <p style="color:var(--mut)">Lv${S.lv}・所持金 ${S.gold}</p><button class="btn gold" id="again" style="width:100%;margin-top:16px">別の大名で始める</button></section>`;
+ $('#again').onclick=()=>{wipe();title()}}
+
+mo.observe(document.body,OPT);title();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

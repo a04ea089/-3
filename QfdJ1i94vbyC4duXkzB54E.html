@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="すうがくタワー">
+<title>すうがく タワー</title>
+<meta name="claude:search" content="小学1年から高校・大学入試レベルまで、算数・数学の単元を系統ごとに縦につないだ学習アプリ。数と式・関数・図形・データと確率の4本のタワーを下の階からのぼり、各単元で5問の選択問題を解いて星を集める。つまずいたら土台になる下の単元へ戻れる。ビルの階数表示のような建物の図で単元が並ぶ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: 子どもと 大人が いっしょに のぼる、げんきで まじめな 数学の ビル
+   IDEA: ビルの フロア案内板。1階＝小1、最上階＝東大。4本の タワー＝4つの 系統
+   PICTURE: 学年の 階 × 系統の 列 の 建物図。解いた 階に 星が ともる
+   COLOUR and TYPE: パパゲームの あさの きいろ地、系統色（あお・オレンジ・みどり・むらさき）／M PLUS Rounded 1c
+   LAYOUT: タイトル → タワー（上が東大）→ おうちのかたへ。単元を 押すと 全画面の 練習ルーム */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1a1710);--card:light-dark(#fff,#272216);--ink:light-dark(#2a2416,#f6efdc);--soft:light-dark(#76694a,#c4b693);--line:light-dark(#f0e2bd,#463c25);--floor:light-dark(#fdf1d2,#221d13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 40px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;margin-bottom:16px}
+header h1{font-size:clamp(36px,6.5vw,56px)}
+header h1 span{color:#f2641f}
+header p{font-size:18px;color:var(--soft);margin:0;flex:1 1 300px}
+.back{display:inline-block;font-size:15px;color:var(--soft);text-decoration:none;margin-bottom:6px}
+.sum{font-size:15px;color:var(--soft);margin:0 0 12px}
+.sum b{color:var(--ink)}
+</style>
+<a class="back" href="index.html">← パパゲームへ</a>
+<header>
+  <h1>すうがく <span>タワー</span></h1>
+  <p>1かい（小1）から さいじょうかい（東大）まで。4ほんの タワーを したから のぼろう！</p>
+</header>
+<p class="sum" id="sum"></p>
+<button class="mixb" id="mixBtn"></button>
+<style>.mixb{display:block;margin:6px 0 14px;min-height:52px;border-radius:16px;border:2px solid #7c5cd6;background:light-dark(#f4f0ff,#241d3a);color:inherit;font:inherit;font-weight:800;font-size:17px;padding:8px 16px;text-align:left;cursor:pointer}.mixb small{display:block;font-weight:500;font-size:14px;opacity:.75}</style>
+
+<style>
+.tower{display:grid;grid-template-columns:58px repeat(4,minmax(150px,1fr));gap:6px;min-width:700px;padding-bottom:6px}
+.hd{position:sticky;top:0;z-index:2;background:var(--c);color:#fff;border-radius:14px 14px 4px 4px;padding:8px 10px;font-weight:800;font-size:17px;line-height:1.25}
+.hd small{display:block;font-weight:500;font-size:13px;opacity:.9}
+.lv{display:grid;place-items:center;background:#2a2416;color:#ffd54a;border-radius:10px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.lv.top{background:#f2641f;color:#fff}
+.cell{background:var(--floor);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:5px;min-height:48px}
+.u{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-left:7px solid var(--c);border-radius:10px;padding:6px 9px;font-size:15px;font-weight:800;line-height:1.3;min-height:44px;transition:transform .12s}
+.u:hover,.u:focus-visible{transform:translateY(-2px);border-color:var(--c);outline:none}
+.u i{display:block;font-style:normal;font-weight:500;font-size:13px;color:var(--soft);letter-spacing:2px}
+.u i .on{color:#f2a31f}
+.u.done{background:light-dark(#fffbe8,#2f2918)}
+.ground{grid-column:1/-1;background:#8a6a3b;color:#fff;border-radius:4px 4px 14px 14px;padding:6px 12px;font-size:14px;text-align:center}
+</style>
+<div class="scroll"><div class="tower" id="tower"></div></div>
+
+<style>
+.parent{margin-top:24px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:16px 18px;font-size:15px;color:var(--soft);line-height:1.75}
+.parent b{color:var(--ink)}
+.parent button{margin-top:8px;background:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;min-height:44px}
+</style>
+<section class="parent">
+  <b>おうちのかたへ・じぶんで 学びなおす方へ</b><br>
+  ・単元は 学習指導要領の 学年を めやすに 並べています（高校は 数I・A＝高1、数II・B＝高2、数III・C＝高3 として表示）。<br>
+  ・計算の 単元は 毎回 数字が かわります。高3・東大の 階は、入試の 考え方を もとにした オリジナルの 問題です（過去問ではありません）。<br>
+  ・まちがえたら「↓ 土台の だんへ」で、その 単元の もとになる 下の階へ もどれます。<br>
+  ・星（★）は この 端末の ブラウザに 保存されます。ほかの 端末とは 共有されません。
+  <br><button type="button" id="reset">星を ぜんぶ けす</button>
+</section>
+</div>
+
+<style>
+#play{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;display:none}
+#play.on{display:block}
+.pw{max-width:860px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bar .x{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+.chip{background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px}
+.bar h2{font-size:clamp(22px,3.6vw,30px);flex:1 1 220px}
+.dots{display:flex;gap:6px;margin:4px 0 12px}
+.dots span{width:28px;height:10px;border-radius:99px;background:var(--line)}
+.dots .ok{background:#2b9650}.dots .ng{background:#e2412f}.dots .now{background:var(--c)}
+details.pt{background:var(--card);border:2px solid var(--line);border-left:7px solid var(--c);border-radius:14px;padding:8px 14px;margin-bottom:14px;font-size:16px}
+details.pt summary{font-weight:800;cursor:pointer;min-height:32px}
+.q{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px);font-size:clamp(21px,3.2vw,27px);line-height:1.7;margin-bottom:14px;border:3px solid var(--line);overflow-x:auto}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.ch{grid-template-columns:minmax(0,1fr)}}
+.ch button{background:var(--card);border:3px solid var(--line);border-bottom-width:6px;border-radius:16px;min-height:64px;padding:8px 12px;font-size:clamp(19px,2.8vw,23px);font-weight:800;overflow-x:auto}
+.ch button:hover:not(:disabled){border-color:var(--c)}
+.ch button.right{border-color:#2b9650;background:light-dark(#e7f6ec,#17301f)}
+.ch button.wrong{border-color:#e2412f;background:light-dark(#fdeae7,#3a1a16)}
+.ch button:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px;display:none}
+.fb.on{display:block}
+.fb.g{background:light-dark(#e7f6ec,#17301f)}.fb.b{background:light-dark(#fdeae7,#3a1a16)}
+.fb b{font-size:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.acts button{min-height:52px;border-radius:14px;padding:0 20px;font-weight:800;font-size:17px;border:3px solid var(--line);background:var(--card)}
+.acts .main{background:var(--c);border-color:var(--c);color:#fff}
+.res{text-align:center;padding:20px 0}
+.res .big{font-size:56px;color:#f2a31f;letter-spacing:6px;line-height:1.2}
+.res p{font-size:19px}
+.down{margin-top:16px;font-size:15px;color:var(--soft)}
+.down button{margin:6px 6px 0 0;background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;font-size:15px}
+</style>
+<section id="play" aria-modal="true" role="dialog"><div class="pw" id="pw"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nz=(a,b)=>{let v;do v=R(a,b);while(!v);return v};
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?`$${n}$`:`$${n<0?'-':''}\\frac{${Math.abs(n)}}{${d}}$`};
+const term=(k,v,f)=>{const a=Math.abs(k);return (k<0?'-':f?'':'+')+(v&&a===1?'':a)+v};
+const poly=(...ts)=>{let o='',f=true;for(const[k,v]of ts){if(!k)continue;o+=term(k,v,f);f=false}return o||'0'};
+const cx=(re,im)=>poly([re,''],[im,'i']);
+const fac=p=>`(x${p<0?'-':'+'}${Math.abs(p)})`;
+const lf=(a,b)=>`(${a===1?'':a}x${b<0?'-':'+'}${Math.abs(b)})`;
+const fact=n=>n<2?1:n*fact(n-1);
+const C=(n,r)=>fact(n)/fact(r)/fact(n-r);
+const M=s=>`$${s}$`;
+const mk=(q,a,o,e)=>({q,a:String(a),o:o.map(String),e});
+
+const SYS=[
+ {k:'A',n:'数と式',d:'かず・けいさん → 文字式 → 整数',c:'#3b82f6'},
+ {k:'B',n:'関数',d:'きまり → 比例 → 微分・積分',c:'#f2641f'},
+ {k:'C',n:'図形',d:'かたち → 面積 → ベクトル・空間',c:'#2b9650'},
+ {k:'D',n:'データと確率',d:'かぞえる → 確率 → 確率漸化式',c:'#7c5cd6'}];
+const LV=['小1','小2','小3','小4','小5','小6','中1','中2','中3','高1','高2','高3','東大'];
+
+const U=[
+/* ---------- 数と式 ---------- */
+{id:'a1',s:'A',lv:'小1',t:'たしざん・ひきざん',p:'あわせると いくつ？は たしざん、のこりは いくつ？は ひきざん。10の まとまりを つくると らくに なるよ。',g(){if(R(0,1)){const a=R(1,10),b=R(1,10),s=a+b;return mk(`${a} ＋ ${b} ＝ ？`,s,[s+1,s-1,s+10],`${a} と ${b} を あわせて ${s}。`)}const a=R(5,20),b=R(1,a),s=a-b;return mk(`${a} − ${b} ＝ ？`,s,[s+1,a+b,s+2],`${a} から ${b} とると ${s}。`)}},
+{id:'a2',s:'A',lv:'小2',t:'かけざん（九九）',p:'3×4 は「3が 4こ ぶん」。かける かずが 1ふえると、こたえは かけられる かずだけ ふえるよ。',g(){const a=R(2,9),b=R(1,9),s=a*b;return mk(`${a} × ${b} ＝ ？`,s,[a*(b+1),a*(b-1)||s+2,(a+1)*b],`${a} が ${b}こ ぶんで ${s}。`)}},
+{id:'a3',s:'A',lv:'小3',t:'わりざん',x:['a2'],p:'わりざんは かけざんの ぎゃく。24÷6 は「6 × □ ＝ 24」の □ を さがすよ。',g(){const a=R(2,9),b=R(2,9),n=a*b;return mk(`${n} ÷ ${a} ＝ ？`,b,[b+1,b-1,a===b?b+2:a],`${a} × ${b} ＝ ${n} だから ${b}。`)}},
+{id:'a4',s:'A',lv:'小3',t:'小数の たしざん',p:'小数は 0.1 が いくつ ぶんか で かんがえる。1.2 は 0.1 が 12こ。くらいを そろえて たすよ。',g(){let x,y;do{x=R(11,49);y=R(11,49)}while(x%10==0||y%10==0);const f=v=>v%10?(v/10).toFixed(1):String(v/10),s=x+y;return mk(`${f(x)} ＋ ${f(y)} ＝ ？`,f(s),[f(s+1),f(s-1),f(s+10)],`0.1 が ${x}こ と ${y}こ で ${s}こ → ${f(s)}。`)}},
+{id:'a5',s:'A',lv:'小5',t:'分数の たし算（通分）',x:['a3'],p:'分母が ちがう 分数は、分母を そろえて（通分して）から 分子を たす。分母どうし・分子どうしを たすのは まちがい。',g(){let b,d;do{b=R(2,6);d=R(2,6)}while(b===d);let a,c;do{a=R(1,b-1);c=R(1,d-1)}while(gcd(a,b)>1||gcd(c,d)>1);const n=a*d+c*b,dd=b*d;return mk(M(`\\frac{${a}}{${b}}+\\frac{${c}}{${d}}`),fr(n,dd),[fr(a+c,b+d),fr(a+c,dd),fr(n,b+d)],`分母を ${dd} に そろえて ${M(`\\frac{${a*d}}{${dd}}+\\frac{${c*b}}{${dd}}=\\frac{${n}}{${dd}}`)}、約分して ${fr(n,dd)}。`)}},
+{id:'a6',s:'A',lv:'中1',t:'正負の数',p:'マイナスは 0 より 小さい数。ひくことは「符号を かえて たす」こと。マイナス×マイナスは プラス。',g(){const x=nz(-9,9),y=nz(-9,9);if(R(0,1)){const s=x+y;return mk(M(`(${x})+(${y})`),s,[x-y,-s||s+1,Math.abs(x)+Math.abs(y)],`数直線で ${x} から ${y>0?'右':'左'}へ ${Math.abs(y)} すすむと ${s}。`)}const s=x*y;return mk(M(`(${x})\\times(${y})`),s,[-s,x+y,s+1],`符号が ${x*y>0?'同じ → プラス':'ちがう → マイナス'}。${s}。`)}},
+{id:'a7',s:'A',lv:'中1',t:'文字式の 計算',x:['a6'],p:'かっこは 分配法則で はずす：a(x+b)=ax+ab。同じ文字の 項どうしを まとめる。',g(){const p=R(2,5),q=nz(-6,6);let r;do r=nz(-4,4);while(r===-p);const ex=`${p}(x${q<0?'-':'+'}${Math.abs(q)})${r<0?'-':'+'}${Math.abs(r)===1?'':Math.abs(r)}x`;return mk(M(ex),M(poly([p+r,'x'],[p*q,''])),[M(poly([p+r,'x'],[q,''])),M(poly([p+r,'x'],[-p*q,''])),M(poly([p-r,'x'],[p*q,'']))],`かっこを はずすと ${M(poly([p,'x'],[p*q,'']))}、x の 項を まとめて ${M(poly([p+r,'x'],[p*q,'']))}。`)}},
+{id:'a8',s:'A',lv:'中3',t:'平方根',x:['a2'],p:'√ の 中を「□² × ○」に 分けて、□ を 外に 出す。√12 = √(2²×3) = 2√3。',g(){const L=[[2,3],[3,2],[2,5],[3,3],[2,7],[4,2],[3,5],[4,3],[5,2],[6,2],[5,3],[2,2]],[k,r]=pick(L),f=([k,r])=>M(`${k}\\sqrt{${r}}`),o=shuf(L.filter(v=>v[0]*v[0]*v[1]!==k*k*r)).slice(0,3).map(f);return mk(M(`\\sqrt{${k*k*r}}`)+' を 簡単に すると？',f([k,r]),o,M(`\\sqrt{${k*k*r}}=\\sqrt{${k}^2\\times${r}}=${k}\\sqrt{${r}}`))}},
+{id:'a9',s:'A',lv:'中3',t:'因数分解',x:['a7'],p:'x²+(p+q)x+pq ＝ (x+p)(x+q)。かけて 定数項、たして x の 係数に なる 2数を さがす。',g(){let p,q;do{p=nz(-6,6);q=nz(-6,6)}while(p===q||p+q===0);return mk(M(poly([1,'x^2'],[p+q,'x'],[p*q,'']))+' を 因数分解',M(fac(p)+fac(q)),[M(fac(-p)+fac(-q)),M(fac(p)+fac(-q)),M(fac(-p)+fac(q))],`かけて ${p*q}、たして ${p+q} になる 2数は ${p} と ${q}。`)}},
+{id:'a9b',s:'A',lv:'高1',t:'たすきがけの 因数分解',x:['a9'],p:'acx²+(ad+bc)x+bd ＝ (ax+b)(cx+d)。x² の 係数と 定数項の 分け方を ためし、ななめに かけて たす（たすきがけ）。',g(){let a,c,b,d;do{a=R(1,3);c=R(2,3);b=nz(-5,5);d=nz(-5,5)}while(a===c||b===d||gcd(a,b)!==1||gcd(c,d)!==1||a*d+b*c===0);return mk(M(poly([a*c,'x^2'],[a*d+b*c,'x'],[b*d,'']))+' を 因数分解',M(lf(a,b)+lf(c,d)),[M(lf(a,d)+lf(c,b)),M(lf(a,-b)+lf(c,-d)),M(lf(a,b)+lf(c,-d)),M(lf(a,-b)+lf(c,d))],`${a}×${d} ＋ ${b}×${c} ＝ ${a*d+b*c} で x の 係数と 一致。`)}},
+{id:'a10',s:'A',lv:'高2',t:'複素数の 計算',x:['a9b'],p:'i² ＝ −1 として 文字式と 同じように 展開する。(a+bi)(c+di)＝(ac−bd)+(ad+bc)i。',g(){const a=R(-3,3),b=nz(-3,3),c=R(-3,3),d=nz(-3,3),re=a*c-b*d,im=a*d+b*c;return mk(M(`(${cx(a,b)})(${cx(c,d)})`),M(cx(re,im)),[M(cx(a*c+b*d,im)),M(cx(a*c,b*d)),M(cx(re,-im)),M(cx(re+1,im))],`展開して ${M(`i^2=-1`)} を 使うと 実部 ${re}、虚部 ${im}。`)}},
+{id:'a11',s:'A',lv:'東大',t:'整数の 問題',x:['a3','a9'],p:'整数問題の 3つの 道具：①余りで 分類する（合同式）②積の 形に して 約数を 調べる ③大小で しぼる。',qs:[
+ mk('整数 $n$ について、$n^2$ を 3 で 割った 余りとして ありえないものは？','2',['0','1','どれも ありうる'],'$n=3k,\\ 3k\\pm1$ と 分けると $n^2\\equiv0,\\ 1\\pmod 3$。余り 2 は 出ない。'),
+ mk('$7^{100}$ を 10 で 割った 余りは？','1',['3','7','9'],'一の位は 7→9→3→1 と 4 つで 1周。100 は 4 の 倍数なので 1。'),
+ mk('$2^n+1$ が 3 の 倍数に なる 正の整数 $n$ は？','奇数のとき',['偶数のとき','3の倍数のとき','すべての $n$'],'$2\\equiv-1\\pmod 3$ より $2^n+1\\equiv(-1)^n+1$。$n$ が 奇数なら 0。'),
+ mk('$xy=x+y+3$ を みたす 正の整数の組 $(x,y)$ は 何組？','3',['2','4','6'],'$(x-1)(y-1)=4$ と 変形。$x-1,\\ y-1\\ge0$ なので (1,4),(2,2),(4,1) の 3組。'),
+ mk('$\\sqrt{n^2+21}$ が 整数に なる 正の整数 $n$ は？','$n=2,\\ 10$',['$n=2$ のみ','$n=10$ のみ','$n=2,\\ 4,\\ 10$'],'$m^2-n^2=21$ より $(m-n)(m+n)=21$。1×21 と 3×7 から $n=10,\\ 2$。')]},
+/* ---------- 関数 ---------- */
+{id:'b1',s:'B',lv:'小1',t:'かずの ならび',p:'となりどうしで いくつ ふえて いるかを みつけよう。その きまりで つぎの かずが わかるよ。',g(){const s=R(1,10),d=R(2,5),a=s+4*d;return mk(`${s}, ${s+d}, ${s+2*d}, ${s+3*d}, ？`,a,[a+d,a-1,a+1],`${d} ずつ ふえて いるから ${s+3*d}＋${d}＝${a}。`)}},
+{id:'b2',s:'B',lv:'小4',t:'ともなって 変わる 量',x:['a2'],p:'一方が きまると もう一方も きまる 2つの 量。表に して、きまり（式）を 見つける。',g(){const a=R(2,9)*10,x=R(3,9),s=a*x;return mk(`1こ ${a}円の アメを ${x}こ 買うと 何円？`,s,[a*(x+1),a+x,a*(x-1)],`${a} × ${x} ＝ ${s}（円）。代金 ＝ ${a} × 個数。`)}},
+{id:'b3',s:'B',lv:'小6',t:'比例',x:['b2'],p:'y ＝ きまった数 × x のとき、y は x に 比例する。x が 2倍・3倍に なると y も 2倍・3倍。',g(){const a=R(2,9),x1=R(1,5);let x2;do x2=R(2,10);while(x2===x1);const y1=a*x1,s=a*x2;return mk(`y は x に 比例し、x＝${x1} のとき y＝${y1}。x＝${x2} のとき y は？`,s,[y1+x2,s+a,x2],`きまった数は ${y1}÷${x1}＝${a}。y＝${a}×${x2}＝${s}。`)}},
+{id:'b4',s:'B',lv:'小6',t:'反比例',x:['a3'],p:'x × y ＝ きまった数 のとき、y は x に 反比例する。x が 2倍に なると y は 半分。',g(){const k=pick([12,18,24,36,48,60]),dv=[2,3,4,6].filter(v=>k%v===0),[x1,x2]=shuf(dv);const y1=k/x1,s=k/x2;return mk(`y は x に 反比例し、x＝${x1} のとき y＝${y1}。x＝${x2} のとき y は？`,s,[y1,x2,s*2],`x×y＝${x1}×${y1}＝${k}。y＝${k}÷${x2}＝${s}。`)}},
+{id:'b5',s:'B',lv:'中2',t:'一次関数',x:['b3','a7'],p:'y＝ax+b の a が 傾き。傾き＝(y の 増加量)÷(x の 増加量)。',g(){const x1=R(-3,3),x2=x1+R(1,4),m=nz(-4,4),n=R(-5,5),y1=m*x1+n,y2=m*x2+n;return mk(`2点 $(${x1},\\ ${y1})$、$(${x2},\\ ${y2})$ を 通る 直線の 傾きは？`,m,[-m,m+1,m-1],M(`\\frac{${y2}-(${y1})}{${x2}-(${x1})}=\\frac{${y2-y1}}{${x2-x1}}=${m}`))}},
+{id:'b6',s:'B',lv:'中3',t:'関数 y＝ax²',x:['b5','a8'],p:'y＝ax² の 変化の割合は 一定でない。x が p から q まで 増加するとき、変化の割合 ＝ a(p+q)。',g(){const a=nz(-3,3),p=R(-3,2),q=p+R(1,3),s=a*(p+q);return mk(`$y=${poly([a,'x^2'])}$ で、$x$ が $${p}$ から $${q}$ まで 増加するときの 変化の割合は？`,s,[a*(q-p),a*(q*q-p*p),-s||s+2,s+a],`${M(`\\frac{${a}\\cdot${q}^2-${a}\\cdot(${p})^2}{${q}-(${p})}=${a}(${p}+${q})=${s}`)}`)}},
+{id:'b7',s:'B',lv:'高1',t:'二次関数の 頂点',x:['b6','a9'],p:'平方完成：x²+2px+c ＝ (x+p)²+c−p²。頂点は (−p, c−p²)。',g(){const p=nz(-4,4),c=R(-5,5),k=c-p*p,P=(x,y)=>`$(${x},\\ ${y})$`;return mk(`$y=${poly([1,'x^2'],[2*p,'x'],[c,''])}$ の 頂点は？`,P(-p,k),[P(p,k),P(-p,c+p*p),P(p,c+p*p)],`平方完成して ${M(`y=${fac(p)}^2${k?(k<0?k:'+'+k):''}`)}。頂点 ${P(-p,k)}。`)}},
+{id:'b8',s:'B',lv:'高2',t:'指数・対数',x:['b7'],p:'log_b M は「b を 何乗すると M か」。b^k＝M ⇔ log_b M＝k。1/b^k は b^(−k)。',g(){const b=pick([2,3,5,10]),k=b>=5?R(-2,3):R(-2,4),arg=k>=0?b**k:`\\frac{1}{${b**-k}}`;return mk(`$\\log_{${b}}${arg}$ の 値は？`,k,[-k,k+1,k-1,2*k],M(`${arg}=${b}^{${k}}`)+` なので ${k}。`)}},
+{id:'b9',s:'B',lv:'高2',t:'三角関数の 値',x:['c7'],p:'単位円の 点 (cosθ, sinθ)。30°・45°・60° は 三角定規の 辺の比 1:2:√3、1:1:√2 から。',g(){const T=[['\\sin30^\\circ','\\frac12'],['\\sin45^\\circ','\\frac{\\sqrt2}{2}'],['\\sin60^\\circ','\\frac{\\sqrt3}{2}'],['\\sin90^\\circ','1'],['\\cos0^\\circ','1'],['\\cos30^\\circ','\\frac{\\sqrt3}{2}'],['\\cos60^\\circ','\\frac12'],['\\cos90^\\circ','0'],['\\cos120^\\circ','-\\frac12'],['\\sin150^\\circ','\\frac12'],['\\cos180^\\circ','-1'],['\\tan45^\\circ','1'],['\\tan60^\\circ','\\sqrt3'],['\\tan30^\\circ','\\frac{1}{\\sqrt3}']],[f,v]=pick(T),pool=[...new Set(T.map(t=>t[1]))].filter(x=>x!==v);return mk(`$${f}$ の 値は？`,M(v),shuf(pool).slice(0,3).map(M),`単位円で 考えると ${M(`${f}=${v}`)}。`)}},
+{id:'b10',s:'B',lv:'高2',t:'微分',x:['b7'],p:'(xⁿ)′ ＝ n xⁿ⁻¹。微分係数 f′(a) は x＝a での 接線の 傾き。',g(){const a=R(1,3),b=R(-3,3),c=R(-4,4),t=R(1,2),s=3*a*t*t+2*b*t+c;return mk(`$f(x)=${poly([a,'x^3'],[b,'x^2'],[c,'x'])}$ のとき $f'(${t})$ は？`,s,[a*t**3+b*t*t+c*t,3*a*t*t+b*t+c,s+1],M(`f'(x)=${poly([3*a,'x^2'],[2*b,'x'],[c,''])}`)+` に x＝${t} を 代入して ${s}。`)}},
+{id:'b11',s:'B',lv:'高2',t:'定積分',x:['b10'],p:'微分の 逆が 積分。∫xⁿdx ＝ xⁿ⁺¹/(n+1)。定積分は [F(x)] の 上端 − 下端。',g(){const a=R(1,3),b=R(0,3),k=R(1,3),s=a*k**3+b*k*k;return mk(`$\\displaystyle\\int_0^{${k}}(${poly([3*a,'x^2'],[2*b,'x'])})\\,dx$ は？`,s,[3*a*k**3+2*b*k*k,3*a*k*k+2*b*k,s+1],M(`\\Big[${poly([a,'x^3'],[b,'x^2'])}\\Big]_0^{${k}}=${s}`))}},
+{id:'b12',s:'B',lv:'高3',t:'極限',x:['b8'],p:'∞/∞ は 最高次で 割る。√ の 差は 有理化。sinx/x→1 と (1+1/n)ⁿ→e は 微積の 土台。',qs:[
+ mk('$\\displaystyle\\lim_{n\\to\\infty}\\frac{3n^2+1}{n^2+2}$','3',['1','0','$\\infty$'],'分母分子を $n^2$ で 割ると $\\frac{3+1/n^2}{1+2/n^2}\\to3$。'),
+ mk('$\\displaystyle\\lim_{x\\to0}\\frac{\\sin x}{x}$','1',['0','$\\infty$','$\\pi$'],'扇形と 三角形の 面積で はさみうち。三角関数の 微分の 土台。'),
+ mk('$\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\frac1n\\right)^n$','$e$','1,$\\infty$,2'.split(','),'この 極限の 値を $e\\approx2.718$ と 定める。'),
+ mk('$\\displaystyle\\lim_{n\\to\\infty}(\\sqrt{n^2+n}-n)$','$\\frac12$',['0','1','$\\infty$'],'有理化：$\\frac{n}{\\sqrt{n^2+n}+n}=\\frac{1}{\\sqrt{1+1/n}+1}\\to\\frac12$。'),
+ mk('$\\displaystyle\\lim_{x\\to0}\\frac{e^x-1}{x}$','1',['0','$e$','$\\infty$'],'$e^x$ の $x=0$ での 微分係数 そのもの。')]},
+{id:'b13',s:'B',lv:'東大',t:'微分・積分の 応用',x:['b11','b12'],p:'面積＝∫(上−下)dx、回転体の体積＝π∫y²dx。最大・最小は 増減表で。',qs:[
+ mk('$y=x^2$ と $y=x$ で 囲まれた 部分の 面積は？','$\\frac16$',['$\\frac13$','$\\frac12$','$\\frac1{12}$'],'$\\int_0^1(x-x^2)\\,dx=\\frac12-\\frac13=\\frac16$。'),
+ mk('$y=x^2\\ (0\\le x\\le1)$ と $x$ 軸、$x=1$ で 囲まれた 部分を $x$ 軸の まわりに 回転した 体積は？','$\\frac{\\pi}{5}$',['$\\frac{\\pi}{3}$','$\\frac{\\pi}{2}$','$\\frac{2\\pi}{5}$'],'$\\pi\\int_0^1x^4\\,dx=\\frac{\\pi}{5}$。'),
+ mk('$f(x)=xe^{-x}\\ (x\\ge0)$ の 最大値は？','$\\frac1e$',['1','$e$','$\\frac{2}{e^2}$'],'$f\'(x)=(1-x)e^{-x}$。$x=1$ で 最大 $\\frac1e$。'),
+ mk('$\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$','2',['0','1','$\\pi$'],'$\\big[-\\cos x\\big]_0^{\\pi}=1+1=2$。'),
+ mk('$\\displaystyle\\int_1^{e}\\log x\\,dx$','1',['$e-1$','$e$','0'],'部分積分で $\\big[x\\log x-x\\big]_1^e=(e-e)-(0-1)=1$。')]},
+/* ---------- 図形 ---------- */
+{id:'c1',s:'C',lv:'小1',t:'かたち',p:'かどの かず、へんの かず、めんの かずを ゆびで かぞえて みよう。',qs:[
+ mk('さんかくの かどは いくつ？','3',['2','4','5'],'さんかくは かどが 3つ。'),
+ mk('しかくの へんは いくつ？','4',['3','5','6'],'しかくは まっすぐな へんが 4ほん。'),
+ mk('さいころの めんは いくつ？','6',['4','5','8'],'1〜6の めが 1つずつ。めんは 6つ。'),
+ mk('さいころの かど（ちょうてん）は いくつ？','8',['4','6','12'],'うえに 4つ、したに 4つで 8つ。'),
+ mk('まるには かどが いくつ？','0',['1','2','4'],'まるは ずっと まがって いて、かどが ないよ。')]},
+{id:'c2',s:'C',lv:'小4',t:'長方形の 面積',x:['a2'],p:'1cm²の 正方形が いくつ 入るか。長方形の 面積 ＝ たて × よこ。',g(){const a=R(2,12),b=R(2,12),s=a*b;return mk(`たて ${a}cm、よこ ${b}cm の 長方形の 面積は 何cm²？`,s,[2*(a+b),a+b,s+a],`${a} × ${b} ＝ ${s}（cm²）。${2*(a+b)} は まわりの 長さ。`)}},
+{id:'c3',s:'C',lv:'小5',t:'三角形の 面積',x:['c2'],p:'三角形は 同じ 三角形を 2つ 合わせると 平行四辺形。だから 底辺 × 高さ ÷ 2。',g(){let b,h;do{b=R(2,12);h=R(2,12)}while(b*h%2);const s=b*h/2;return mk(`底辺 ${b}cm、高さ ${h}cm の 三角形の 面積は 何cm²？`,s,[b*h,b+h,s+b],`${b} × ${h} ÷ 2 ＝ ${s}（cm²）。`)}},
+{id:'c4',s:'C',lv:'小5',t:'三角形の 角',p:'三角形の 3つの 角の 和は いつでも 180°。',g(){const a=R(30,80),b=R(30,80),s=180-a-b;return mk(`三角形の 2つの 角が ${a}° と ${b}°。のこりの 角は？`,s+'°',[(360-a-b)+'°',(s+10)+'°',(s-10)+'°'],`180 − ${a} − ${b} ＝ ${s}（°）。`)}},
+{id:'c5',s:'C',lv:'小6',t:'円の 面積',x:['c3'],p:'円の 面積 ＝ 半径 × 半径 × 3.14。円周（直径 × 3.14）と まちがえないように。',g(){const r=R(1,10),f=v=>v%100===0?String(v/100):v%10===0?(v/100).toFixed(1):(v/100).toFixed(2);return mk(`半径 ${r}cm の 円の 面積は 何cm²？（円周率 3.14）`,f(r*r*314),[f(2*r*314),f(r*314),f(r*r*300),f((r+1)**2*314)],`${r} × ${r} × 3.14 ＝ ${f(r*r*314)}（cm²）。`)}},
+{id:'c6',s:'C',lv:'中2',t:'多角形の 内角の和',x:['c4'],p:'n 角形は 1つの 頂点から 対角線で (n−2) 個の 三角形に 分けられる。内角の和 ＝ 180°×(n−2)。',g(){const n=R(3,12),s=180*(n-2);return mk(`${n}角形の 内角の和は？`,s+'°',[(180*n)+'°',(180*(n-1))+'°',(s+180)+'°',(s+360)+'°',(s+540)+'°'],`三角形 ${n-2}個 ぶん：180 × ${n-2} ＝ ${s}（°）。`)}},
+{id:'c7',s:'C',lv:'中3',t:'三平方の定理',x:['a8','c3'],p:'直角三角形で、斜辺を c とすると a²+b²＝c²。',g(){const T=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]],[a,b,c]=pick(T);if(R(0,1))return mk(`直角を はさむ 2辺が ${a} と ${b} の 直角三角形。斜辺は？`,c,[a+b,c+1,c-1],M(`${a}^2+${b}^2=${a*a+b*b}=${c}^2`));return mk(`斜辺 ${c}、1辺 ${a} の 直角三角形。のこりの 辺は？`,b,[c-a,b+1,b-1],M(`${c}^2-${a}^2=${c*c-a*a}=${b}^2`))}},
+{id:'c8',s:'C',lv:'中3',t:'相似と 面積比・体積比',x:['c7'],p:'相似比が a:b なら、面積比は a²:b²、体積比は a³:b³。',g(){let a,b;do{a=R(1,5);b=R(1,5)}while(a===b||gcd(a,b)!==1);const v=R(0,1),r=(p)=>`${a**p}:${b**p}`;return v?mk(`相似比 ${a}:${b} の 2つの 図形の 面積比は？`,r(2),[r(1),r(3),`${b*b}:${a*a}`],`面積は 2乗：${r(2)}。`):mk(`相似比 ${a}:${b} の 2つの 立体の 体積比は？`,r(3),[r(1),r(2),`${b**3}:${a**3}`],`体積は 3乗：${r(3)}。`)}},
+{id:'c9',s:'C',lv:'高1',t:'余弦定理',x:['c7','b9'],p:'a² ＝ b² + c² − 2bc cosA。A＝90° のとき 三平方の定理に なる。',g(){const[b,c,a]=pick([[3,8,7],[5,8,7],[8,15,13],[7,15,13],[5,21,19],[16,21,19],[8,3,7]]);return mk(`△ABC で $b=${b}$、$c=${c}$、$A=60^\\circ$ のとき $a$ は？`,a,[Math.round(Math.sqrt(b*b+c*c)),a+1,a-1],M(`a^2=${b}^2+${c}^2-2\\cdot${b}\\cdot${c}\\cdot\\frac12=${a*a}`)+` より ${a}。`)}},
+{id:'c10',s:'C',lv:'高2',t:'点と直線の 距離',x:['b5','c7'],p:'点 (x₀, y₀) と 直線 ax+by+c＝0 の 距離 ＝ |ax₀+by₀+c| ÷ √(a²+b²)。',g(){const[A,B]=pick([[3,4],[4,3]]),d=R(1,4),x0=R(-3,3),y0=R(-3,3),s=pick([1,-1]),Cc=s*5*d-A*x0-B*y0;return mk(`点 $(${x0},\\ ${y0})$ と 直線 $${poly([A,'x'],[B,'y'],[Cc,''])}=0$ の 距離は？`,d,[5*d,d+1,d+2],M(`\\frac{|${A}\\cdot(${x0})+${B}\\cdot(${y0})${Cc<0?Cc:'+'+Cc}|}{\\sqrt{${A}^2+${B}^2}}=\\frac{${5*d}}{5}=${d}`))}},
+{id:'c11',s:'C',lv:'高2',t:'ベクトルの 内積',x:['c10'],p:'(a₁,a₂)·(b₁,b₂) ＝ a₁b₁ + a₂b₂ ＝ |a||b|cosθ。内積 0 なら 垂直。',g(){const a1=R(-4,4),a2=R(-4,4),b1=R(-4,4),b2=R(-4,4),s=a1*b1+a2*b2;return mk(`$\\vec a=(${a1},\\ ${a2})$、$\\vec b=(${b1},\\ ${b2})$ の 内積 $\\vec a\\cdot\\vec b$ は？`,s,[a1*b2+a2*b1,a1*b1-a2*b2,s+1],`${a1}×${b1} ＋ ${a2}×${b2} ＝ ${s}。`)}},
+{id:'c12',s:'C',lv:'高3',t:'複素数平面',x:['a10','c11'],p:'z＝r(cosθ+i sinθ)。かけ算は「長さを かけて 角を たす」。i を かけると 90° 回転。',qs:[
+ mk('$|3+4i|$ は？','5',['7','1','25'],'$\\sqrt{3^2+4^2}=5$。'),
+ mk('$\\arg(1+i)$（$0\\le\\theta<2\\pi$）は？','$\\frac{\\pi}{4}$',['$\\frac{\\pi}{2}$','$\\frac{\\pi}{3}$','$\\frac{\\pi}{6}$'],'点 (1,1) は 45° の 方向。'),
+ mk('$(1+i)^2$ は？','$2i$',['$2$','$1+2i$','$-2i$'],'$1+2i+i^2=2i$。'),
+ mk('$(1+\\sqrt3\\,i)^3$ は？','$-8$',['$8$','$8i$','$-8i$'],'$1+\\sqrt3i=2(\\cos\\frac{\\pi}{3}+i\\sin\\frac{\\pi}{3})$。ド・モアブルの定理で $8(\\cos\\pi+i\\sin\\pi)=-8$。'),
+ mk('$z$ に $i$ を かけると、複素数平面で どう 動く？','原点中心に 90° 回転',['実軸に 対称移動','原点に 対称移動','2倍に 拡大'],'$i=\\cos\\frac{\\pi}{2}+i\\sin\\frac{\\pi}{2}$ なので、長さ そのまま 角だけ 90° ふえる。')]},
+{id:'c13',s:'C',lv:'東大',t:'空間図形',x:['c11','c8'],p:'空間は「切り口」「座標」「体積の 公式（錐＝底面積×高さ÷3）」の 3本柱で。',qs:[
+ mk('1辺 1 の 立方体の 対角線の 長さは？','$\\sqrt3$',['$\\sqrt2$','$2$','$\\frac32$'],'$\\sqrt{1^2+1^2+1^2}=\\sqrt3$。'),
+ mk('1辺 1 の 正四面体の 体積は？','$\\frac{\\sqrt2}{12}$',['$\\frac{\\sqrt3}{12}$','$\\frac{\\sqrt2}{6}$','$\\frac16$'],'立方体（1辺 $\\frac{1}{\\sqrt2}$）から 角の 三角錐 4つを 引くと $\\frac{\\sqrt2}{12}$。'),
+ mk('半径 1 の 球に 内接する 立方体の 1辺は？','$\\frac{2\\sqrt3}{3}$',['$\\sqrt2$','$1$','$\\frac{\\sqrt3}{2}$'],'立方体の 対角線が 直径 2。1辺 $a$ で $\\sqrt3a=2$。'),
+ mk('O(0,0,0)、A(1,0,0)、B(0,1,0)、C(0,0,1) を 頂点とする 四面体の 体積は？','$\\frac16$',['$\\frac13$','$\\frac12$','$1$'],'底面積 $\\frac12$ × 高さ 1 ÷ 3 ＝ $\\frac16$。'),
+ mk('1辺 1 の 正八面体の 体積は？','$\\frac{\\sqrt2}{3}$',['$\\frac{\\sqrt2}{6}$','$\\frac{\\sqrt3}{3}$','$\\frac13$'],'正四角錐 2つ。高さは $\\frac{\\sqrt2}{2}$ なので $2\\times\\frac13\\times1\\times\\frac{\\sqrt2}{2}=\\frac{\\sqrt2}{3}$。')]},
+/* ---------- データと確率 ---------- */
+{id:'d1',s:'D',lv:'小1',t:'かぞえよう',p:'1つずつ ゆびで さして、かぞえた ものには しるしを つけよう。5の まとまりで かぞえると はやいよ。',g(){const n=R(3,12),e=pick(['🍎','🍓','🐟','⭐','🚗']);return mk(`${e.repeat(n)}<br>いくつ ある？`,n,[n+1,n-1,n+2],`5の まとまりで かぞえると ${n}こ。`)}},
+{id:'d2',s:'D',lv:'小5',t:'平均',x:['a3'],p:'平均 ＝ 合計 ÷ 個数。でこぼこを ならして 同じ 高さに する イメージ。',g(){let k,m,v,l;do{k=R(3,5);m=R(5,15);v=Array.from({length:k-1},()=>m+R(-4,4));l=m*k-v.reduce((a,b)=>a+b,0)}while(l<0||l>30);v.push(l);return mk(`${v.join('、')} の 平均は？`,m,[m*k,m+1,m-1],`合計 ${m*k} ÷ ${k} ＝ ${m}。`)}},
+{id:'d3',s:'D',lv:'小6',t:'ならべかた',p:'1番目は 何通り、そのそれぞれに 2番目は 何通り…と 木（樹形図）で 考える。',g(){const n=R(3,5),s=fact(n);return mk(`${n}人が 1れつに ならぶ ならびかたは 何通り？`,s,[n*n,n*(n-1),s/2+n],`${Array.from({length:n},(_,i)=>n-i).join(' × ')} ＝ ${s}（通り）。`)}},
+{id:'d5',s:'D',lv:'小6',t:'中央値',x:['d2'],p:'中央値は 小さい順に ならべた ときの まん中の 値。平均とは ちがうよ。',g(){const L=pick([5,7]),v=Array.from({length:L},()=>R(1,20)),s=v.slice().sort((a,b)=>a-b),md=s[(L-1)/2],mean=Math.round(v.reduce((a,b)=>a+b,0)/L);return mk(`${v.join('、')} の 中央値は？`,md,[v[(L-1)/2],mean,s[L-1]],`小さい順：${s.join('、')}。まん中は ${md}。`)}},
+{id:'d4',s:'D',lv:'中2',t:'さいころの 確率',x:['a5','d3'],p:'確率 ＝（あてはまる 場合の数）÷（すべての 場合の数）。2つの さいころは 6×6＝36通りを 表に。',g(){const k=R(2,12),c=6-Math.abs(k-7);return mk(`2つの さいころを 投げて、目の和が ${k} に なる 確率は？`,fr(c,36),[fr(1,11),fr(c+1,36),fr(1,6),fr(c,12)],`36通りの うち、和が ${k} は ${c}通り → ${fr(c,36)}。`)}},
+{id:'d6',s:'D',lv:'高1',t:'組合せ',x:['d3'],p:'ₙCᵣ ＝ ₙPᵣ ÷ r!。選ぶだけ（順番を 考えない）なら 組合せ。',g(){const n=R(5,10),r=R(2,4),s=C(n,r),P=fact(n)/fact(n-r);return mk(`$${'{}_{'+n+'}\\mathrm{C}_{'+r+'}'}$ の 値は？`,s,[P,n*r,s+1],M(`\\frac{${P}}{${fact(r)}}=${s}`))}},
+{id:'d7',s:'D',lv:'高1',t:'反復試行の 確率',x:['d6','d4'],p:'確率 p の 試行を n 回、ちょうど k 回 起こる 確率 ＝ ₙCₖ pᵏ(1−p)ⁿ⁻ᵏ。',g(){const n=R(3,6),k=R(1,n-1),c=C(n,k);return mk(`コインを ${n} 回 投げて、表が ちょうど ${k} 回 出る 確率は？`,fr(c,2**n),[fr(1,2**n),fr(k,n),fr(c,2**(n-1)),fr(c+1,2**n)],M(`{}_{${n}}\\mathrm{C}_{${k}}\\left(\\frac12\\right)^{${n}}=\\frac{${c}}{${2**n}}`))}},
+{id:'d8',s:'D',lv:'高2',t:'二項分布の 期待値・分散',x:['d7'],p:'成功確率 p の 試行 n 回の 成功回数 X は 二項分布。E(X)＝np、V(X)＝np(1−p)。',g(){const q=pick([2,3,4]),n=q*R(2,6);if(R(0,1))return mk(`確率 $\\frac1{${q}}$ で 成功する 試行を $${n}$ 回。成功回数の 期待値は？`,fr(n,q),[fr(n*(q-1),q),fr(n,q*q),fr(n+q,q),fr(n*q,1)],M(`np=${n}\\times\\frac1{${q}}=${n/q}`));return mk(`確率 $\\frac1{${q}}$ で 成功する 試行を $${n}$ 回。成功回数の 分散は？`,fr(n*(q-1),q*q),[fr(n,q),fr(n*(q-1),q),fr(n,q*q),fr(n+q,q*q),fr(n*q,1)],M(`np(1-p)=${n}\\cdot\\frac1{${q}}\\cdot\\frac{${q-1}}{${q}}`)+' ＝ '+fr(n*(q-1),q*q))}},
+{id:'d9',s:'D',lv:'東大',t:'確率漸化式',x:['d7','b12'],p:'「n 回目 → n+1 回目」の 移り方で 式を 立てる。$p_{n+1}=ap_n+b$ は 極限値 α を 引いて 等比数列に。',qs:[
+ mk('三角形の 頂点 A,B,C を、点 P が 1秒ごとに となりの 頂点へ 等確率で 移る。はじめ A に いる。2秒後に A に いる 確率 $p_2$ は？','$\\frac12$',['$\\frac14$','$\\frac13$','0'],'1秒後は 必ず B か C。そこから A へ 戻る 確率は $\\frac12$。'),
+ mk('（同じ 設定）$p_{n+1}$ を $p_n$ で 表すと？','$\\frac{1-p_n}{2}$',['$\\frac{p_n}{2}$','$1-p_n$','$\\frac{1+p_n}{2}$'],'n秒後に A に いなければ（確率 $1-p_n$）、次に $\\frac12$ で A に 来る。'),
+ mk('（同じ 設定）$\\displaystyle\\lim_{n\\to\\infty}p_n$ は？','$\\frac13$',['$\\frac12$','0','1'],'$\\alpha=\\frac{1-\\alpha}{2}$ を 解いて $\\alpha=\\frac13$。'),
+ mk('（同じ 設定）$p_n$ の 一般項は？（$p_0=1$）','$\\frac13+\\frac23\\left(-\\frac12\\right)^n$',['$\\frac13-\\frac23\\left(-\\frac12\\right)^n$','$\\frac13+\\frac23\\left(\\frac12\\right)^n$','$\\left(\\frac12\\right)^n$'],'$p_{n+1}-\\frac13=-\\frac12\\left(p_n-\\frac13\\right)$ と $p_0-\\frac13=\\frac23$ から。'),
+ mk('赤玉 2個・白玉 1個の 箱から 1個 取り出して 戻す。これを 3回。赤が ちょうど 2回 出る 確率は？','$\\frac49$',['$\\frac29$','$\\frac13$','$\\frac{8}{27}$'],'${}_3\\mathrm{C}_2\\left(\\frac23\\right)^2\\cdot\\frac13=\\frac{12}{27}=\\frac49$。')]}
+];
+const piF=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?`$${n===1?'':n}\\pi$`:`$\\frac{${n}}{${d}}\\pi$`};
+const NEWU=[
+{id:'a1b',s:'A',lv:'小2',t:'ひっ算（2けた）',x:['a1'],p:'くらいを そろえて、一の位から 計算。10を こえたら 十の位へ 1 くりあげる。',g(){const a=R(15,88),b=R(11,99-a),s=a+b;return mk(`${a} ＋ ${b} ＝ ？`,s,[s+10,s-10,s+1],`一の位 ${a%10}＋${b%10}、十の位 ${Math.floor(a/10)}＋${Math.floor(b/10)}（くりあがりに 注意）→ ${s}`)}},
+{id:'a4b',s:'A',lv:'小4',t:'がい数（四捨五入）',p:'○の位までの がい数は、その 1つ 下の 位を 四捨五入。4以下は 切り捨て、5以上は 切り上げ。',g(){const n=R(1000,99999),u=pick([10,100,1000]),r=Math.round(n/u)*u,nm={10:'十',100:'百',1000:'千'}[u],o=Math.floor(n/u)*u===r?Math.ceil(n/u)*u:Math.floor(n/u)*u;return mk(`${n} を 四捨五入して ${nm}の位までの がい数に すると？`,r,[o,r+u,r-u],`${nm}の位の 1つ 下の 位を 見て 四捨五入 → ${r}`)}},
+{id:'a5b',s:'A',lv:'小5',t:'小数の かけ算',x:['a4'],p:'小数点を ないものと して かけ、さいごに 小数点の 下の けた数だけ 小数点を 左へ 移す。',g(){let a;do a=R(11,99);while(a%10===0);const b=R(2,9),s=a*b,f=v=>String(+(v/10).toFixed(1));return mk(`${f(a)} × ${b} ＝ ？`,f(s),[String(s),String(+(s/100).toFixed(2)),f(s+10)],`${a}×${b}＝${s} → 小数点を 1つ 左へ → ${f(s)}`)}},
+{id:'a5c',s:'A',lv:'小6',t:'分数の かけ算・わり算',x:['a5'],p:'かけ算は 分子どうし・分母どうしを かける。わり算は わる数を 逆数に して かける。',g(){let a,b,c,d;do{a=R(1,5);b=R(2,7);c=R(1,5);d=R(2,7)}while(a===b||c===d);if(R(0,1))return mk(M(`\\frac{${a}}{${b}}\\times\\frac{${c}}{${d}}`),fr(a*c,b*d),[fr(a+c,b+d),fr(a*d,b*c),fr(a*c,b+d)],`分子は ${a}×${c}、分母は ${b}×${d}。約分して ${fr(a*c,b*d)}`);return mk(M(`\\frac{${a}}{${b}}\\div\\frac{${c}}{${d}}`),fr(a*d,b*c),[fr(a*c,b*d),fr(b*c,a*d),fr(a+d,b+c)],`わる数を 逆数に して $\\frac{${a}}{${b}}\\times\\frac{${d}}{${c}}$ ＝ ${fr(a*d,b*c)}`)}},
+{id:'a7c',s:'A',lv:'中1',t:'一次方程式',x:['a7'],p:'等式の 両辺に 同じ ことを しても 等式は 成り立つ。移項すると 符号が かわる。',g(){const a=R(2,6),x=nz(-9,9),b=nz(-9,9),c=a*x+b;return mk(M(`${a}x${b<0?'-':'+'}${Math.abs(b)}=${c}`)+' の とき $x$ は？',`$x=${x}$`,[`$x=${-x}$`,`$x=${x+1}$`,`$x=${c-b}$`],`${b<0?'+':'−'}${Math.abs(b)} を 移項して ${a}x＝${c-b}、x＝${x}`)}},
+{id:'a7d',s:'A',lv:'中2',t:'連立方程式',x:['a7c'],p:'2つの 式を たしたり ひいたりして、文字を 1つ 消す（加減法）。',g(){let x,y;do{x=nz(-6,6);y=nz(-6,6)}while(x===y||x===-y);const s=x+y,d=x-y;return mk(M(`\\begin{cases}x+y=${s}\\\\x-y=${d}\\end{cases}`)+' の 解は？',`$x=${x},\\ y=${y}$`,[`$x=${y},\\ y=${x}$`,`$x=${s},\\ y=${d}$`,`$x=${-x},\\ y=${-y}$`],`2式を たすと 2x＝${s+d} で x＝${x}。ひくと 2y＝${s-d} で y＝${y}`)}},
+{id:'a9c',s:'A',lv:'中3',t:'二次方程式',x:['a9'],p:'因数分解して (x−p)(x−q)=0 なら x=p, q。できない ときは 解の公式。',g(){let p,q;do{p=nz(-6,6);q=nz(-6,6)}while(p===q||p+q===0);const P=(a,b)=>`$x=${Math.min(a,b)},\\ ${Math.max(a,b)}$`;return mk(M(poly([1,'x^2'],[-(p+q),'x'],[p*q,''])+'=0')+' の 解は？',P(p,q),[P(-p,-q),P(p,-q),P(-p,q)],`$${fac(-p)}${fac(-q)}=0$ と 因数分解できる`)}},
+{id:'a10b',s:'A',lv:'高2',t:'数列の 和 Σ',x:['a10'],p:'Σk ＝ n(n+1)/2、Σk² ＝ n(n+1)(2n+1)/6。',g(){const n=R(5,20);if(R(0,1)){const s=n*(n+1)/2;return mk(M(`\\sum_{k=1}^{${n}}k`),s,[s+n,n*n,s-1],`${n}×${n+1}÷2＝${s}`)}const s=n*(n+1)*(2*n+1)/6;return mk(M(`\\sum_{k=1}^{${n}}k^2`),s,[n*(n+1)/2,s+n,n*n*n],`${n}×${n+1}×${2*n+1}÷6＝${s}`)}},
+{id:'b2b',s:'B',lv:'小5',t:'割合・百分率',x:['b2'],p:'割合 ＝ 比べる量 ÷ もとにする量。百分率（%）は 割合 × 100。',g(){let base,pc,v;do{base=pick([20,40,50,80,200,250,400,500]);pc=pick([10,20,25,30,40,50,60,75]);v=base*pc/100}while(!Number.isInteger(v));return R(0,1)?mk(`${base}人の ${pc}% は 何人？`,v,[v*10,base-v,v+10],`${base}×${pc/100}＝${v}`):mk(`${base}人の うち ${v}人は 何%？`,pc+'%',[(pc*2)+'%',(100-pc)+'%',(pc/10)+'%'],`${v}÷${base}＝${pc/100} → ${pc}%`)}},
+{id:'b5b',s:'B',lv:'中1',t:'比例の 式',x:['b3'],p:'y が x に 比例するとき y＝ax。1組の x, y から a を 求める。',g(){const a=nz(-5,5),x=nz(-4,4),y=a*x;return mk(`y は x に 比例し、x＝${x} の とき y＝${y}。比例定数 a は？`,a,[-a,y,x],`a＝y÷x＝${y}÷(${x})＝${a}`)}},
+{id:'b8b',s:'B',lv:'高2',t:'等差・等比数列',x:['b8'],p:'等差数列 aₙ＝a₁＋(n−1)d。等比数列 aₙ＝a₁rⁿ⁻¹。',g(){if(R(0,1)){const a=R(-5,9),d=nz(-4,5),n=R(5,15),v=a+(n-1)*d;return mk(`初項 ${a}、公差 ${d} の 等差数列の 第${n}項は？`,v,[a+n*d,a+(n-2)*d,n*d],`${a}＋(${n}−1)×(${d})＝${v}`)}const a=R(1,3),r=pick([2,3,-2]),n=R(3,6),v=a*r**(n-1);return mk(`初項 ${a}、公比 ${r} の 等比数列の 第${n}項は？`,v,[a*r**n,a*r**(n-2),a*r*n],`${a}×(${r})の${n-1}乗＝${v}`)}},
+{id:'c1b',s:'C',lv:'小2',t:'長さ（cm・mm・m）',x:['c1'],p:'1cm ＝ 10mm、1m ＝ 100cm。たんいを そろえてから 計算しよう。',g(){if(R(0,1)){const a=R(1,9),b=R(1,9);return mk(`${a}cm ${b}mm は 何mm？`,a*10+b,[a+b,a*100+b,b*10+a],`${a}cm＝${a*10}mm だから ${a*10}＋${b}`)}const m=R(1,5),c=R(1,99);return mk(`${m}m ${c}cm は 何cm？`,m*100+c,[m*10+c,m+c,m*1000+c],`${m}m＝${m*100}cm だから ${m*100}＋${c}`)}},
+{id:'c2b',s:'C',lv:'小3',t:'円と 球',x:['c1'],p:'円の 直径は 半径の 2倍。球を どこで 切っても 切り口は 円。',g(){const r=R(2,15);return R(0,1)?mk(`半径 ${r}cm の 円の 直径は 何cm？`,r*2,[r,r*3,r*4],`直径 ＝ 半径 × 2`):mk(`直径 ${r*2}cm の ボールが 3こ 横に ぴったり ならぶ 箱の 長さは 何cm？`,r*6,[r*3,r*2,r*12],`${r*2}×3＝${r*6}`)}},
+{id:'c5b',s:'C',lv:'中1',t:'おうぎ形',x:['c5'],p:'弧の長さ ＝ 2πr × 中心角/360、面積 ＝ πr² × 中心角/360。',g(){const r=pick([2,3,4,6,9,12]),a=pick([30,45,60,90,120,180]),L=piF(2*r*a,360),S2=piF(r*r*a,360);return R(0,1)?mk(`半径 ${r}cm、中心角 ${a}° の おうぎ形の 弧の長さは？`,L.replace(/\$$/,'\\ \\mathrm{cm}$'),[S2,piF(r*a,360),piF(4*r*a,360)].map(x=>x.replace(/\$$/,'\\ \\mathrm{cm}$')),`$2\\pi\\times${r}\\times\\frac{${a}}{360}$`):mk(`半径 ${r}cm、中心角 ${a}° の おうぎ形の 面積は？`,S2.replace(/\$$/,'\\ \\mathrm{cm^2}$'),[L,piF(r*r*a*2,360),piF(r*a,360)].map(x=>x.replace(/\$$/,'\\ \\mathrm{cm^2}$')),`$\\pi\\times${r}^2\\times\\frac{${a}}{360}$`)}},
+{id:'c4b',s:'C',lv:'中2',t:'平行線と 角',x:['c4'],p:'平行な 2直線に 1本の 直線が 交わると、同位角・錯角は 等しい。となりあう 角の 和は 180°。',g(){let a;do a=R(35,145);while(a===90);const k=pick(['同位角','錯角','となりあう 角']),v=k==='となりあう 角'?180-a:a;return mk(`平行線に 交わる 直線が つくる 角の 1つが ${a}°。その ${k}は？`,v+'°',[(180-v)+'°',(v+10)+'°',(v-10)+'°'],k==='となりあう 角'?'一直線は 180° なので 180 − '+a:'平行線の 同位角・錯角は 等しい')}},
+{id:'d1b',s:'D',lv:'小3',t:'表と グラフ',x:['d1'],p:'表や ぼうグラフは、いちばん 多い・少ない、ちがいを くらべるのに べんり。',g(){const days=['月','火','水','木','金'];let v;do v=days.map(()=>R(2,15));while(v.filter(x=>x===Math.max(...v)).length>1);const mx=Math.max(...v),t=days.map((d,i)=>`${d} ${v[i]}さつ`).join('、');if(R(0,1)){const d=days[v.indexOf(mx)];return mk(`かりた 本の かず：${t}。いちばん 多いのは 何曜日？`,d+'曜日',days.filter(x=>x!==d).slice(0,3).map(x=>x+'曜日'),`${d}曜日が ${mx}さつで いちばん 多い`)}const s=v.reduce((a,b)=>a+b,0);return mk(`かりた 本の かず：${t}。ぜんぶで 何さつ？`,s,[s+5,s-5,s+10],`${v.join('＋')}＝${s}`)}},
+{id:'d2b',s:'D',lv:'中1',t:'相対度数',x:['d2'],p:'相対度数 ＝ その階級の 度数 ÷ 度数の合計。全部 たすと 1 に なる。',g(){const n=pick([20,25,40,50]),k=R(1,n/2),f=x=>String(+x.toFixed(3));return mk(`${n}人の うち ${k}人が ある階級に 入る。この階級の 相対度数は？`,f(k/n),[f(k/100),f(1-k/n),f(2*k/n)],`${k}÷${n}＝${f(k/n)}`)}},
+{id:'d6b',s:'D',lv:'高1',t:'余事象の 確率',x:['d4'],p:'「少なくとも 1回」は 余事象（1回も ない）を 1 から 引くと 速い。',g(){const n=R(2,4);return R(0,1)?mk(`コインを ${n}回 投げて、少なくとも 1回 表が 出る 確率は？`,fr(2**n-1,2**n),[fr(1,2**n),fr(n,2**n),fr(1,2)],`$1-\\left(\\frac12\\right)^{${n}}$ ＝ ${fr(2**n-1,2**n)}`):mk(`さいころを ${n}回 投げて、少なくとも 1回 6が 出る 確率は？`,fr(6**n-5**n,6**n),[fr(n,6),fr(5**n,6**n),fr(1,6**n)],`$1-\\left(\\frac56\\right)^{${n}}$ ＝ ${fr(6**n-5**n,6**n)}`)}}
+];
+U.push(...NEWU);U.sort((a,b)=>a.s.localeCompare(b.s)||LV.indexOf(a.lv)-LV.indexOf(b.lv));
+const BY={};U.forEach(u=>BY[u.id]=u);
+const SC=Object.fromEntries(SYS.map(s=>[s.k,s.c]));
+BY.mix={id:'mix',s:'A',lv:'ミックス',t:'ちからだめし 10もん',n:10,p:'クリアした 単元から ランダムに 出るよ（クリアが 3つ 未満の ときは 小1〜小3 から）。',g(){const pool=U.filter(u=>ST[u.id]),L=pool.length>=3?pool:U.filter(u=>['小1','小2','小3'].includes(u.lv)),u=pick(L),q=u.qs?pick(u.qs):u.g();return {...q,q:`<small style="color:${SC[u.s]};font-size:15px">${u.lv}・${u.t}</small><br>`+q.q}}};
+const KEY='sugaku-tower-v1';
+let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const math=el=>{try{window.renderMathInElement&&renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
+const stars=n=>[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('');
+const sysList=k=>U.filter(u=>u.s===k);
+const below=u=>{const l=sysList(u.s),i=l.indexOf(u);return [...(i>0?[l[i-1].id]:[]),...(u.x||[])].filter((v,j,a)=>a.indexOf(v)===j).map(id=>BY[id])};
+const above=u=>{const l=sysList(u.s);return l[l.indexOf(u)+1]};
+
+function drawTower(){
+ const t=document.getElementById('tower');
+ let h='<div></div>'+SYS.map(s=>`<div class="hd" style="--c:${s.c}">${s.n}<small>${s.d}</small></div>`).join('');
+ for(const lv of LV.slice().reverse()){
+  h+=`<div class="lv${lv==='東大'?' top':''}">${lv}</div>`;
+  h+=SYS.map(s=>`<div class="cell">${U.filter(u=>u.s===s.k&&u.lv===lv).map(u=>`<button class="u${ST[u.id]?' done':''}" style="--c:${s.c}" data-id="${u.id}">${u.t}<i>${stars(ST[u.id]||0)}</i></button>`).join('')}</div>`).join('');
+ }
+ h+='<div class="ground">1かい（小1）は ここ。したから のぼろう！</div>';
+ t.innerHTML=h;
+ const got=U.reduce((a,u)=>a+(ST[u.id]||0),0),cl=U.filter(u=>ST[u.id]).length;
+ document.getElementById('sum').innerHTML=`ぜんぶで <b>${U.length}</b> の たんげん。クリア <b>${cl}</b>、あつめた ★ <b>${got}</b> / ${U.length*3}`;
+ document.getElementById('mixBtn').innerHTML=`🎲 ちからだめし 10もん <small>クリアした たんげんから ランダム・さいこう ★${ST.mix||0}</small>`;
+}
+
+const play=document.getElementById('play'),pw=document.getElementById('pw');
+let S=null;
+function start(id){
+ const u=BY[id];let qs;
+ const N=u.n||5;
+ if(u.qs)qs=shuf(u.qs).slice(0,N);
+ else{qs=[];const seen=new Set();for(let k=0;qs.length<N&&k<120;k++){const q=u.g();if(!seen.has(q.q)){seen.add(q.q);qs.push(q)}}}
+ qs=qs.map(q=>{const o=[q.a];for(const v of q.o)if(o.length<4&&!o.includes(v))o.push(v);if(!isNaN(+q.a)&&q.a.trim()!==''){const a=+q.a;for(const k of [1,2,-1,3,-2,4,5])if(o.length<4&&!o.includes(String(a+k))&&(a<0||a+k>=0))o.push(String(a+k))}return{...q,c:shuf(o)}});
+ S={u,qs,i:0,ok:0,res:[]};
+ play.classList.add('on');play.style.setProperty('--c',SC[u.s]);document.body.style.overflow='hidden';
+ showQ();
+}
+function head(){const u=S.u;return `<div class="bar"><button class="x" data-act="close">← タワー</button><span class="chip">${u.lv}</span><h2>${u.t}</h2></div>`}
+function showQ(){
+ const q=S.qs[S.i],u=S.u;
+ pw.innerHTML=head()+`<div class="dots">${S.qs.map((_,j)=>`<span class="${j<S.i?(S.res[j]?'ok':'ng'):j===S.i?'now':''}"></span>`).join('')}</div>
+ <details class="pt"${S.i===0?' open':''}><summary>ポイント</summary>${u.p}</details>
+ <div class="q">${q.q}</div>
+ <div class="ch">${q.c.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div>
+ <div class="fb" id="fb"></div><div class="acts" id="acts"></div>`;
+ math(pw);pw.scrollTop=0;play.scrollTop=0;
+}
+function answer(j){
+ const q=S.qs[S.i],ok=q.c[j]===q.a;
+ if(S.res.length>S.i)return;
+ S.res.push(ok);if(ok)S.ok++;
+ pw.querySelectorAll('.ch button').forEach((b,k)=>{b.disabled=true;if(q.c[k]===q.a)b.classList.add('right');else if(k===j)b.classList.add('wrong')});
+ const fb=document.getElementById('fb');fb.className='fb on '+(ok?'g':'b');
+ fb.innerHTML=(ok?'<b>せいかい！</b><br>':`<b>ざんねん。こたえは ${q.a}</b><br>`)+q.e;
+ const last=S.i===S.qs.length-1;
+ document.getElementById('acts').innerHTML=`<button class="main" data-act="next">${last?'けっかを みる':'つぎの もんだい →'}</button>`;
+ math(fb);math(document.getElementById('acts'));
+ document.querySelector('[data-act=next]').focus({preventScroll:true});
+}
+function result(){
+ const u=S.u,n=S.qs.length,c=S.ok,st=c===n?3:c>=n-1?2:c>=Math.ceil(n/2)?1:0;
+ if(st>(ST[u.id]||0)){ST[u.id]=st;save()}
+ const up=u.id==='mix'?null:above(u),dn=u.id==='mix'?[]:below(u);
+ pw.innerHTML=head()+`<div class="res"><div class="big">${stars(st).replace(/<span class="">★<\/span>/g,'☆').replace(/<[^>]+>/g,'')}</div>
+ <p>${n}もん ちゅう <b>${c}もん</b> せいかい！</p>
+ <p>${st===3?'かんぺき！ うえの かいへ すすもう。':st>=1?'いいね！ もう いちど やると ★が ふえるかも。':'だいじょうぶ。したの かいで 土台を かためよう。'}</p></div>
+ <div class="acts"><button class="main" data-act="again">もういちど</button>${up?`<button data-go="${up.id}">↑ うえの かい：${up.t}</button>`:''}<button data-act="close">タワーへ もどる</button></div>
+ ${dn.length?`<div class="down">↓ 土台の だんへ（この 単元の もとに なる ところ）<br>${dn.map(d=>`<button data-go="${d.id}">${d.lv}・${d.t}</button>`).join('')}</div>`:''}`;
+ play.scrollTop=0;
+}
+function close(){play.classList.remove('on');document.body.style.overflow='';S=null;drawTower()}
+
+document.getElementById('tower').addEventListener('click',e=>{const b=e.target.closest('.u');if(b)start(b.dataset.id)});
+document.getElementById('mixBtn').addEventListener('click',()=>start('mix'));
+pw.addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]');if(c){answer(+c.dataset.c);return}
+ const g=e.target.closest('[data-go]');if(g){start(g.dataset.go);return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const act=a.dataset.act;
+ if(act==='close')close();
+ else if(act==='next'){S.i++;S.i<S.qs.length?showQ():result()}
+ else if(act==='again')start(S.u.id);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S)close()});
+let armed=false;
+document.getElementById('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='もう いちど おすと けします';setTimeout(()=>{armed=false;e.target.textContent='星を ぜんぶ けす'},4000);return}ST={};save();armed=false;e.target.textContent='星を ぜんぶ けす';drawTower()});
+drawTower();
+}
+</script>
+</body>
+</html>

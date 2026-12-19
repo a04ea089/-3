@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ババぬき</title>
+<meta name="claude:search" content="トランプの ババぬき。パパ・うさぎ・くま・ねこ（1〜4にん）と たいせん。ジョーカーの「ババぬき」と、だれも しらない 1まいを ぬく「ジジぬき」、スピード 3だん、あそんだ かず・1ばん あがりの きろくと しょうごう。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* VOICE: どきどきの テーブル。ジョーカーを ひくか ひかないか。
+   IDEA: みどりの フェルトの テーブルを かこむ あいてたち。
+   PICTURE: うえに あいての てふだ（うら）、まんなかで えらぶ、したに じぶんの てふだ。
+   COLOUR and TYPE: フェルトの みどり、カードの あいいろと しろ、ジョーカーの むらさき。M PLUS Rounded 1c＋Fredoka。
+   LAYOUT: せってい → テーブル（あいて／えらぶ ところ／じぶん）→ けっか。 */
+:root{color-scheme:light dark;--bg:light-dark(#1f6b45,#0f2f20);--felt:light-dark(#257a50,#14402b);--card:#fffdf7;--back:#2a3f8f;--ink:#1f2a33;--on:#f5fff8;--soft:light-dark(#cfe8da,#9cc0ad);--yel:#ffc21f;--jk:#7a3fc4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(12px,3vw,24px) max(4vw,14px) 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.c{position:relative;width:var(--cw,58px);aspect-ratio:5/7;border-radius:9px;background:var(--card);color:var(--ink);border:3px solid #fff;box-shadow:0 3px 0 #0003;display:grid;place-items:center;flex:none;padding:0}
+.c .rk{font-family:Fredoka,sans-serif;font-size:calc(var(--cw,58px)*.42);line-height:1}
+.c .st{font-size:calc(var(--cw,58px)*.36);line-height:1;font-family:system-ui,sans-serif}
+.c .in{display:flex;flex-direction:column;align-items:center}
+.c.r{color:#d2333f}
+.c.jk{background:linear-gradient(160deg,#fff 0 55%,#efe4ff);color:var(--jk)}
+.c.jk svg{width:76%;height:auto}
+.c.bk{background:var(--back) repeating-linear-gradient(45deg,#ffffff18 0 5px,transparent 5px 12px)}
+.c.bk::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;border:2px solid #ffffff66}
+@keyframes pop{40%{transform:translateY(-10px) scale(1.08)}}
+.pop{animation:pop .45s}
+</style>
+
+<!-- せってい -->
+<style>
+.top h1{font-size:clamp(34px,6vw,50px);margin-bottom:6px}
+.lead{color:var(--soft);margin:0 0 18px;font-size:17px}
+.grp{margin-bottom:18px}.grp h2{font-size:19px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.opt{min-height:64px;border-radius:16px;border:3px solid #ffffff33;background:#ffffff14;font-weight:800;font-size:18px;padding:8px 10px;line-height:1.3}
+.opt small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.opt[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--yel)}
+.opt[aria-pressed=true] small{color:#5b6670}
+.start{display:block;width:min(100%,420px);margin:10px auto 0;min-height:64px;border:0;border-radius:99px;background:var(--yel);color:#3a2a00;font-weight:800;font-size:24px;box-shadow:0 6px 0 #c48f00}
+.rules{margin-top:18px;background:#ffffff12;border-radius:16px;padding:12px 16px;color:var(--soft);font-size:15px}
+.rules b{color:var(--on)}
+.hero{display:flex;gap:10px;justify-content:center;margin:6px 0 18px}
+</style>
+<section id="home">
+  <header class="top"><h1>ババぬき</h1></header>
+  <p class="lead">おなじ すうじが 2まい そろったら すてよう。さいごに ジョーカーを もっていた ひとの まけ！</p>
+  <div class="hero" id="hero"></div>
+  <div class="grp"><h2>あいては なんにん？</h2><div class="opts" id="nOpts"></div></div>
+  <div class="grp"><h2>ルール</h2><div class="opts" id="rOpts"></div></div>
+  <div class="grp"><h2>スピード</h2><div class="opts" id="sOpts"></div></div>
+  <p id="stat" style="text-align:center;opacity:.85"></p>
+  <button class="start" id="go">はじめる</button>
+  <div class="rules"><b>あそびかた</b>　じぶんの ばんに なったら、となりの ひとの カードを 1まい えらんで ひきます。おなじ すうじが あれば すてられます（マークは ちがっても OK）。てふだが なくなったら あがり！</div>
+</section>
+
+<!-- テーブル -->
+<style>
+#play:not([hidden]){display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 40px)}
+.bar{display:flex;align-items:center;gap:10px}
+.icon{min-height:44px;border-radius:12px;border:2px solid #ffffff44;background:#ffffff1a;font-weight:800;padding:0 14px}
+.opps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.op{background:#ffffff12;border:3px solid transparent;border-radius:16px;padding:8px 10px;display:grid;gap:6px;transition:border-color .2s}
+.op.turn{border-color:var(--yel)}
+.op.tgt{background:#ffc21f2e}
+.op.out{opacity:.6}
+.op .nm{display:flex;align-items:center;gap:8px;font-weight:800}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--a)}
+.av svg{width:28px;height:28px}
+.op .cnt{margin-inline-start:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+.mini{display:flex;min-height:36px}.mini .c{--cw:26px;border-width:2px;border-radius:5px;margin-inline-end:-14px}
+.badge{display:inline-block;background:var(--yel);color:#3a2a00;border-radius:99px;padding:0 10px;font-size:14px}
+.tbl{flex:1;background:var(--felt);border-radius:22px;padding:clamp(10px,2vw,18px);box-shadow:inset 0 0 40px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px}
+.msg{font-weight:800;font-size:clamp(18px,3vw,22px);text-align:center;min-height:1.6em}
+.pickrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+.pickrow .c{--cw:clamp(44px,8vw,66px);transition:transform .12s}
+.pickrow.can .c:hover{transform:translateY(-8px)}
+.pickrow.can .c{cursor:pointer;box-shadow:0 0 0 3px var(--yel),0 3px 0 #0003}
+.pair{display:flex;gap:6px;min-height:20px}.pair .c{--cw:46px}
+.mine{background:#00000022;border-radius:18px;padding:10px 12px;display:grid;gap:8px}
+.mine .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800}
+.mine .hd .sp{flex:1}
+.mine .hd button{min-height:40px;border-radius:12px;border:2px solid #ffffff44;background:#ffffff1a;font-weight:800;padding:0 12px;font-size:15px}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hand .c{--cw:clamp(44px,7.4vw,62px)}
+.hand .c.taken{opacity:.25}
+.me-turn{color:var(--yel)}
+</style>
+<section id="play" hidden>
+  <div class="bar"><button class="icon" id="back">← もどる</button><span class="sp" style="flex:1"></span><span id="disc" style="color:var(--soft);font-size:15px"></span></div>
+  <div class="opps" id="opps"></div>
+  <div class="tbl"><div class="pair" id="pair"></div><div class="msg" id="msg" aria-live="polite"></div><div class="pickrow" id="pick"></div></div>
+  <div class="mine"><div class="hd"><span id="meName">じぶん</span><span class="sp"></span><button id="sortB">ならべる</button><button id="mixB">まぜる</button></div><div class="hand" id="hand"></div></div>
+</section>
+
+<!-- けっか -->
+<style>
+#done{text-align:center;padding-top:24px}
+#done h2{font-size:clamp(32px,7vw,50px);color:var(--yel);margin-bottom:12px}
+.rank{display:grid;gap:8px;max-width:420px;margin:0 auto 20px}
+.rank div{display:flex;align-items:center;gap:12px;background:#ffffff14;border-radius:14px;padding:8px 14px;font-weight:800;font-size:19px}
+.rank .no{width:44px;text-align:center;color:var(--yel)}
+.rank .lose{background:#7a3fc444}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-weight:800;font-size:19px}
+.acts .main{background:var(--yel);border-color:var(--yel);color:#3a2a00}
+</style>
+<section id="done" hidden><h2 id="dt"></h2><div class="rank" id="rank"></div><div class="acts"><button class="main" id="again">もういちど</button><button id="home2">せっていに もどる</button></div></section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=[['♠',0],['♥',1],['♦',1],['♣',0]];
+const JOKER='<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M8 26 14 6l10 14 6-16 6 16 10-14 6 20Z" fill="#7a3fc4"/><circle cx="14" cy="6" r="4" fill="#ffc21f"/><circle cx="30" cy="4" r="4" fill="#ffc21f"/><circle cx="46" cy="6" r="4" fill="#ffc21f"/><circle cx="30" cy="44" r="18" fill="#ffe3c8"/><circle cx="23" cy="41" r="2.6" fill="#1f2a33"/><circle cx="37" cy="41" r="2.6" fill="#1f2a33"/><circle cx="30" cy="47" r="3" fill="#e5483d"/><path d="M21 53q9 8 18 0" fill="none" stroke="#1f2a33" stroke-width="2.4" stroke-linecap="round"/><text x="30" y="69" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9" fill="#7a3fc4">JOKER</text></svg>';
+const FACES={papa:['パパ','#ffb27a','<circle cx="14" cy="15" r="11" fill="#f3c9a0"/><path d="M4 12q2-9 10-9t10 9q-4-5-10-5T4 12Z" fill="#2b1a12"/><g fill="none" stroke="#2b1a12" stroke-width="1.4"><circle cx="10" cy="15" r="3"/><circle cx="18" cy="15" r="3"/></g><path d="M10 20q4 3 8 0" fill="none" stroke="#2b1a12" stroke-width="1.6" stroke-linecap="round"/>'],
+ usa:['うさぎ','#ff9ec4','<ellipse cx="10" cy="7" rx="3" ry="7" fill="#fff"/><ellipse cx="18" cy="7" rx="3" ry="7" fill="#fff"/><circle cx="14" cy="17" r="9" fill="#fff"/><circle cx="11" cy="16" r="1.4" fill="#1f2a33"/><circle cx="17" cy="16" r="1.4" fill="#1f2a33"/><circle cx="14" cy="19" r="1.4" fill="#ff7aa8"/>'],
+ kuma:['くま','#c99a6b','<circle cx="7" cy="8" r="4" fill="#8b5e34"/><circle cx="21" cy="8" r="4" fill="#8b5e34"/><circle cx="14" cy="16" r="10" fill="#8b5e34"/><ellipse cx="14" cy="19" rx="5" ry="4" fill="#e8c9a0"/><circle cx="10" cy="14" r="1.5" fill="#1f2a33"/><circle cx="18" cy="14" r="1.5" fill="#1f2a33"/><circle cx="14" cy="18" r="1.6" fill="#1f2a33"/>'],
+ neko:['ねこ','#9fd0ff','<path d="M5 6 9 12 4 14Z M23 6 19 12 24 14Z" fill="#f2a64a"/><circle cx="14" cy="16" r="10" fill="#f2a64a"/><circle cx="10" cy="15" r="1.5" fill="#1f2a33"/><circle cx="18" cy="15" r="1.5" fill="#1f2a33"/><path d="M12 19q2 2 4 0" fill="none" stroke="#1f2a33" stroke-width="1.3"/><path d="M3 18h6M3 21h6M19 18h6M19 21h6" stroke="#1f2a33" stroke-width=".8"/>'],
+ me:['じぶん','#ffc21f','<circle cx="14" cy="15" r="10" fill="#ffe3c8"/><path d="M4 13q3-10 10-10t10 10q-5-4-10-4T4 13Z" fill="#5b3a1f"/><circle cx="10" cy="15" r="1.5" fill="#1f2a33"/><circle cx="18" cy="15" r="1.5" fill="#1f2a33"/><path d="M10 19q4 4 8 0" fill="none" stroke="#1f2a33" stroke-width="1.6" stroke-linecap="round"/>']};
+const av=k=>`<span class="av" style="--a:${FACES[k][1]}"><svg viewBox="0 0 28 28">${FACES[k][2]}</svg></span>`;
+const cardHTML=(c,extra='')=>c.j?`<span class="c jk ${extra}">${JOKER}</span>`:`<span class="c${c.red?' r':''} ${extra}"><span class="in"><span class="rk">${c.r}</span><span class="st">${c.s}︎</span></span></span>`;
+const back=(extra='',attr='')=>`<button class="c bk ${extra}" ${attr}></button>`;
+const name=c=>c.j?'ジョーカー':c.s+'︎'+c.r;
+
+let cfg={n:2,spd:1,rule:0,st:{play:0,top:0,safe:0}};try{Object.assign(cfg,JSON.parse(localStorage.getItem('babaCfg'))||{})}catch(e){}
+cfg.st=cfg.st||{play:0,top:0,safe:0};cfg.rule=cfg.rule||0;
+const saveC=()=>{try{localStorage.setItem('babaCfg',JSON.stringify(cfg))}catch(x){}};
+const TT=[[0,'トランプ ビギナー'],[5,'ババぬき なかま'],[15,'カードの たつじん'],[30,'ババよけ めいじん'],[60,'トランプ キング']];
+const SPD=[1300,850,450];
+function drawHome(){
+  $('#nOpts').innerHTML=[1,2,3,4].map(n=>`<button class="opt" data-n="${n}" aria-pressed="${cfg.n==n}">${n}にん<small>${['パパ','パパ・うさぎ','パパ・うさぎ・くま','＋ねこ'][n-1]}</small></button>`).join('');
+  $('#rOpts').innerHTML=[['ババぬき','ジョーカーを さいごに もつと まけ'],['ジジぬき','だれも しらない 1まいを ぬく']].map((r,i)=>`<button class="opt" data-r="${i}" aria-pressed="${cfg.rule==i}">${r[0]}<small>${r[1]}</small></button>`).join('');
+  const st=cfg.st,t=TT.filter(r=>st.safe>=r[0]).pop(),nx=TT.find(r=>r[0]>st.safe);$('#stat').textContent=`あそんだ ${st.play}かい・あがり ${st.safe}かい・1ばん ${st.top}かい　しょうごう「${t[1]}」${nx?`（あと ${nx[0]-st.safe}かい あがり）`:''}`;
+  $('#sOpts').innerHTML=['ゆっくり','ふつう','はやい'].map((s,i)=>`<button class="opt" data-s="${i}" aria-pressed="${cfg.spd==i}">${s}</button>`).join('');
+  $('#hero').innerHTML=['papa','usa','kuma','neko'].slice(0,cfg.n).map(av).join('')+av('me')}
+$('#home').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;if(b.dataset.n)cfg.n=+b.dataset.n;if(b.dataset.s)cfg.spd=+b.dataset.s;if(b.dataset.r)cfg.rule=+b.dataset.r;saveC();drawHome()});
+
+/* ---------- ゲーム ---------- */
+let G=null,timer=null;
+const later=(f,ms)=>{timer=setTimeout(f,ms)};
+function newGame(){clearTimeout(timer);
+  const deck=[];RK.forEach(r=>SU.forEach(([s,red])=>deck.push({r,s,red,id:r+s})));let jiji=null;if(cfg.rule==1){jiji=deck.splice(R(0,deck.length-1),1)[0]}else deck.push({j:1,r:'JK',id:'JK'});
+  const keys=['me','papa','usa','kuma','neko'].slice(0,cfg.n+1);
+  const P=keys.map(k=>({k,name:FACES[k][0],hand:[],out:0}));
+  shuf(deck).forEach((c,i)=>P[i%P.length].hand.push(c));
+  let disc=0;P.forEach(p=>{disc+=dropPairs(p)});
+  G={P,cur:R(0,P.length-1),place:0,disc,last:[],lastTake:null,busy:true,jiji};
+  P.forEach(p=>{if(!p.hand.length)p.out=++G.place});
+  P[0].hand=sortHand(P[0].hand);
+  show('play');render();say(`${P[G.cur].name}から スタート！ そろった カードは すてたよ${jiji?'（ジジぬき：1まい ぬいて あるよ）':''}`);later(step,SPD[cfg.spd]+500)}
+function dropPairs(p){const by={};p.hand.forEach(c=>{if(!c.j)(by[c.r]=by[c.r]||[]).push(c)});let n=0;const gone=new Set();
+  Object.values(by).forEach(a=>{while(a.length>=2){gone.add(a.pop().id);gone.add(a.pop().id);n++}});p.hand=p.hand.filter(c=>!gone.has(c.id));return n}
+const sortHand=h=>h.slice().sort((a,b)=>(a.j?99:RK.indexOf(a.r))-(b.j?99:RK.indexOf(b.r)));
+const active=()=>G.P.filter(p=>!p.out);
+function nextIdx(i){const n=G.P.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(!G.P[j].out&&j!==i)return j}return -1}
+function say(t){$('#msg').innerHTML=t}
+
+function render(){
+  const P=G.P,cur=G.cur,tgt=(!P[cur]||P[cur].out)?-1:nextIdx(cur);
+  $('#opps').style.setProperty('--n',P.length-1);
+  $('#opps').innerHTML=P.slice(1).map((p,k)=>{const i=k+1;return`<div class="op${i===cur?' turn':''}${i===tgt?' tgt':''}${p.out?' out':''}"><div class="nm">${av(p.k)}${p.name}<span class="cnt">${p.out?`<span class="badge">${p.out}い あがり</span>`:p.hand.length+'まい'}</span></div><div class="mini">${p.hand.slice(0,14).map(()=>'<span class="c bk"></span>').join('')}</div></div>`}).join('');
+  const me=P[0];
+  $('#meName').innerHTML=`${me.out?`<span class="badge">${me.out}い あがり！</span>`:''} じぶんの てふだ（${me.hand.length}まい）${cur===0&&!me.out?' <span class="me-turn">← きみの ばん</span>':''}`;
+  $('#hand').innerHTML=me.hand.map(c=>cardHTML(c,G.lastTake===c.id?'pop':'')).join('');
+  $('#pair').innerHTML=G.last.map(c=>cardHTML(c,'pop')).join('');
+  $('#disc').textContent=`すてた ペア ${G.disc}くみ`;
+  const pk=$('#pick');
+  if(cur===0&&!me.out&&tgt>0&&!G.busy){pk.className='pickrow can';pk.innerHTML=P[tgt].hand.map((_,i)=>back('',`data-i="${i}" aria-label="${i+1}まいめ"`)).join('')}
+  else{pk.className='pickrow';pk.innerHTML=''}
+}
+function take(i,t,idx){
+  const p=G.P[i],q=G.P[t];const c=q.hand.splice(idx,1)[0];const m=p.hand.findIndex(x=>!x.j&&!c.j&&x.r===c.r);
+  let paired=false;
+  if(m>=0){G.last=[p.hand.splice(m,1)[0],c];G.disc++;paired=true}else{p.hand.push(c);G.last=[]}
+  G.lastTake=(i===0&&!paired)?c.id:null;
+  if(!q.hand.length&&!q.out)q.out=++G.place;
+  if(!p.hand.length&&!p.out)p.out=++G.place;
+  return {c,paired}}
+function step(){
+  if(active().length<=1)return finish();
+  const i=G.cur,p=G.P[i];if(p.out){G.cur=nextIdx(i);return step()}
+  const t=nextIdx(i);
+  if(i===0){G.busy=false;render();say(`${G.P[t].name}の カードを 1まい えらんでね`);return}
+  G.busy=true;render();say(`${p.name}が ${t===0?'きみ':G.P[t].name}の カードを えらんでいる……`);
+  later(()=>{const idx=R(0,G.P[t].hand.length-1);const {c,paired}=take(i,t,idx);
+    if(t===0)say(`${p.name}が きみの ${name(c)} を ひいた${paired?'。そろって すてた！':''}${c.j?'　ジョーカーが いったよ！':''}`);
+    else say(`${p.name}が ${G.P[t].name}から 1まい ひいた${paired?' → そろった！':''}`);
+    {const nx=nextIdx(i);G.cur=nx>=0?nx:i}render();later(step,SPD[cfg.spd])},SPD[cfg.spd])}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||G.busy||G.cur!==0)return;G.busy=true;
+  const t=nextIdx(0);const {c,paired}=take(0,t,+b.dataset.i);
+  say(c.j?'ジョーカーを ひいちゃった！ だれかに ひいてもらおう':paired?`${name(c)} を ひいて そろった！ すてたよ`:`${name(c)} を ひいた`);
+  {const nx=nextIdx(0);G.cur=nx>=0?nx:0}render();later(step,SPD[cfg.spd]+300)});
+$('#sortB').onclick=()=>{if(!G)return;G.P[0].hand=sortHand(G.P[0].hand);G.lastTake=null;render()};
+$('#mixB').onclick=()=>{if(!G)return;G.P[0].hand=shuf(G.P[0].hand);G.lastTake=null;render()};
+function finish(){clearTimeout(timer);const P=G.P;const loser=P.find(p=>!p.out);
+  const me=P[0],lose=loser===me;cfg.st.play++;if(!lose)cfg.st.safe++;if(me.out===1)cfg.st.top++;saveC();
+  $('#dt').textContent=lose?`ざんねん、${G.jiji?'ジジ':'ババ'}は きみ！`:me.out===1?'1ばんで あがり！ すごい！':`あがり！ ${G.jiji?'ジジ':'ババ'}を まぬがれた！`;
+  $('#rank').innerHTML=P.filter(p=>p.out).sort((a,b)=>a.out-b.out).map(p=>`<div><span class="no">${p.out}い</span>${av(p.k)}${p.name}</div>`).join('')+(loser?`<div class="lose"><span class="no">${G.jiji?'ジジ':'ババ'}</span>${av(loser.k)}${loser.name}</div>`:'')+(G.jiji?`<div>ぬいて あった カード：${cardHTML(G.jiji)}</div>`:'');
+  later(()=>show('done'),900)}
+function show(k){for(const s of ['home','play','done'])$('#'+s).hidden=s!==k;window.scrollTo(0,0)}
+$('#go').onclick=newGame;$('#again').onclick=newGame;
+const home=()=>{clearTimeout(timer);G=null;drawHome();show('home')};
+$('#home2').onclick=home;$('#back').onclick=home;
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

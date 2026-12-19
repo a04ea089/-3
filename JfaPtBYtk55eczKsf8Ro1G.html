@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="しんけいすいじゃく">
+<title>しんけいすいじゃく</title>
+<meta name="claude:search" content="こども向けの しんけいすいじゃく。え・たしざん・ひきざん・かけざん・えいご・え と ことば・トランプに くわえ、かんじと よみ・ひらがなと カタカナ・とけい・はんたいことば・こっきと くにの 12モード。8まい〜60まい、ひとり〜4にん、パパ（コンピューター）と たいせん、クリア かいすうで ふえる しょうごう。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: しずかに おぼえて、ぴたっと そろう よろこび
+   IDEA: みどりの フェルトの テーブルに ならぶ トランプ
+   PICTURE: うらは あいいろの もようの カード、めくると しろい おもて
+   COLOUR and TYPE: フェルトの みどり、カードの あいいろと しろ、そろった ときの きいろ／M PLUS Rounded 1c＋Fredoka
+   LAYOUT: えらぶ（モード・まいすう・にんずう）→ テーブル（がめんに おさまる）→ けっか */
+:root{color-scheme:light dark;--bg:light-dark(#1f6b45,#0f2f20);--felt:light-dark(#257a50,#14402b);--card:#fffdf7;--back:#2a3f8f;--ink:#1f2a33;--on:#f5fff8;--soft:light-dark(#cfe8da,#9cc0ad);--yel:#ffc21f;--p1:#ff7a59;--p2:#4fb3ff;--p3:#5ad17a;--p4:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(12px,3vw,28px) max(4vw,14px) 24px}
+[hidden]{display:none!important}
+@keyframes pop{40%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== えらぶ ===== -->
+<style>
+.top h1{font-size:clamp(32px,6vw,48px);margin-bottom:6px}
+.lead{color:var(--soft);margin:0 0 18px;font-size:18px}
+.grp{margin-bottom:18px}
+.grp h2{font-size:19px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.opt{min-height:64px;border-radius:16px;border:3px solid #ffffff33;background:#ffffff14;font-weight:800;font-size:18px;padding:8px 10px;line-height:1.3;text-align:center}
+.opt small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.opt[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--yel)}
+.opt[aria-pressed=true] small{color:#5b6670}
+.start{display:block;width:min(100%,420px);margin:8px auto 0;min-height:64px;border:0;border-radius:99px;background:var(--yel);color:#3a2a00;font-weight:800;font-size:24px;box-shadow:0 6px 0 #c48f00}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 #c48f00}
+.best{text-align:center;color:var(--soft);font-size:15px;margin-top:10px}
+</style>
+<section id="home">
+  <header class="top"><h1>しんけいすいじゃく</h1></header>
+  <p class="lead">カードを 2まい めくって、おなじ なかまを みつけよう！</p>
+  <div class="grp"><h2>どの カードで あそぶ？</h2><div class="opts" id="modes"></div></div>
+  <div class="grp"><h2>なんまい？</h2><div class="opts" id="sizes"></div></div>
+  <div class="grp"><h2>なんにんで？</h2><div class="opts" id="players"></div></div>
+  <button class="start" id="go">はじめる</button>
+  <p class="best" id="best"></p>
+</section>
+
+<!-- ===== テーブル ===== -->
+<style>
+#play:not([hidden]){display:flex;flex-direction:column;height:calc(100vh - 36px);height:calc(100dvh - 36px)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none;margin-bottom:10px}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid #ffffff44;background:#ffffff1a;font-weight:800;padding:0 14px}
+.stat{font-weight:800;white-space:nowrap}
+.sp{flex:1}
+.ply{display:flex;gap:8px}
+.pl{border-radius:12px;padding:4px 12px;font-weight:800;border:3px solid transparent;background:#ffffff1a;white-space:nowrap}
+.pl.on{border-color:var(--yel);background:#ffffff33}
+.pl b{font-size:20px}
+.table{flex:1;min-height:0;display:grid;place-items:center;background:var(--felt);border-radius:22px;padding:clamp(8px,2vw,18px);box-shadow:inset 0 0 40px #0004}
+.board{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(6px,1.4vw,12px);width:min(100%,var(--w))}
+.cd{aspect-ratio:var(--ar,3/4);border:0;padding:0;background:none;perspective:700px}
+.in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.cd.up .in,.cd.ok .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 4px 0 #0003}
+.b{background:var(--back) repeating-linear-gradient(45deg,#ffffff18 0 6px,transparent 6px 14px);border:4px solid #fff}
+.b::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;border:3px solid #ffffff66}
+.f{background:var(--card);color:var(--ink);transform:rotateY(180deg);border:4px solid #fff;padding:4px;text-align:center;line-height:1.05}
+.f .em{font-size:min(9vw,7dvh,64px)}
+.f .tx{font-weight:800;font-size:min(5.4vw,4.6dvh,40px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.f .en{font-family:Fredoka,sans-serif;font-size:min(4.6vw,4dvh,34px);color:#2a6fd1}
+.f .wd{display:flex;flex-direction:column;align-items:center;gap:.15em;max-width:100%}
+.f .wk{font-weight:800;font-size:min(4.4vw,3.8dvh,32px);white-space:nowrap;line-height:1.1}
+.f .we{font-family:Fredoka,sans-serif;font-size:min(3.6vw,3.2dvh,26px);color:#2a6fd1;white-space:nowrap;line-height:1.1}
+.tp{display:flex;flex-direction:column;align-items:center;line-height:1;color:#1f2a33}.tp.r{color:#d2333f}
+.tp .rk{font-family:Fredoka,sans-serif;font-size:min(6vw,5.4dvh,46px)}.tp .st{font-family:system-ui,sans-serif;font-size:min(7vw,6dvh,52px)}
+.board.many .tp .rk{font-size:min(4.2vw,3.6dvh,32px)}.board.many .tp .st{font-size:min(4.6vw,4dvh,34px)}
+.ply{flex-wrap:wrap}
+.board.many .f .em{font-size:min(6vw,5dvh,44px)}
+.board.many .f{border-width:3px;border-radius:9px}
+.board.many .b{border-width:3px;border-radius:9px}
+.cd.ok .f{border-color:var(--yel);animation:pop .45s}
+.cd.ok{cursor:default}
+.cd.ok .f{opacity:.82}
+.msg{text-align:center;font-weight:800;font-size:20px;min-height:32px;margin:8px 0 0;flex:none}
+</style>
+<section id="play" hidden>
+  <div class="bar">
+    <button class="icon" id="back">← もどる</button>
+    <span class="stat" id="info"></span>
+    <span class="sp"></span>
+    <div class="ply" id="ply"></div>
+  </div>
+  <div class="table" id="table"><div class="board" id="board"></div></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<!-- ===== けっか ===== -->
+<style>
+#done{text-align:center;padding-top:30px}
+#done h2{font-size:clamp(34px,7vw,52px);color:var(--yel);margin-bottom:8px}
+#done p{font-size:21px;margin:4px 0 20px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;border:3px solid #ffffff55;background:#ffffff1a;font-weight:800;font-size:19px}
+.acts .main{background:var(--yel);border-color:var(--yel);color:#3a2a00}
+</style>
+<section id="done" hidden>
+  <h2 id="dt"></h2>
+  <p id="dp"></p>
+  <div class="acts"><button class="main" id="again">もういちど</button><button id="home2">えらびなおす</button></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const EM='🐶 🐱 🐰 🐻 🦁 🐘 🐵 🐸 🐟 🐦 🍎 🍌 🍓 🍇 🚗 🚃 🚀 ✈️ ⭐ 🌙'.split(' ');
+const EN=[['dog','🐶'],['cat','🐱'],['rabbit','🐰'],['bear','🐻'],['lion','🦁'],['elephant','🐘'],['monkey','🐵'],['frog','🐸'],['fish','🐟'],['apple','🍎'],['banana','🍌'],['car','🚗'],['train','🚃'],['rocket','🚀'],['star','⭐'],['moon','🌙']];
+/* ペアの つくりかた：[[おもてA, おもてB, よみあげ], ...] */
+const uniqAns=(n,g)=>{const used=new Set(),out=[];let k=0;while(out.length<n&&k++<500){const p=g();if(!used.has(p[2])){used.add(p[2]);out.push(p)}}return out.map(([a,b])=>[`<span class="tx">${a}</span>`,`<span class="tx">${b}</span>`])};
+const KT=[['りんご','apple','🍎'],['バナナ','banana','🍌'],['いちご','strawberry','🍓'],['ぶどう','grapes','🍇'],['みかん','orange','🍊'],['パン','bread','🍞'],['たまご','egg','🥚'],['ケーキ','cake','🍰'],['ミルク','milk','🥛'],['にんじん','carrot','🥕'],
+ ['いぬ','dog','🐶'],['ねこ','cat','🐱'],['うさぎ','rabbit','🐰'],['くま','bear','🐻'],['ライオン','lion','🦁'],['ぞう','elephant','🐘'],['さる','monkey','🐵'],['かえる','frog','🐸'],['さかな','fish','🐟'],['とり','bird','🐦'],
+ ['くるま','car','🚗'],['でんしゃ','train','🚃'],['ほし','star','⭐'],['つき','moon','🌙'],['たいよう','sun','☀️'],['き','tree','🌳'],['いえ','house','🏠'],['ほん','book','📕'],['とけい','clock','🕐'],['かさ','umbrella','☂️']];
+const MODES=[
+ {id:'pic',n:'えあわせ',d:'おなじ えを そろえる',mk:n=>shuf(EM).slice(0,n).map(e=>[`<span class="em">${e}</span>`,`<span class="em">${e}</span>`])},
+ {id:'add',n:'たしざん',d:'しき と こたえ（〜10）',mk:n=>uniqAns(n,()=>{const a=R(1,9),b=R(1,10-a);return[`${a}+${b}`,a+b,a+b]})},
+ {id:'sub',n:'ひきざん',d:'しき と こたえ（〜20）',mk:n=>uniqAns(n,()=>{const a=R(6,20),b=R(1,a-1);return[`${a}−${b}`,a-b,a-b]})},
+ {id:'mul',n:'かけざん',d:'九九 と こたえ',mk:n=>uniqAns(n,()=>{const a=R(2,9),b=R(2,9);return[`${a}×${b}`,a*b,a*b]})},
+ {id:'eng',n:'えいご',d:'えいご と え',mk:n=>shuf(EN).slice(0,n).map(([w,e])=>[`<span class="en">${w}</span>`,`<span class="em">${e}</span>`,w])},
+ {id:'kt',n:'え・ことば・えいご',d:'え と「りんご apple」（30くみ）',mk:n=>shuf(KT).slice(0,n).map(([k,w,e])=>[`<span class="em">${e}</span>`,`<span class="wd"><span class="wk">${k}</span><span class="we">${w}</span></span>`,w,k])}
+];
+MODES.push(
+ {id:'kanji',n:'かんじと よみ',d:'かんじ と ひらがな（1・2ねん）',mk:n=>shuf([['山','やま'],['川','かわ'],['花','はな'],['木','き'],['水','みず'],['火','ひ'],['月','つき'],['日','ひ・にち'],['空','そら'],['雨','あめ'],['犬','いぬ'],['車','くるま'],['手','て'],['目','め'],['耳','みみ'],['口','くち'],['石','いし'],['森','もり'],['魚','さかな'],['鳥','とり'],['星','ほし'],['雪','ゆき'],['顔','かお'],['朝','あさ'],['夜','よる'],['家','いえ'],['船','ふね'],['道','みち'],['歌','うた'],['声','こえ']]).slice(0,n).map(([a,b])=>[`<span class="tx">${a}</span>`,`<span class="tx">${b}</span>`])},
+ {id:'kana',n:'ひらがなと カタカナ',d:'「あ」と「ア」',mk:n=>{const H='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');return shuf(H).slice(0,n).map(h=>[`<span class="tx">${h}</span>`,`<span class="tx">${String.fromCharCode(h.charCodeAt(0)+96)}</span>`])}},
+ {id:'clock',n:'とけい',d:'とけいの え と「〜じ」',mk:n=>shuf([...Array(12)].map((_,i)=>i)).slice(0,n).map(i=>[`<span class="em">${String.fromCodePoint(0x1F550+i)}</span>`,`<span class="tx">${i+1}じ</span>`])},
+ {id:'opp',n:'はんたいことば',d:'「おおきい」と「ちいさい」',mk:n=>shuf([['おおきい','ちいさい'],['ながい','みじかい'],['たかい','ひくい'],['はやい','おそい'],['おもい','かるい'],['ひろい','せまい'],['あかるい','くらい'],['あつい','さむい'],['つよい','よわい'],['ふとい','ほそい'],['うえ','した'],['みぎ','ひだり'],['まえ','うしろ'],['あさ','よる'],['はいる','でる'],['あける','しめる'],['かつ','まける'],['ふえる','へる'],['いく','くる'],['わらう','なく']]).slice(0,n).map(([a,b])=>[`<span class="tx">${a}</span>`,`<span class="tx">${b}</span>`])},
+ {id:'flag',n:'こっきと くに',d:'はたと くにの なまえ',mk:n=>shuf([['🇯🇵','にほん'],['🇺🇸','アメリカ'],['🇬🇧','イギリス'],['🇫🇷','フランス'],['🇩🇪','ドイツ'],['🇮🇹','イタリア'],['🇨🇳','ちゅうごく'],['🇰🇷','かんこく'],['🇧🇷','ブラジル'],['🇨🇦','カナダ'],['🇦🇺','オーストラリア'],['🇮🇳','インド'],['🇪🇸','スペイン'],['🇲🇽','メキシコ'],['🇪🇬','エジプト'],['🇹🇭','タイ']]).slice(0,n).map(([a,b])=>[`<span class="em">${a}</span>`,`<span class="tx">${b}</span>`])});
+MODES.push({id:'trump',n:'トランプ',d:'A〜K。おなじ すうじで ペア',mk:n=>{const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=[['♠',0],['♥',1],['♦',1],['♣',0]],first=[],second=[];
+  shuf(RK).forEach(r=>{const s=shuf(SU);first.push([r,s[0],s[1]]);second.push([r,s[2],s[3]])});
+  const face=(r,[s,red])=>`<span class="tp${red?' r':''}"><span class="rk">${r}</span><span class="st">${s}︎</span></span>`;
+  return first.concat(second).slice(0,Math.min(n,26)).map(([r,a,b])=>Object.assign([face(r,a),face(r,b)],{id:r}))}});
+const PN=['あか','あお','みどり','きいろ'],PC=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+const SIZES=[{p:4,c:4,d:'8まい'},{p:6,c:4,d:'12まい'},{p:8,c:4,d:'16まい'},{p:10,c:5,d:'20まい'},{p:12,c:6,d:'24まい'},{p:15,c:6,d:'30まい'},{p:30,c:10,d:'60まい'}];
+const KEY='shinkei-v1';
+let S={mode:0,size:1,pl:1,best:{},cl:0};
+const NP=()=>S.pl==5?2:S.pl,NM=p=>S.pl==5?['きみ','パパ'][p]:PN[p];
+const TT=[[0,'めくり はじめ'],[5,'おぼえ じょうず'],[15,'きおくの めいじん'],[40,'しんけいすいじゃく はかせ'],[80,'きおくの おうさま']];
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const TTS='speechSynthesis' in window;let V=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));V=vs.find(v=>/Samantha|Google US|Aria|Jenny/i.test(v.name))||vs[0]||null}catch(e){}};
+if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+const sayJE=(ja,en)=>{if(!TTS)return;try{speechSynthesis.cancel();for(const [t,l] of [[ja,'ja-JP'],[en,'en-US']]){if(!t)continue;const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.85;if(l=='en-US'&&V)u.voice=V;speechSynthesis.speak(u)}}catch(e){}};
+const say=t=>{if(!TTS||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;if(V)u.voice=V;speechSynthesis.speak(u)}catch(e){}};
+let ac=null;
+const tone=fs=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);t+=.1})}catch(e){}};
+
+/* ---- えらぶ ---- */
+const bkey=()=>`${MODES[S.mode].id}-${SIZES[S.size].p}`;
+const drawHome=()=>{
+  $('#modes').innerHTML=MODES.map((m,i)=>`<button class="opt" data-g="mode" data-v="${i}" aria-pressed="${S.mode==i}">${m.n}<small>${m.d}</small></button>`).join('');
+  const tr=MODES[S.mode].id==='trump';
+  $('#sizes').innerHTML=SIZES.map((z,i)=>`<button class="opt" data-g="size" data-v="${i}" aria-pressed="${S.size==i}">${tr&&z.p>26?'52まい':z.d}<small>${tr&&z.p>26?'トランプ ぜんぶ':z.p+'くみ'}</small></button>`).join('');
+  $('#players').innerHTML=[1,5,2,3,4].map(n=>`<button class="opt" data-g="pl" data-v="${n}" aria-pressed="${S.pl==n}">${n==5?'パパと たいせん':['ひとりで','ふたりで','3にんで','4にんで'][n-1]}<small>${n==1?'すくない かいすうを めざす':n==5?'コンピューターの パパと しょうぶ':'こうたいで たいせん'}</small></button>`).join('');
+  const b=S.best[bkey()],cl=S.cl||0,t=TT.filter(r=>cl>=r[0]).pop(),nx=TT.find(r=>r[0]>cl);$('#best').textContent=(b?`この モード・まいすうの さいこう きろく：${b}かい で クリア　`:'')+`クリア ${cl}かい・しょうごう「${t[1]}」`+(nx?`（あと ${nx[0]-cl}かい）`:'')+(S.pw?`　パパに ${S.pw}かい かった`:'');
+};
+$('#home').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S[b.dataset.g]=+b.dataset.v;save();drawHome()});
+
+/* ---- ゲーム ---- */
+let G=null;
+const fit=()=>{if(!G)return;const z=SIZES[S.size],n=G.cards.length,t=$('#table').getBoundingClientRect(),pad=24,gap=10,cols=n>24?Math.max(4,Math.min(12,Math.round(Math.sqrt(n*(t.width-pad)/((t.height-pad)*.75))))):z.c,rows=Math.ceil(n/cols);
+  const h=t.height-pad,W=t.width-pad,ch=(h-gap*(rows-1))/rows,ar=Math.max(.75,Math.min(1,((W-gap*(cols-1))/cols)/ch)),cw=ch*ar;$('#board').style.setProperty('--ar',ar);$('#board').style.setProperty('--c',cols);$('#board').style.setProperty('--w',Math.max(200,cw*cols+gap*(cols-1))+'px');$('#board').classList.toggle('many',n>24);requestAnimationFrame(fitText)};
+const fitText=()=>{for(const f of $$('.f')){const w=f.clientWidth-8;if(w<=0)continue;for(const t of f.querySelectorAll('.wk,.we,.tx,.en')){t.style.fontSize='';let fs=parseFloat(getComputedStyle(t).fontSize),k=0;while(t.scrollWidth>w&&fs>8&&k++<20){fs*=.9;t.style.fontSize=fs+'px'}}}};
+const tableRO=new ResizeObserver(fit);tableRO.observe($('#table'));
+const start=()=>{
+  const m=MODES[S.mode],z=SIZES[S.size],pairs=m.mk(z.p);
+  const cards=shuf(pairs.flatMap((p,i)=>[{id:p.id??i,html:p[0],say:p[2],ja:p[3]},{id:p.id??i,html:p[1],say:p[2],ja:p[3]}]));
+  G={cards,open:[],lock:false,moves:0,found:0,need:pairs.length,turn:0,score:Array(NP()).fill(0),mem:new Map()};
+  $('#board').innerHTML=cards.map((c,k)=>`<button class="cd" data-k="${k}" aria-label="カード ${k+1}"><div class="in"><div class="b"></div><div class="f">${c.html}</div></div></button>`).join('');
+  show('play');requestAnimationFrame(fit);info();$('#msg').textContent=S.pl==5?'きみから スタート！ パパは わすれんぼう かも？':S.pl>1?'あかの ひとから スタート！':'2まい めくってね';
+};
+const info=()=>{
+  $('#info').textContent=`${MODES[S.mode].n}　めくった かいすう ${G.moves}　のこり ${G.need-G.found}くみ`;
+  $('#ply').innerHTML=NP()>1?G.score.map((s,p)=>`<span class="pl${G.turn==p?' on':''}" style="color:${PC[p]}">${NM(p)} <b>${s}</b></span>`).join(''):'';
+};
+const cpu=()=>S.pl==5&&G&&G.turn==1;
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||!G||G.lock||cpu())return;flip(+b.dataset.k)});
+const avail=k=>{const b=$(`.cd[data-k="${k}"]`);return b&&!b.classList.contains('up')&&!b.classList.contains('ok')};
+const cpuPlay=()=>{if(!G||!cpu()||G.lock)return;const g=G;
+  const known=[...G.mem].filter(([k])=>avail(k));let a=null,b2=null;
+  for(let i=0;i<known.length&&a===null;i++)for(let j=i+1;j<known.length;j++)if(known[i][1]===known[j][1]){a=known[i][0];b2=known[j][0];break}
+  if(a===null){const un=G.cards.map((_,k)=>k).filter(k=>avail(k)&&!G.mem.has(k));a=un.length?un[R(0,un.length-1)]:known[R(0,known.length-1)][0]}
+  flip(a);
+  setTimeout(()=>{if(G!==g)return;if(b2===null){const id=G.cards[a].id,m=[...G.mem].find(([k,v])=>k!==a&&v===id&&avail(k));if(m)b2=m[0];else{const un=G.cards.map((_,k)=>k).filter(k=>k!==a&&avail(k));b2=un[R(0,un.length-1)]}}flip(b2)},800)};
+const flip=k=>{const b=$(`.cd[data-k="${k}"]`),c=G.cards[k];if(!b||b.classList.contains('up')||b.classList.contains('ok'))return;
+  for(const [kk,id] of [[k,c.id]])if(S.pl==5&&Math.random()<.6)G.mem.set(kk,id);
+  b.classList.add('up');G.open.push(k);tone([660]);if(S.mode==4)say(c.say);if(S.mode==5)sayJE(c.ja,c.say);
+  if(G.open.length<2)return;
+  G.moves++;const [x,y]=G.open,X=G.cards[x],Y=G.cards[y],ex=$(`.cd[data-k="${x}"]`),ey=$(`.cd[data-k="${y}"]`);
+  if(X.id===Y.id){
+    G.found++;G.score[G.turn]++;G.open=[];
+    setTimeout(()=>{ex.classList.add('ok');ey.classList.add('ok');ex.classList.remove('up');ey.classList.remove('up');tone([784,1047,1319])},300);
+    G.mem.delete(x);G.mem.delete(y);
+    $('#msg').textContent=NP()>1?`${NM(G.turn)}${S.pl==5?'':'の ひと'} そろった！ もう いちど`:'そろった！';
+    info();if(G.found==G.need)setTimeout(finish,900);else if(cpu())setTimeout(cpuPlay,1100);
+  }else{
+    G.lock=true;$('#msg').textContent='ちがったね。おぼえておこう';
+    const g=G;setTimeout(()=>{if(G!==g)return;ex.classList.remove('up');ey.classList.remove('up');G.open=[];G.lock=false;if(NP()>1){G.turn=(G.turn+1)%NP();$('#msg').textContent=S.pl==5?(G.turn?'パパの ばん……':'きみの ばん！'):`つぎは ${PN[G.turn]}の ひと`}info();if(cpu())setTimeout(cpuPlay,700)},1100);
+    info();
+  }
+};
+const finish=()=>{S.cl=(S.cl||0)+1;
+  if(NP()>1){const sc=G.score,mx=Math.max(...sc),win=sc.map((s,p)=>s===mx?NM(p):null).filter(Boolean);if(S.pl==5&&sc[0]>sc[1])S.pw=(S.pw||0)+1;save();
+    $('#dt').textContent=win.length>1?`${win.join('と ')}の ひきわけ！`:`${win[0]}の かち！`;
+    $('#dp').textContent=sc.map((s,p)=>[s,p]).sort((x,y)=>y[0]-x[0]).map(([s,p])=>`${NM(p)} ${s}くみ`).join('　');return finishFx()}
+  {const k=bkey(),prev=S.best[k];const nb=!prev||G.moves<prev;if(nb)S.best[k]=G.moves;save();
+    $('#dt').textContent='ぜんぶ そろった！';$('#dp').textContent=`${G.moves}かい めくって クリア`+(nb&&prev?'　さいこう きろく こうしん！':nb?'':`（さいこう ${prev}かい）`)}
+  finishFx();
+};
+const finishFx=()=>{tone([523,659,784,1047,1319]);show('done')};
+const show=k=>{for(const s of ['home','play','done'])$('#'+s).hidden=s!=k;window.scrollTo(0,0)};
+$('#go').onclick=start;
+$('#again').onclick=start;
+$('#home2').onclick=()=>{G=null;drawHome();show('home')};
+$('#back').onclick=()=>{G=null;drawHome();show('home')};
+drawHome();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

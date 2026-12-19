@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>わけっこ にこにこ</title>
+<meta name="claude:search" content="子どもがパレート最適を遊びながら学ぶゲーム。うさぎとくまにおやつを分け、あまりや好きでない人に渡すむだ（もったいない）をなくすと、パレート最適になる。こうかんのステージ、もったいない分け方を見つけるクイズ、公平さとの違いを考えるステージがあり、二人のうれしさをグラフの点で見せる。明るいおやつ色の絵本のようなデザイン。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff6e4;--card:#fff;--ink:#3a2a1a;--mut:#8a7458;--line:#f0dfbd;--usa:#f27ba6;--kuma:#a8672e;--gold:#ffb81c;--green:#2f9e5b;--red:#e2483a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:800}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+.btn{min-height:48px;padding:8px 20px;border-radius:99px;border:0;background:var(--gold);color:#3a2400;font-weight:800;font-size:17px;box-shadow:0 4px 0 #c98a00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c98a00}
+.btn.ghost{background:#fff;box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><h1 style="text-align:center;margin-top:30px">わけっこ にこにこ</h1></main>
+
+<style>
+.hero{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8px;margin:6px 0 4px}
+.hero svg{width:min(26vw,120px);height:auto}
+.hero h1{font-size:clamp(30px,8.5vw,48px);text-align:center;color:#d9542f}
+.hero p{margin:4px 0 0;text-align:center;color:var(--mut);font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.rules div{background:#fff;border-radius:16px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.45;border:2px solid var(--line)}
+.rules b{display:block;font-size:24px;color:var(--red)}
+.word{background:#fff3c4;border-radius:16px;padding:10px 14px;font-size:15px;text-align:center;margin-bottom:16px}
+.word b{color:#d9542f}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lv{display:grid;gap:2px;text-align:left;padding:12px;border-radius:18px;border:0;background:#fff;box-shadow:0 5px 0 var(--line);min-height:104px}
+.lv:disabled{opacity:.45}
+.lv i{font-style:normal;font-size:13px;color:#fff;background:var(--c);border-radius:99px;padding:0 10px;justify-self:start}
+.lv b{font-size:16px;line-height:1.3}
+.lv span{color:var(--gold);letter-spacing:2px;font-size:18px}
+.parent{margin-top:22px;background:#fff;border:2px dashed var(--line);border-radius:18px;padding:14px 16px;font-size:14px;color:var(--mut);line-height:1.75}
+.parent b{color:var(--ink)}
+</style>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.top .btn{min-height:42px;padding:4px 14px;font-size:14px}
+.top h2{font-size:19px;flex:1}
+.mis{background:#fff;border-radius:18px;padding:10px 14px;border:3px solid var(--gold);font-size:16px;font-weight:800;margin-bottom:10px}
+.mis small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.who{background:#fff;border-radius:18px;padding:8px;text-align:center;border-bottom:6px solid var(--c)}
+.who svg.face{width:84px;height:84px;display:block;margin:0 auto}
+.who .sc{font-size:15px;color:var(--mut)}.who .sc b{font-size:26px;color:var(--c)}
+.likes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:13px;margin-top:2px}
+.likes span{display:inline-flex;align-items:center;gap:2px}
+.likes svg{width:22px;height:22px}
+.likes em{font-style:normal;color:var(--red);letter-spacing:-1px}
+.likes em.zero{color:#b9ab95}
+.bub{min-height:26px;font-weight:800;font-size:14px;color:var(--c)}
+</style>
+
+<style>
+.plates{margin:12px 0;background:#fff;border-radius:18px;padding:8px 8px 4px}
+.plates .hd{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);text-align:center;font-size:13px;color:var(--mut);font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);align-items:center;border-top:2px dashed var(--line);padding:6px 0;min-height:60px}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+.pile svg{width:30px;height:30px;margin:-2px}
+.pile.r{background:#fde5ef;border-radius:14px;min-height:46px;align-content:center}
+.pile.b{background:#f3e3d1;border-radius:14px;min-height:46px;align-content:center}
+.mid{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:2px}
+.mid button{height:48px;border-radius:14px;border:0;font-size:22px;font-weight:800;color:#fff}
+.mid .l{background:var(--usa)}.mid .r{background:var(--kuma)}
+.mid button:disabled{opacity:.3}
+.mid .m{display:grid;justify-items:center;font-size:12px;color:var(--mut);line-height:1.1}
+.mid .m svg{width:30px;height:30px}
+.mid .m b{font-size:15px;color:var(--ink)}
+.trade .pile svg{width:36px;height:36px;margin:0}
+.trade .pile button{border:0;background:none;padding:2px;border-radius:12px}
+.trade .pile button[aria-pressed=true]{background:var(--gold);transform:translateY(-3px)}
+.trade .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+</style>
+
+<style>
+.chart{background:#fff;border-radius:18px;padding:8px 8px 2px;margin-top:10px}
+.chart h3{font-size:14px;color:var(--mut);text-align:center;font-weight:800}
+.chart svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.opt{display:grid;gap:2px;padding:10px;border-radius:16px;border:3px solid var(--line);background:#fff;text-align:center}
+.opt[aria-pressed=true]{border-color:var(--red);background:#ffe9e5}
+.opt b{font-size:22px}
+.opt span{font-size:15px}
+.opt .u{color:var(--usa);font-weight:800}.opt .k{color:var(--kuma);font-weight:800}
+.pay{width:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;font-size:14px;text-align:center}
+.pay th{font-size:13px;color:var(--mut);font-weight:800}
+.pay td{background:#fff;border-radius:14px;padding:8px 4px;border:3px solid var(--line)}
+.pay td.hl{border-color:#0f8b7d;background:#e3f7f1}
+.pay td span{display:block;font-weight:800}.pay .u{color:#d9842a}.pay .k{color:var(--kuma)}
+.rounds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 2px}
+.rounds span{background:#fff;border-radius:10px;text-align:center;font-size:11px;color:var(--mut);padding:2px 0;display:grid}
+.rounds span.e{opacity:.5}.rounds b,.rounds i{font-style:normal;font-size:13px;font-weight:800;min-height:24px;width:24px;height:24px;margin:1px auto;border-radius:50%;display:grid;place-items:center;color:#fff}
+.S{background:#2f9e5b}.H{background:#e2483a}.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
+.legend{text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px}
+.ov{position:fixed;inset:0;background:#3a2a1a99;display:grid;place-items:center;padding:16px;z-index:9}
+.ov .box{background:#fff;border-radius:24px;padding:20px;max-width:440px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.ov h2{font-size:30px}
+.ov .stars{font-size:38px;color:var(--gold);letter-spacing:4px}
+.ov p{margin:8px 0;font-size:16px}
+.ov svg.face{width:84px;height:84px;display:inline-block}
+.ov .hint{background:#fff3c4;border-radius:14px;padding:8px 12px;font-size:15px;text-align:left}
+.ov .acts{flex-direction:column}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let STARS=LS('wakekko-stars')||{};
+
+/* ---------- え ---------- */
+const IT={
+ ninjin:{n:'にんじん',s:'<path d="M12 14L30 10L14 36Z" fill="#f28b2c"/><path d="M15 20l5-1M17 26l4-1" stroke="#c8641a" stroke-width="2"/><path d="M26 10q2-8 8-6q-4 2-4 7M24 10q-4-8 2-8q0 5 2 8" fill="#3aa65a"/>'},
+ mitsu:{n:'はちみつ',s:'<rect x="9" y="12" width="22" height="24" rx="6" fill="#f5b62a"/><rect x="8" y="7" width="24" height="7" rx="3" fill="#b06a2a"/><path d="M12 19h16" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M14 14q0 6 3 6" stroke="#e8961a" stroke-width="3" fill="none"/>'},
+ ichigo:{n:'いちご',s:'<path d="M20 36Q6 26 8 16Q12 10 20 12Q28 10 32 16Q34 26 20 36Z" fill="#ec3b48"/><path d="M12 11l4 3 4-4 4 4 4-3-2 5H14z" fill="#3aa65a"/><g fill="#ffe08a"><circle cx="15" cy="20" r="1.2"/><circle cx="22" cy="19" r="1.2"/><circle cx="26" cy="24" r="1.2"/><circle cx="18" cy="26" r="1.2"/><circle cx="21" cy="31" r="1.2"/></g>'},
+ cookie:{n:'クッキー',s:'<circle cx="20" cy="21" r="14" fill="#d9a35f"/><circle cx="20" cy="21" r="14" fill="none" stroke="#b07a3a" stroke-width="2"/><g fill="#5a3418"><circle cx="15" cy="17" r="2.2"/><circle cx="24" cy="15" r="2"/><circle cx="25" cy="25" r="2.3"/><circle cx="16" cy="27" r="1.8"/></g>'},
+ ringo:{n:'りんご',s:'<path d="M20 14Q30 8 33 20Q32 34 22 34Q20 33 18 34Q8 34 7 20Q10 8 20 14Z" fill="#e23a3a"/><path d="M20 14q0-6 3-9" stroke="#6a4020" stroke-width="2.5" fill="none"/><path d="M22 9q6-4 9 0q-5 3-9 0" fill="#3aa65a"/><ellipse cx="13" cy="20" rx="2.5" ry="4" fill="#fff" opacity=".5"/>'},
+ sakana:{n:'おさかな',s:'<path d="M28 20L37 12V28Z" fill="#3a8fd8"/><ellipse cx="18" cy="20" rx="13" ry="9" fill="#4fa8f0"/><circle cx="11" cy="18" r="2.2" fill="#fff"/><circle cx="11" cy="18" r="1.1" fill="#222"/><path d="M19 13q3 7 0 14" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>'}};
+const ic=k=>`<svg viewBox="0 0 40 40" aria-hidden="true">${IT[k].s}</svg>`;
+function usagi(m=.5){const mo=m>.7?'M40 66Q50 78 60 66':m>.35?'M42 67Q50 73 58 67':'M42 70Q50 65 58 70';
+ return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="36" cy="24" rx="9" ry="22" fill="#fff" stroke="#e7c9d6" stroke-width="2"/><ellipse cx="64" cy="24" rx="9" ry="22" fill="#fff" stroke="#e7c9d6" stroke-width="2"/><ellipse cx="36" cy="26" rx="4" ry="15" fill="#f9b6cf"/><ellipse cx="64" cy="26" rx="4" ry="15" fill="#f9b6cf"/>
+ <circle cx="50" cy="62" r="30" fill="#fff" stroke="#e7c9d6" stroke-width="2"/><circle cx="39" cy="56" r="3.6" fill="#3a2a1a"/><circle cx="61" cy="56" r="3.6" fill="#3a2a1a"/><circle cx="40" cy="55" r="1.2" fill="#fff"/><circle cx="62" cy="55" r="1.2" fill="#fff"/>
+ <ellipse cx="31" cy="67" rx="6" ry="4" fill="#f9b6cf" opacity="${.3+m*.7}"/><ellipse cx="69" cy="67" rx="6" ry="4" fill="#f9b6cf" opacity="${.3+m*.7}"/><path d="M47 62l3 3 3-3z" fill="#f27ba6"/><path d="${mo}" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+function kuma(m=.5){const mo=m>.7?'M40 70Q50 82 60 70':m>.35?'M42 71Q50 77 58 71':'M42 74Q50 69 58 74';
+ return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="30" r="13" fill="#a8672e"/><circle cx="76" cy="30" r="13" fill="#a8672e"/><circle cx="24" cy="30" r="7" fill="#e8b58a"/><circle cx="76" cy="30" r="7" fill="#e8b58a"/>
+ <circle cx="50" cy="58" r="34" fill="#b8763a"/><ellipse cx="50" cy="70" rx="17" ry="13" fill="#f0cfa8"/><circle cx="37" cy="52" r="4" fill="#2a1a0a"/><circle cx="63" cy="52" r="4" fill="#2a1a0a"/><circle cx="38" cy="51" r="1.3" fill="#fff"/><circle cx="64" cy="51" r="1.3" fill="#fff"/>
+ <ellipse cx="27" cy="64" rx="6" ry="4" fill="#f08a7a" opacity="${.2+m*.6}"/><ellipse cx="73" cy="64" rx="6" ry="4" fill="#f08a7a" opacity="${.2+m*.6}"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#3a2a1a"/><path d="${mo}" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+
+function kimi(m=.5){const mo=m>.7?'M38 64Q50 78 62 64':m>.35?'M40 66Q50 73 60 66':'M40 70Q50 64 60 70';
+ return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="34" fill="#ffd9a8"/><path d="M16 50Q18 16 50 16Q82 16 84 50Q70 30 50 32Q30 30 16 50Z" fill="#3a2a1a"/><circle cx="38" cy="54" r="4" fill="#3a2a1a"/><circle cx="62" cy="54" r="4" fill="#3a2a1a"/><ellipse cx="29" cy="66" rx="6" ry="4" fill="#f59a8a" opacity=".7"/><ellipse cx="71" cy="66" rx="6" ry="4" fill="#f59a8a" opacity=".7"/><path d="${mo}" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+function kitsune(m=.5){const mo=m>.6?'M40 70Q50 76 62 66':'M42 72Q50 68 60 72';
+ return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 50L22 8L44 30Z" fill="#f08a2a"/><path d="M82 50L78 8L56 30Z" fill="#f08a2a"/><path d="M24 40L25 18L37 30Z" fill="#3a2a1a"/><path d="M76 40L75 18L63 30Z" fill="#3a2a1a"/>
+ <path d="M14 46Q50 18 86 46Q86 76 50 92Q14 76 14 46Z" fill="#f08a2a"/><path d="M26 62Q50 54 74 62Q70 82 50 92Q30 82 26 62Z" fill="#fff"/><path d="M34 50l10 3M66 50l-10 3" stroke="#3a2a1a" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="5" ry="3.5" fill="#3a2a1a"/><path d="${mo}" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
+/* ---------- ステージ ---------- */
+const P1={r:{ninjin:3,mitsu:1},b:{ninjin:1,mitsu:3}};
+const LV=[
+ {t:'wake',name:'ぜんぶ くばろう',c:'#f27ba6',items:{ninjin:3,mitsu:3},p:P1,goal:'pareto',mis:'おやつを うさぎと くまに わけよう。',sub:'まんなかに あまらせると もったいない！ すきな ほうに あげると にこにこが ふえるよ。'},
+ {t:'wake',name:'すきな ほうへ',c:'#f27ba6',items:{ichigo:4,cookie:2},p:{r:{ichigo:2,cookie:1},b:{ichigo:1,cookie:2}},goal:'pareto',mis:'もったいない ところが ない わけかたを みつけよう。',sub:'♥が おおい ほうに あげると、にこにこが たくさん ふえるよ。'},
+ {t:'wake',name:'いらない ものは？',c:'#f27ba6',items:{ringo:2,sakana:2,cookie:2},p:{r:{ringo:3,sakana:0,cookie:2},b:{ringo:1,sakana:3,cookie:2}},goal:'pareto',mis:'もったいない ところが ない わけかたを みつけよう。',sub:'うさぎは おさかなが すきじゃない みたい。'},
+ {t:'pick',name:'もったいない さがし',c:'#3a8fd8',opts:[[4,6],[5,6],[7,3],[2,2],[7,1]],mis:'「もったいない」 わけかたを ぜんぶ えらぼう。',sub:'ほかに「どっちも おなじか それより にこにこ」が ある ものが もったいないよ。'},
+ {t:'trade',name:'こうかん しよう',c:'#2f9e5b',items:{ninjin:2,mitsu:2},p:P1,start:{ninjin:[0,2],mitsu:[2,0]},mis:'こうかんで、どっちも にこにこに しよう。',sub:'うさぎの ものと くまの ものを 1こずつ えらんで「こうかん して」。いやな こうかんは ことわられるよ。'},
+ {t:'trade',name:'こうかん たいかい',c:'#2f9e5b',items:{ichigo:2,sakana:2,cookie:2},p:{r:{ichigo:3,sakana:0,cookie:1},b:{ichigo:1,sakana:2,cookie:2}},start:{ichigo:[0,2],sakana:[2,0],cookie:[1,1]},mis:'もう だれも そんしない こうかんが なくなるまで こうかんしよう。',sub:'1こだけ えらんで「あげて」も できるよ。すきじゃない ものなら くれるかも？'},
+ {t:'pick',name:'もったいない さがし 2',c:'#3a8fd8',opts:[[3,8],[5,5],[4,5],[8,2],[6,6],[2,7]],mis:'「もったいない」 わけかたを ぜんぶ えらぼう。',sub:'グラフで、みぎうえに ほかの てんが ある ものが もったいないよ。'},
+ {t:'yesno',name:'ぜんぶ うさぎに？',c:'#7c5cd6',items:{ninjin:3,mitsu:3},p:P1,alloc:{ninjin:[3,0],mitsu:[3,0]},mis:'おやつを ぜんぶ うさぎに あげたよ。これは「もったいない」かな？',ans:false,
+  why:'くまを にこにこに するには、うさぎから もらうしか ない。すると うさぎが かなしく なる。だから「もったいない」では ないんだ。<br>でも くまは かわいそう…。<b>もったいなく ないことと、なかよし（こうへい）は べつの おはなし</b>なんだね。'},
+ {t:'wake',name:'どっちも にこにこ',c:'#d9542f',items:{ichigo:3,ninjin:3,cookie:2},p:{r:{ichigo:2,ninjin:3,cookie:1},b:{ichigo:3,ninjin:1,cookie:2}},goal:'min',mis:'もったいなく なくて、どっちも {T}てん いじょうに しよう。',sub:'もったいない ところを なくしながら、なかよく わけよう。'},
+ {t:'wake',name:'いちばん なかよし',c:'#d9542f',items:{ringo:3,sakana:3,mitsu:2},p:{r:{ringo:3,sakana:1,mitsu:2},b:{ringo:1,sakana:3,mitsu:2}},goal:'maximin',mis:'もったいなく なくて、すくない ほうの にこにこが いちばん おおきく なる わけかたを さがそう。',sub:'どっちも できるだけ にこにこ。'},
+ {t:'pd1',name:'わける？ ひとりじめ？',c:'#0f8b7d',mis:'きみと くまが、こっそり「わける」か「ひとりじめ」を えらぶよ。',sub:'あいての こたえは わからない。クッキーの かずは したの ひょうの とおり。'},
+ {t:'pdr',name:'まねっこ くまと 8かい',c:'#0f8b7d',opp:'kuma',rounds:8,need:20,mis:'くまと 8かい あそぼう。クッキーを ぜんぶで 20こ いじょう あつめよう！',sub:'くまは「まえの かいに きみが した こと」を まねするよ。'},
+ {t:'pdr',name:'いじわる きつねと 8かい',c:'#0f8b7d',opp:'kitsune',rounds:8,need:6,mis:'きつねと 8かい あそぼう。クッキーを 6こ いじょう あつめよう！',sub:'きつねは どんな あいてか、あそびながら みぬこう。'}];
+const PAY={SS:[3,3],SH:[0,5],HS:[5,0],HH:[1,1]};
+
+/* ---------- けいさん ---------- */
+const keys=L=>Object.keys(L.items);
+const score=(L,A)=>{let r=0,b=0;for(const k of keys(L)){r+=A[k][0]*L.p.r[k];b+=A[k][1]*L.p.b[k]}return[r,b]};
+function allAllocs(L,noLeft){let out=[{}];for(const k of keys(L)){const n=L.items[k],nx=[];for(const a of out)for(let r=0;r<=n;r++)for(let b=0;b<=n-r;b++){if(noLeft&&r+b<n)continue;nx.push({...a,[k]:[r,b]})}out=nx}return out}
+const dom=(p,q)=>p[0]>=q[0]&&p[1]>=q[1]&&(p[0]>q[0]||p[1]>q[1]);
+function info(L,noLeft){const all=allAllocs(L,noLeft).map(A=>({A,s:score(L,A)}));const pts=[...new Map(all.map(x=>[x.s.join(),x.s])).values()];
+ const front=pts.filter(p=>!pts.some(q=>dom(q,p))).sort((a,b)=>a[0]-b[0]);const mm=Math.max(...front.map(p=>Math.min(...p)));const gap=Math.min(...front.map(p=>Math.abs(p[0]-p[1])));
+ return{all,pts,front,mm,gap,maxR:Math.max(...pts.map(p=>p[0])),maxB:Math.max(...pts.map(p=>p[1]))}}
+
+/* ---------- メニュー ---------- */
+function menu(){
+ app.innerHTML=`<header class="hero">${usagi(.9)}<div><h1>わけっこ にこにこ</h1><p>「もったいない」を なくす あそび</p></div>${kuma(.9)}</header>
+ <div class="rules"><div><b>1</b>まんなかに あまらせない</div><div><b>2</b>すきな ほうに あげる</div><div><b>3</b>こうかんで どっちも にこにこ</div></div>
+ <p class="word" style="margin-bottom:8px"><b>もったいない</b>＝ だれも かなしく しないで、だれかを もっと にこにこに できる こと。<br>もったいない ところが ぜんぶ なくなった わけかたを「<b>パレート さいてき</b>」と いうよ。</p>
+ <p class="word" style="background:#d9f2ec">ステージ 11〜13 は「<b>しゅうじんの ジレンマ</b>」。ふたりとも じぶんの とくを えらぶと、ふたりとも そんを しちゃう ふしぎな ゲームだよ。</p>
+ <div class="levels">${LV.map((L,i)=>{const s=STARS[i]||0,open=i===0||STARS[i-1];return `<button class="lv" data-i="${i}" style="--c:${L.c}" ${open?'':'disabled'}><i>ステージ ${i+1}</i><b>${L.name}</b><span aria-label="ほし ${s}こ">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}</div>
+ <section class="parent"><b>おうちのかたへ</b><br>パレート最適（パレート効率性）は経済学の基本の考え方で、「誰かの満足を下げずには、他の誰かの満足を上げられない状態」のことです。このゲームでは、満足を「にこにこ（♥の合計）」として、①余らせる（使われない資源）、②好きでない人に渡す（配分のむだ）、③交換で両方が得をする余地、の3つのむだをなくす体験をします。グラフの右上に別の点がある配分は「もったいない（パレート改善の余地がある）」状態です。ステージ8では「全部を一人にあげる」配分もパレート最適になりうることから、効率と公平は別の問題であることに触れています。<br><br><b>ステージ11〜13（囚人のジレンマ）</b>：お互いに「わける（協力）」か「ひとりじめ（裏切り）」を同時に選びます。相手がどちらを選んでも自分は「ひとりじめ」の方が得（支配戦略）ですが、二人ともそうすると（1,1）になり、二人とも協力した（3,3）より悪い ＝ パレート最適ではない結果になります。ステージ12は相手が前回のこちらの手をまねる「しっぺ返し」戦略で、くり返すと協力が得になることを、ステージ13はいつも裏切る相手には身を守ることも必要なことを体験します。</section>`;
+ app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>play(+b.dataset.i));scrollTo(0,0)}
+
+/* ---------- あそぶ ---------- */
+let S=null;
+function play(i){const L=LV[i];S={i,L,tries:0,hist:[],refuse:0};
+ if(L.t==='wake'){S.A=Object.fromEntries(keys(L).map(k=>[k,[0,0]]));S.I=info(L,false);if(L.goal==='min')S.T=S.I.mm-1;wake()}
+ else if(L.t==='trade'){S.A=JSON.parse(JSON.stringify(L.start));S.I=info(L,true);S.sel={r:null,b:null};trade()}
+ else if(L.t==='pick'){S.sel=new Set();pick()}
+ else if(L.t==='pd1'){S.step=0;pd1()}
+ else if(L.t==='pdr'){S.log=[];pdr()}
+ else yesno();scrollTo(0,0)}
+const head=()=>`<div class="top"><button class="btn ghost" id="back">← もどる</button><h2>ステージ ${S.i+1}　${S.L.name}</h2></div>
+ <div class="mis">${S.L.mis.replace('{T}',S.T)}<small>${S.L.sub||''}</small></div>`;
+const likes=(w)=>`<div class="likes">${keys(S.L).map(k=>{const v=S.L.p[w][k];return `<span>${ic(k)}<em class="${v?'':'zero'}">${v?'♥'.repeat(v):'×'}</em></span>`}).join('')}</div>`;
+function duo(bub={}){const[r,b]=score(S.L,S.A),I=S.I;
+ return `<div class="duo"><div class="who" style="--c:var(--usa)">${usagi(r/Math.max(1,I.maxR))}<div class="sc">うさぎ にこにこ <b>${r}</b></div>${likes('r')}<div class="bub">${bub.r||''}</div></div>
+ <div class="who" style="--c:var(--kuma)">${kuma(b/Math.max(1,I.maxB))}<div class="sc">くま にこにこ <b>${b}</b></div>${likes('b')}<div class="bub">${bub.b||''}</div></div></div>`}
+
+function chart(opt={}){const I=S.I,W=340,H=240,pl=34,pb=30,pt=26,pr=14,xl=opt.xl||'うさぎ',yl=opt.yl||'くま',mx=Math.max(I.maxR,1),my=Math.max(I.maxB,1);
+ const X=v=>pl+v/mx*(W-pl-pr),Y=v=>H-pb-v/my*(H-pb-pt);let g='';
+ for(let v=0;v<=mx;v+=Math.max(1,Math.ceil(mx/6)))g+=`<path d="M${X(v)} ${pt}V${H-pb}" stroke="#f3e6cc"/><text x="${X(v)}" y="${H-pb+14}" font-size="10" text-anchor="middle" fill="#8a7458">${v}</text>`;
+ for(let v=0;v<=my;v+=Math.max(1,Math.ceil(my/6)))g+=`<path d="M${pl} ${Y(v)}H${W-pr}" stroke="#f3e6cc"/><text x="${pl-5}" y="${Y(v)+3}" font-size="10" text-anchor="end" fill="#8a7458">${v}</text>`;
+ g+=`<path d="M${pl} ${pt}V${H-pb}H${W-pr}" stroke="#8a7458" stroke-width="2" fill="none"/><text x="${W-pr}" y="${H-4}" font-size="12" text-anchor="end" fill="#f27ba6" font-weight="800">${xl}の にこにこ →</text><text x="${pl-6}" y="14" font-size="12" fill="#a8672e" font-weight="800">↑ ${yl}の にこにこ</text>`;
+ if(opt.all)g+=I.pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#d8c8aa"/>`).join('');
+ if(opt.front){g+=`<path d="${I.front.map((p,k)=>(k?'L':'M')+X(p[0])+' '+Y(p[1])).join('')}" stroke="#ffb81c" stroke-width="4" fill="none" stroke-linejoin="round" opacity=".8"/>`+I.front.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="#ffb81c" stroke="#fff" stroke-width="2"/>`).join('')}
+ if(opt.labels)g+=opt.labels.map(([p,t,sel])=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="13" fill="${sel?'#e2483a':'#fff'}" stroke="#3a2a1a" stroke-width="2"/><text x="${X(p[0])}" y="${Y(p[1])+5}" font-size="14" font-weight="800" text-anchor="middle" fill="${sel?'#fff':'#3a2a1a'}">${t}</text>`).join('');
+ g+=(S.hist||[]).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#b9ab95"/>`).join('');
+ if(opt.better)g+=`<path d="M${X(opt.better[0])} ${Y(opt.better[1])-14}l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8-6.5-5h8z" fill="#2f9e5b"/>`;
+ if(opt.cur){const[a,b]=opt.cur;g+=`<path d="M${X(a)} ${Y(b)}H${W-pr}M${X(a)} ${Y(b)}V${pt}" stroke="#2f9e5b" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><circle cx="${X(a)}" cy="${Y(b)}" r="9" fill="#e2483a" stroke="#fff" stroke-width="3"/>`}
+ return `<div class="chart"><h3>${opt.title||'いまの わけかた（あかい てん）。みどりの せんの みぎうえに いけたら、もったいない！'}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ふたりの にこにこの グラフ">${g}</svg></div>`}
+
+/* わけっこ */
+function wake(){const L=S.L;
+ app.innerHTML=`${head()}${duo()}<div class="plates"><div class="hd"><span>うさぎの おさら</span><span>まんなか</span><span>くまの おさら</span></div>
+ ${keys(L).map(k=>{const[r,b]=S.A[k],m=L.items[k]-r-b;return `<div class="row"><div class="pile r">${ic(k).repeat(r)}</div>
+  <div class="mid"><button class="l" data-k="${k}" data-d="-1" aria-label="${IT[k].n}を うさぎの ほうへ" ${m+b===0?'disabled':''}>◀</button><span class="m">${ic(k)}<b>${m}</b>${IT[k].n}</span><button class="r" data-k="${k}" data-d="1" aria-label="${IT[k].n}を くまの ほうへ" ${m+r===0?'disabled':''}>▶</button></div>
+  <div class="pile b">${ic(k).repeat(b)}</div></div>`}).join('')}</div>
+ <div class="acts"><button class="btn" id="go">これで けってい！</button><button class="btn ghost" id="reset">はじめから</button></div>${chart({cur:score(L,S.A)})}`;
+ $('#back').onclick=menu;$('#reset').onclick=()=>{for(const k of keys(L))S.A[k]=[0,0];wake()};
+ app.querySelectorAll('.mid button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d,a=S.A[k],m=L.items[k]-a[0]-a[1];
+  if(d<0){if(a[1]>0&&m===0)a[1]--;else if(m>0)a[0]++;else a[1]--}else{if(a[0]>0&&m===0)a[0]--;else if(m>0)a[1]++;else a[0]--}
+  if(d<0&&m===0&&a[1]>=0&&b.dataset.k){} wake();const f=$(`.mid button[data-k="${k}"][data-d="${d}"]`);if(f&&!f.disabled)f.focus()});
+ $('#go').onclick=judgeWake}
+function hintFor(A){const L=S.L,ks=keys(L);
+ for(const k of ks){const m=L.items[k]-A[k][0]-A[k][1];if(m>0&&(L.p.r[k]||L.p.b[k]))return `まんなかに ${IT[k].n}が あまって いるよ。だれかに あげると にこにこが ふえるね。`}
+ for(const k of ks){if(A[k][0]>0&&L.p.r[k]===0&&L.p.b[k]>0)return `うさぎは ${IT[k].n}が すきじゃない みたい。くまに あげたら どうかな？`;if(A[k][1]>0&&L.p.b[k]===0&&L.p.r[k]>0)return `くまは ${IT[k].n}が すきじゃない みたい。うさぎに あげたら どうかな？`}
+ for(const k1 of ks)for(const k2 of ks){if(k1===k2||!A[k1][0]||!A[k2][1])continue;const dr=L.p.r[k2]-L.p.r[k1],db=L.p.b[k1]-L.p.b[k2];
+  if(dr>=0&&db>=0&&dr+db>0)return `うさぎの ${IT[k1].n}と、くまの ${IT[k2].n}を とりかえたら…？`}
+ return 'グラフの ほしの ところに いける わけかたが あるよ。いろいろ ためして みよう。'}
+function judgeWake(){const L=S.L,cur=score(L,S.A),I=S.I;S.tries++;
+ const better=I.pts.filter(q=>dom(q,cur)).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]))[0];
+ if(better){S.hist.push(cur);return over('まだ もったいない！',`<p>${usagi(.3)}${kuma(.3)}</p><p class="hint">${hintFor(S.A)}</p>${chart({cur,better,title:'ほしの ところなら、どっちも おなじか もっと にこにこ'})}`,[['もういちど',()=>wake()]])}
+ const mn=Math.min(...cur);
+ if(L.goal==='min'&&mn<S.T){S.hist.push(cur);return over('もったいなく ない！ でも…',`<p>${cur[0]<cur[1]?'うさぎ':'くま'}の にこにこが ${S.T}てんに たりないよ。</p><p class="hint">もったいない わけかたは ほかにも あるよ。グラフの きいろい せんの うえで、まんなかへんを さがそう。</p>${chart({cur,front:1,title:'きいろい てんが「もったいなく ない」わけかた'})}`,[['もういちど',()=>wake()]])}
+ if(L.goal==='maximin'&&mn<I.mm){S.hist.push(cur);return over('もったいなく ない！ でも…',`<p>すくない ほうの にこにこは ${mn}てん。もっと なかよく できるよ！</p><p class="hint">すくない ほうを ${I.mm}てんに できる わけかたが あるよ。</p>${chart({cur,front:1,title:'きいろい てんが「もったいなく ない」わけかた'})}`,[['もういちど',()=>wake()]])}
+ let st=1;if(S.tries<=2)st++;const fair=Math.abs(cur[0]-cur[1])===I.gap;if(L.goal!=='pareto'||fair)st++;
+ clear(st,`<p>もう だれも かなしく しないで、にこにこを ふやす ことは できない。これが「<b>パレート さいてき</b>」！</p>${L.goal==='pareto'?`<p>${fair?'なかよし ボーナス！ ふたりの にこにこが いちばん ちかい わけかただよ。':'ほかの もったいなく ない わけかたも あるよ（きいろい てん）。'}</p>`:''}${chart({cur,all:1,front:1,title:'きいろい てん ＝ もったいなく ない わけかた（はいいろ ＝ ほかの わけかた）'})}`)}
+
+/* こうかん */
+function trade(bub={}){const L=S.L,ks=keys(L);
+ const pile=(w,idx)=>ks.flatMap(k=>Array.from({length:S.A[k][idx]},()=>k)).map((k,j)=>`<button data-w="${w}" data-k="${k}" aria-label="${w==='r'?'うさぎ':'くま'}の ${IT[k].n}" aria-pressed="${S.sel[w]===k}">${ic(k)}</button>`).join('')||'<span style="color:#b9ab95;font-size:13px;padding:10px">なにも ない</span>';
+ const sr=S.sel.r,sb=S.sel.b;
+ app.innerHTML=`${head()}${duo(bub)}<div class="plates trade"><div class="row"><div class="pile r">${pile('r',0)}</div><div class="pile b">${pile('b',1)}</div></div></div>
+ <div class="acts"><button class="btn" id="ask" ${sr||sb?'':'disabled'}>${sr&&sb?'こうかん して！':sr?'うさぎ、くまに あげて':sb?'くま、うさぎに あげて':'おやつを えらんでね'}</button><button class="btn ghost" id="fin">もう こうかん できない！</button></div>${chart({cur:score(L,S.A),title:'いまの わけかた。こうかんで みぎうえへ すすもう'})}`;
+ $('#back').onclick=menu;
+ app.querySelectorAll('.pile button').forEach(b=>b.onclick=()=>{const w=b.dataset.w;S.sel[w]=S.sel[w]===b.dataset.k?null:b.dataset.k;trade()});
+ $('#ask').onclick=()=>{const{r:kr,b:kb}=S.sel,pr=L.p.r,pb=L.p.b;const dR=(kb?pr[kb]:0)-(kr?pr[kr]:0),dB=(kr?pb[kr]:0)-(kb?pb[kb]:0);
+  const say=(d,give,get)=>d>0?'いいよ！ うれしい！':d===0?(give||get?'どっちでも いいよ':''):'いやだ〜 そんしちゃう';
+  const ok=dR>=0&&dB>=0;
+  if(ok&&(dR>0||dB>0)){if(kr){S.A[kr][0]--;S.A[kr][1]++}if(kb){S.A[kb][1]--;S.A[kb][0]++}S.hist.push(score(L,S.A))}else if(!ok)S.refuse++;
+  S.sel={r:null,b:null};trade({r:say(dR,kr,kb),b:say(dB,kb,kr)})};
+ $('#fin').onclick=()=>{const cur=score(L,S.A),better=S.I.pts.filter(q=>dom(q,cur))[0];S.tries++;
+  if(better)return over('まだ こうかん できるよ！',`<p class="hint">${hintFor(S.A)}</p>${chart({cur,better})}`,[['つづける',()=>trade()]]);
+  clear(S.refuse<=2?3:S.refuse<=5?2:1,`<p>どんな こうかんを しても、どっちかが そんしちゃう。もう「もったいない」は ない！</p><p>こうかんは、どっちも にこにこに なれる すごい まほう なんだ。</p>${chart({cur,all:1,front:1,title:'きいろい てん ＝ もったいなく ない わけかた'})}`)}}
+
+/* もったいない さがし */
+function pick(){const L=S.L,o=L.opts,abc='ABCDEFG';S.I={maxR:Math.max(...o.map(p=>p[0]))+1,maxB:Math.max(...o.map(p=>p[1]))+1,pts:[],front:[]};
+ app.innerHTML=`${head()}<div class="opts">${o.map((p,i)=>`<button class="opt" data-i="${i}" aria-pressed="${S.sel.has(i)}"><b>${abc[i]}</b><span><span class="u">うさぎ ${p[0]}</span>・<span class="k">くま ${p[1]}</span></span></button>`).join('')}</div>
+ <div class="acts"><button class="btn" id="chk">こたえあわせ</button></div>${chart({labels:o.map((p,i)=>[p,abc[i],S.sel.has(i)]),title:'グラフで くらべよう（あかい ＝ えらんだ もの）'})}`;
+ $('#back').onclick=menu;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.sel.has(i)?S.sel.delete(i):S.sel.add(i);pick()});
+ $('#chk').onclick=()=>{S.tries++;const bad=o.map((p,i)=>o.some(q=>dom(q,p))?i:-1).filter(i=>i>=0);
+  const ok=bad.length===S.sel.size&&bad.every(i=>S.sel.has(i));
+  const why=bad.map(i=>{const q=o.find(q=>dom(q,o[i]));return `${abc[i]}（${o[i]}）より ${abc[o.indexOf(q)]}（${q}）の ほうが どっちも おなじか にこにこ`}).join('<br>');
+  if(!ok)return over('おしい！',`<p class="hint">「どっちも おなじか それより にこにこ」の ものが ほかに あったら、それは もったいないよ。</p>`,[['もういちど',()=>pick()]]);
+  clear(S.tries===1?3:S.tries===2?2:1,`<p class="hint">${why}</p><p>のこりは、だれかを にこにこに すると だれかが かなしくなる。だから もったいなく ないんだ。</p>`)}}
+
+/* はい・いいえ */
+function yesno(){const L=S.L;S.A=L.alloc;S.I=info(L,false);
+ app.innerHTML=`${head()}${duo()}<div class="acts"><button class="btn" data-a="1">もったいない</button><button class="btn" data-a="0" style="background:#7c5cd6;color:#fff;box-shadow:0 4px 0 #4a2fa0">もったいなく ない</button></div>${chart({cur:score(L,S.A)})}`;
+ $('#back').onclick=menu;
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.tries++;const a=b.dataset.a==='1';
+  if(a!==L.ans)return over('よく かんがえて みよう',`<p class="hint">くまを にこにこに するには、だれから もらえば いいかな？ うさぎは どうなる？</p>`,[['もういちど',()=>yesno()]]);
+  clear(S.tries===1?3:2,`<p>${L.why}</p>${chart({cur:score(L,S.A),all:1,front:1,title:'あかい てんも きいろい せんの うえ（もったいなく ない）'})}`)})}
+
+/* しゅうじんの ジレンマ：ひょう */
+const ckc=n=>n?`<svg viewBox="0 0 40 40" aria-hidden="true">${IT.cookie.s}</svg>`.repeat(n):'<span style="color:#b9ab95">0</span>';
+function table(hl){const c=(k)=>{const[a,b]=PAY[k];return `<td class="${hl&&hl.includes(k)?'hl':''}"><span class="u">きみ ${a}こ</span><span class="k">くま ${b}こ</span></td>`};
+ return `<table class="pay"><tr><th></th><th>くま：わける</th><th>くま：ひとりじめ</th></tr><tr><th>きみ：わける</th>${c('SS')}${c('SH')}</tr><tr><th>きみ：ひとりじめ</th>${c('HS')}${c('HH')}</tr></table>`}
+const PD1=[
+ {q:'くまが「わける」なら、きみは どっちを えらぶと クッキーが おおい？',hl:['SS','HS'],o:['わける（3こ）','ひとりじめ（5こ）'],a:1,ex:'ひとりじめ なら 5こ。わけると 3こ。ひとりじめの ほうが おおいね。'},
+ {q:'くまが「ひとりじめ」なら、きみは どっちを えらぶと クッキーが おおい？',hl:['SH','HH'],o:['わける（0こ）','ひとりじめ（1こ）'],a:1,ex:'ひとりじめ なら 1こ。わけると 0こ。やっぱり ひとりじめの ほうが おおい…。'},
+ {q:'くまも おなじように かんがえると、ふたりは どうなる？',hl:['HH'],o:['ふたりとも わける','ふたりとも ひとりじめ'],a:1,ex:'どっちも「ひとりじめが とく」と かんがえて、ふたりとも ひとりじめ。けんかで クッキーが こなごなに なって 1こずつ…。'},
+ {q:'「ふたりとも ひとりじめ（1こと 1こ）」は もったいない？',hl:['HH','SS'],o:['もったいない','もったいなく ない'],a:0,ex:'ふたりとも わければ 3こと 3こ。どっちも もっと にこにこ だから、もったいない！ じぶんの とくだけ かんがえると、ふたりとも そんしちゃう。これが「しゅうじんの ジレンマ」だよ。'}];
+function pd1(){const st=PD1[S.step];S.I={maxR:5,maxB:5,pts:[[3,3],[0,5],[5,0],[1,1]],front:[[0,5],[3,3],[5,0]]};
+ app.innerHTML=`${head()}<div class="duo"><div class="who" style="--c:#e8961a">${kimi(.6)}<div class="sc">きみ</div></div><div class="who" style="--c:var(--kuma)">${kuma(.6)}<div class="sc">くま</div></div></div>
+ ${table(st.hl)}<div class="mis" style="border-color:#0f8b7d">しつもん ${S.step+1}/${PD1.length}：${st.q}</div>
+ <div class="acts">${st.o.map((t,i)=>`<button class="btn" data-a="${i}">${t}</button>`).join('')}</div>`;
+ $('#back').onclick=menu;
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.tries++;if(+b.dataset.a!==st.a)return over('もういちど かんがえよう',`<p class="hint">ひょうの ひかって いる ところを くらべて みよう。</p>`,[['もどる',()=>pd1()]]);
+  if(S.step<PD1.length-1)return over('そうだね！',`<p>${st.ex}</p>`,[['つぎの しつもん',()=>{S.step++;pd1()}]]);
+  clear(S.tries<=4?3:S.tries<=6?2:1,`<p>${st.ex}</p>${chart({all:1,front:1,xl:'きみ',yl:'くま',labels:[[[1,1],'',true]],title:'あかい てん（1と1）の みぎうえに（3と3）が ある ＝ もったいない',cur:null})}<p>じゃあ、なんかいも あそぶと どうなるかな？ つぎで ためそう！</p>`)})}
+
+/* しゅうじんの ジレンマ：くりかえし */
+function oppMove(){const L=S.L,lg=S.log;if(L.opp==='kuma')return lg.length?lg[lg.length-1][0]:'S';return lg.length?'H':'H'}
+function pdr(last){const L=S.L,lg=S.log,me=lg.reduce((a,x)=>a+PAY[x[0]+x[1]][0],0),op=lg.reduce((a,x)=>a+PAY[x[0]+x[1]][1],0),face=L.opp==='kuma'?kuma:kitsune,nm=L.opp==='kuma'?'くま':'きつね';
+ const done=lg.length>=L.rounds,lm=last?PAY[last[0]+last[1]]:null;
+ const say=t=>t==='S'?'わける':'ひとりじめ';
+ app.innerHTML=`${head()}<div class="duo"><div class="who" style="--c:#e8961a">${kimi(lm?lm[0]/5:.5)}<div class="sc">きみ <b>${me}</b>こ</div><div class="bub">${last?say(last[0])+(lm[0]?` → +${lm[0]}こ`:' → 0こ'):''}</div></div>
+ <div class="who" style="--c:${L.opp==='kuma'?'var(--kuma)':'#f08a2a'}">${face(lm?lm[1]/5:.5)}<div class="sc">${nm} <b>${op}</b>こ</div><div class="bub">${last?say(last[1])+(lm[1]?` → +${lm[1]}こ`:' → 0こ'):''}</div></div></div>
+ <div class="rounds">${Array.from({length:L.rounds},(_,i)=>{const x=lg[i];return `<span class="${x?'':'e'}">${i+1}<b class="${x?x[0]:''}">${x?(x[0]==='S'?'わ':'ひ'):''}</b><i class="${x?x[1]:''}">${x?(x[1]==='S'?'わ':'ひ'):''}</i></span>`}).join('')}</div>
+ <p class="legend">うえ＝きみ・した＝${nm}　<b class="S">わ</b> わける　<b class="H">ひ</b> ひとりじめ</p>
+ ${done?'':`<div class="acts"><button class="btn" data-m="S" style="background:#2f9e5b;color:#fff;box-shadow:0 4px 0 #1f6e3e">わける</button><button class="btn" data-m="H" style="background:#e2483a;color:#fff;box-shadow:0 4px 0 #a32a20">ひとりじめ</button></div>`}${table()}`;
+ $('#back').onclick=menu;
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const o=oppMove(),x=[b.dataset.m,o];lg.push(x);pdr(x)});
+ if(done)setTimeout(()=>{const coop=lg.filter(x=>x[0]==='S'&&x[1]==='S').length;
+  if(me<L.need)return over('ざんねん…',`<p>きみは ${me}こ。${L.need}こ まで あと ${L.need-me}こ！</p><p class="hint">${L.opp==='kuma'?'くまは きみの まねを するよ。きみが わけると、つぎは くまも わけてくれる。':'きつねは いつも ひとりじめ みたい。わけても 0こ だね。じぶんを まもる ことも だいじ。'}</p>`,[['もういちど',()=>{S.log=[];pdr()}]]);
+  clear(L.opp==='kuma'?(me>=24?3:me>=22?2:1):(me>=7?3:2),L.opp==='kuma'?`<p>きみ ${me}こ・くま ${op}こ。ふたりとも わけた かいが ${coop}かい！</p><p>なんかいも あそぶ ときは、「わける」と あいても わけて くれて、ふたりとも とく。<b>しんらい（しんじあう こと）</b>が だいじ なんだね。</p>`:`<p>きみ ${me}こ・きつね ${op}こ。</p><p>いつも ひとりじめする あいてには、わけても そんを するだけ。<b>まずは しんじて、うらぎられたら まもる。</b>くまの「まねっこ」の やりかたは、とても つよい さくせん なんだよ。</p>`)},450)}
+
+/* けっか */
+function over(h,body,btns){const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="box" role="dialog" aria-label="${h}"><h2>${h}</h2>${body}<div class="acts">${btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
+ document.body.append(o);o.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{o.remove();btns[+b.dataset.i][1]()});o.querySelector('button').focus()}
+function clear(st,body){const i=S.i;if(st>(STARS[i]||0)){STARS[i]=st;LS('wakekko-stars',STARS)}snd();
+ const last=i===LV.length-1;
+ over(last?'ぜんぶ クリア！':'やったね！',`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>${body}${last?'<p><b>きみは もう「パレート さいてき」の はかせ！</b></p>':''}`,
+  last?[['さいしょの がめんへ',menu]]:[['つぎの ステージへ',()=>play(i+1)],['ステージを えらぶ',menu]])}
+let AC;function snd(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.1;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+.4);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.5)})}catch(e){}}
+
+menu();
+}
+</script>
+<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+</body>
+</html>

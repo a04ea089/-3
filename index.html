@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="パパゲーム">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>パパゲーム</title>
+<meta name="claude:search" content="子ども向けの学習ゲーム集の入口ページ。さんすう・ことば・えいご・しゃかい・りか・けんちく・あたまのたいそうの棚ごとに、ゲームのカードが並び、タップして遊びに行く。各カードに学年の目安がつく。朝の黄色の地に教科ごとの色をつけた、おもちゃ棚のようなデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: じぶんで えらんで あそびに いける、げんきな いりぐち
+   IDEA: こどもべやの おもちゃだなに ゲームの はこが ならんでいる
+   PICTURE: きょうかごとの たなに、おおきな えの カードが ならぶ
+   COLOUR and TYPE: あさの きいろの 地、きょうかごとの いろ（さんすう あお・ことば あか・えいご みどり・しゃかい むらさき）／M PLUS Rounded 1c
+   LAYOUT: タイトル → たな（きょうか ごと）→ おうちのかたへ（QRコード） */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1a1710);--card:light-dark(#fff,#272216);--ink:light-dark(#2a2416,#f6efdc);--soft:light-dark(#76694a,#c4b693);--line:light-dark(#f0e2bd,#463c25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{font-size:clamp(38px,7vw,60px)}
+header h1 span{color:#f2641f}
+header p{font-size:20px;color:var(--soft);margin:6px 0 20px}
+.shelf{margin-bottom:26px}
+.shelf h2{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.shelf h2::before{content:"";width:14px;height:28px;border-radius:6px;background:var(--c)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:3px solid var(--line);border-bottom:8px solid var(--c);border-radius:22px;padding:14px 16px;min-height:110px;transition:transform .15s}
+.g:hover,.g:focus-visible{transform:translateY(-4px);outline:none;border-color:var(--c)}
+.g:active{transform:translateY(2px)}
+.g .em{grid-row:span 2;font-size:54px;line-height:1}
+.g b{font-size:21px;line-height:1.3}
+.g small{font-size:14px;color:var(--soft);line-height:1.4}
+.g .gr{grid-column:1/-1;justify-self:stretch;margin-top:4px;background:light-dark(#f4efe2,#3a3322);border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;color:var(--ink)}
+.g .gr i{display:block;font-style:normal;font-weight:500;color:var(--soft);font-size:13px;line-height:1.45}
+.lead2{font-size:14px;color:var(--soft);margin:-12px 0 18px}
+.g .new{display:inline-block;background:#f2641f;color:#fff;border-radius:99px;font-size:12px;padding:0 8px;margin-left:6px;vertical-align:middle}
+</style>
+<header>
+  <h1>パパ <span>ゲーム</span></h1>
+  <p>あそびたい ゲームを タッチしてね！</p>
+</header>
+<p class="lead2">カードの したの「小1〜小3」などは、その ゲームに はいっている ないようが なんねんせいで ならうものかの めやすです（がっこうの きょうかしょに あわせた めやす）。</p>
+<main id="shelves"></main>
+
+<style>
+.save{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 22px;display:grid;gap:10px}
+.save h2{font-size:22px}
+.save p{margin:0;font-size:15px;color:var(--soft);line-height:1.6}
+.save .row{display:flex;gap:10px;flex-wrap:wrap}
+.save button,.save label{min-height:52px;border-radius:16px;border:0;padding:0 18px;font:inherit;font-weight:800;font-size:17px;display:inline-flex;align-items:center;cursor:pointer;background:light-dark(#f4efe2,#3a3322);color:var(--ink)}
+.save .main{background:#f2641f;color:#fff}
+.save input{display:none}
+.save .st{font-weight:800;color:var(--ink);min-height:1.5em}
+.save .st.warn{color:#c8442f}
+.dlg{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:50;padding:20px}
+.dlg.on{display:grid}
+.dlg>div{background:var(--card);border-radius:20px;padding:20px;max-width:420px;display:grid;gap:12px}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end}
+.dlg button{min-height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-weight:800}
+</style>
+<section class="save" aria-labelledby="saveH">
+  <h2 id="saveH">セーブ と ロード</h2>
+  <p>ぜんぶの ゲームの きろくや さくひんを 1つの ファイルに まとめて「ファイル」アプリに しまえます。iPadを かえた ときや、きろくが きえた ときは「ロード」で もとに もどせます。</p>
+  <div class="row"><button class="main" id="saveB">セーブ ファイルを つくる</button><label for="loadF">ロード（ファイルを えらぶ）</label><input type="file" id="loadF" accept=".json,application/json"></div>
+  <p class="st" id="saveSt" aria-live="polite"></p>
+</section>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><b id="dlgT"></b><p id="dlgP" style="margin:0"></p><div class="row"><button id="dlgNo">やめる</button><button id="dlgOk" style="background:#f2641f;color:#fff">ロードする</button></div></div></div>
+
+
+<style>
+.parent{background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:14px;font-size:15px;color:var(--soft);line-height:1.7}
+@media (min-width:700px){.parent{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.parent b{color:var(--ink)}
+.qr{background:#fff;border-radius:12px;padding:10px;width:170px;justify-self:center;text-align:center;color:#333;font-size:12px}
+.qr div{width:150px;height:150px;margin:0 auto}
+.qr img,.qr svg{width:150px;height:150px;display:block}
+</style>
+<section class="parent">
+  <div><b>おうちのかたへ</b><br>このページを iPad の Safari で ひらき、きょうゆうボタン（□に↑）→「ホームがめんに ついか」を えらんでください。<b>まいかい ホームがめんの アイコンから ひらく</b>と、きろくや さくひんが つぎの ひにも のこります（Safariで ひらくと べつの ばしょに ほぞんされます）。<br>パソコンで ひらいている ときは、みぎの QRコードを iPad の カメラで よみとると、この ページが ひらきます。</div>
+  <div class="qr"><div id="qr"></div>このページの QRコード</div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const SELF=location.href.split('#')[0].split('?')[0];
+const SH=[
+ {n:'さんすう',c:'#3b82f6',g:[
+  ['🚃','けいさん でんしゃ','24えき・60びょう チャレンジ・しゃりょう あつめ','5Ltgp7zjHzKUYBv9799ZqY',1],
+  ['⚔️','けいさん バトル','10レベル・むげん タワー・モンスター ずかん','W7VcAEjsudNLUKCe1HrMWs',1],
+  ['🧭','かけざん あんざん ナビ','1×1〜100×100 の らくな ときかた・わざ どうじょう','DZ1wiXwG1uNMcUn8zzYNLp',1],
+  ['🧮','あんざん の わざ','16の わざ・60びょう アタック・だんい','YLcaJmw3eK8gG3y1VfgiUB',1],
+  ['⛏️','ブロック たんけん','けいさんで ほって たてる（20の たてもの・クエスト・ボス）','AaXQ22ZYHhdZJLd4H6WoJX',1],
+  ['🕺','パパは おどっちゃう！','けいさん・もじ・かんじ・えいご・とけい・おかね・たんい・かたちで パパが おどる','UC95Bnt9H8vYvjhtXxpFM2',1],
+  ['🧊','りったい アトリエ','みとりず・てんかいず・みえかた・つみき けんちく（おだい 24）','7cYzSmkUCJTHnZE33P2fB9',1],
+  ['🏢','すうがく タワー','小1から 東大まで 65たんげんを たてに のぼる（パパの まなびなおしにも）','QfdJ1i94vbyC4duXkzB54E',1]]},
+ {n:'ことば',c:'#e2412f',g:[
+  ['✒️','かんじ どうじょう','かんじ 1026じ。よみかき・がくねん ミックス・60びょう・メダル','4bGafMjfW6py8zSGejTVNu',1],
+  ['🍙','もじの おみせやさん','ひらがな・カタカナ・ちいさい「っ・ゃ」・110この コレクション','LcJsoVAKRohUzkhMxpLV8U',1],
+  ['⌨️','ローマじ タイピング','ローマじ・あいさつ・きょうとの ちめい・60びょう・スピード ランク','E7ApYyHDxKdkxvJE3JD9Yo',1],
+  ['🌸','ひゃくにんいっしゅ かるた','100しゅを とる・おぼえる・3つの クイズ・100しゅ ずかん','9Hq5cLj9MhtBD3NR3TMBjr',1],
+  ['🏯','こくご タワー','小1から 東大まで 60たんげん・ちからだめし・しょうごう','U9J9HCvsTAp83MddvmDR68',1]]},
+ {n:'えいご',c:'#2b9650',g:[
+  ['🔤','えいご たんけん','15テーマの ことば・60びょう ききとり・ずかん・えいごで さんすう','1xwqXY5Jvsav521sihoTeE',1],
+  ['🗼','えいご タワー','小1から 東大まで 56たんげん・えいごの よみあげ・ちからだめし','DpCs5r7KnwPQYRnjkEVKEe',1]]},
+ {n:'しゃかい',c:'#7c5cd6',g:[
+  ['🗾','にっぽん おいしい ちず','けんを さがす・けんちょう・めいしょ・おべんとう ずかん','GDC8gGjgcEGEy3Z5T9Tt1m',1],
+  ['🚌','きょうと バスてい クイズ','バスてい・とおりの なまえ・めじるし。スタンプちょうつき','2Dpj7ZJ4WGRZ9W23o1ELsH',1],
+  ['💰','おかねの がっこう','ジュースやさん・かぶ・おかいもの クイズ・ちょきん','P1RfDg4iWHrjHzpXJakpnw',1],
+  ['🎌','てんかふぶ せんごくRPG','のぶなが・しんげん・けんしんで にほんちずを すすみ、てんかとういつを めざす','QbgWrBjMvFdKsAHsUz2Eof',1],
+  ['🍪','わけっこ にこにこ','おやつを わけて「もったいない」を なくそう（パレート さいてき・しゅうじんの ジレンマ 13ステージ）','AyEziGEUpAHPFgxjv77HWS',1]]},
+ {n:'りか',c:'#0f8b7d',g:[
+  ['🧪','なぜなに りか クイズ','みのまわりの「なぜ？」102もん・⭕❌ はやおし','TjXqE3dhRWukWLPbyRnVhs',1],
+  ['🔭','ほしぞら たんけん','20の せいざ・うちゅう クイズ・あかるさ くらべ・ずかん','TNs7xxtratYgsCvDYAGF1e',1],
+  ['🗻','りか タワー','小1から 東大まで 57たんげんを のぼる（ぶつり・かがく・せいぶつ・ちがく）','HRm4FZJsarB8EsKr8t1YLH',1]]},
+ {n:'けんちく',c:'#e8742b',g:[
+  ['🏗️','けんちく タワー','13かいを のぼって 一級建築士を めざす（つみき・ざいりょう・まち・じしん・かんきょう・れきし・ずめん）','WUSwPq4p67GKAxCuYFJNpB',1]]},
+ {n:'あたまの たいそう',c:'#f2a31f',g:[
+  ['🥚','よしゲーム','ふしぎな たまごを ⭐で そだてて、しまを めぐろう','ACVrqZ4Cu1REqGFLaRpMoK',1],
+  ['🤖','パパを うごかせ！','ブロックで パパを うごかす（17ステージ・めいろも）','6TAvi8hyiXV8N8PUGv8rvd',1],
+  ['💻','パパを うごかせ！ コード編','Python・JavaScriptで パパを うごかす（13ステージ）','NReEgTBnzvQ9US7FnefRHw',1],
+  ['🧱','ステージ メーカー','めいろを つくって あそぶ（おてほん 8こ・おまかせ ステージ）','FuGFjpCdyLy8Cyh4CNuKNM',1],
+  ['🎮','ゲーム工房 ブロック編','ブロックで ゲームの ルールを つくる（おてほん 9こ）','FdtH3sgMjzWYvAT37z9RSQ',1],
+  ['🕹️','ゲーム工房 コード編','Python・JavaScriptで ゲームを かく（レッスン 9こ）','Fwgc11rQGn4vXSguXGwqjK',1],
+  ['🔢','すうどく パズル','4×4〜9×9・めいじん・6しゅるいの マーク・きょうの すうどく','9JhPnBHawvKHdv7LsmhBTa',1],
+  ['🃏','しんけいすいじゃく','12モード（かんじ・とけい・こっき など）。パパと たいせんも','JfaPtBYtk55eczKsf8Ro1G',1],
+  ['🃏','ババぬき','パパ・うさぎ・くま・ねこと たいせん。ジジぬきも','2bw8oQMykHwjMESkWsyswC',1],
+  ['🔍','パパの まちがいさがし','パパの かおで ちがう ところを さがそう（3〜9こ・タイム）','L66UWwyGZSXiX7jeAowao1',1],
+  ['🎵','おぼえて まねっこ','ひかった じゅんばんを おぼえよう（おとだけ・メダル）','GcLxhF1dcazK499fmTkuPs',1],
+  ['🐭','なぞって めいろ','ペンで なぞって チーズまで（22レベル・きょうの めいろ）','Tp2yvShCnZePgnR8X9fnRW',1],
+  ['🧩','ジグソーパズル','4つの え・じぶんの しゃしんで 6〜192まい','9SLa4UKDHNSmbSBvM81xCa',1]]}
+];
+const GR={
+ '5Ltgp7zjHzKUYBv9799ZqY':['小1〜小3','あかせん＝小1 ／ あおせん＝小2（九九・3けた） ／ みどりせん＝小3（あまり・3けた×1けた・4けた）'],
+ 'W7VcAEjsudNLUKCe1HrMWs':['小1〜小4','たし・ひき 小1〜2 ／ 九九・わりざん・□ 小2〜3 ／ 3けた・2けた×1けた 小3 ／ 3つの けいさん 小4'],
+ 'DZ1wiXwG1uNMcUn8zzYNLp':['小2〜小6','九九 小2 ／ 2けた×2けた 小3 ／ インド式などの くふうは はってん'],
+ 'YLcaJmw3eK8gG3y1VfgiUB':['小3〜小6','2けた×1けた・2けた×2けた・わりざん 小3 ／ くふうした けいさん 小4 ／ あんざんの わざは はってん'],
+ 'AaXQ22ZYHhdZJLd4H6WoJX':['小1〜小3','10までの たしざん 小1 ／ 九九 小2 ／ 2けたの かけざん・わりざん 小3'],
+ 'UC95Bnt9H8vYvjhtXxpFM2':['小1〜小4','たし・ひき 小1〜4 ／ かけ・わり 小2〜4 ／ とけい 小1〜3 ／ たんい 小2〜3 ／ かんじ 小1〜3 ／ ローマじ 小3 ／ えいご'],
+ 'QfdJ1i94vbyC4duXkzB54E':['小1〜東大','数と式・関数・図形・データと確率の 4けいとう ／ 小学校 → 中学 → 高校（数I〜III・A〜C）→ 入試レベル'],
+ 'U9J9HCvsTAp83MddvmDR68':['小1〜東大','漢字・ことばと文法・読む書く・古文漢文の 4けいとう'],
+ 'HRm4FZJsarB8EsKr8t1YLH':['小1〜東大','物理・化学・生物・地学の 4けいとう（小1・2は せいかつか）'],
+ 'DpCs5r7KnwPQYRnjkEVKEe':['小1〜東大','単語・文法・表現・読解の 4けいとう（小1・2は おうち用の めやす）'],
+ 'FuGFjpCdyLy8Cyh4CNuKNM':['年長〜おとな','つくる→あそぶ→なおす（テストと デバッグの 考え方）'],
+ 'FdtH3sgMjzWYvAT37z9RSQ':['小3〜おとな','イベント（〜したら）＋うごき。Scratchと 同じ 考え方'],
+ 'Fwgc11rQGn4vXSguXGwqjK':['小5〜おとな','setup / update の ゲームループ・当たり判定・リスト'],
+ 'NReEgTBnzvQ9US7FnefRHw':['小4〜おとな','for・while・if・変数・関数・リスト／高校「情報I」の プログラミングと 同じ 内容'],
+ '6TAvi8hyiXV8N8PUGv8rvd':['小1〜おとな','じゅんじ・くりかえし・もしも・わざ（関数）／小学校の プログラミング教育（小3〜6で あつかう 考え方）'],
+ '4bGafMjfW6py8zSGejTVNu':['小1〜小6','がくねんべつ かんじ はいとうひょう（1ねん 80じ〜6ねん 191じ）'],
+ '9Hq5cLj9MhtBD3NR3TMBjr':['小3〜おとな','こぞくで みじか に ふれる 小3・4 ／ ちゅうがくの こてんでも まなぶ'],
+ 'LcJsoVAKRohUzkhMxpLV8U':['年長〜小1','ひらがな・カタカナ・かきかた 小1'],
+ 'E7ApYyHDxKdkxvJE3JD9Yo':['小1〜小3','ひらがな 小1 ／ ローマじ 小3'],
+ '1xwqXY5Jvsav521sihoTeE':['年長〜小4','えいごの ことば・かず 小3〜4（がいこくご かつどう）'],
+ '2Dpj7ZJ4WGRZ9W23o1ELsH':['小1〜小4','ほうがく（きた・みなみ・ひがし・にし） 小3 ／ ちずの よみかた 小3〜4（しゃかい）'],
+ 'GDC8gGjgcEGEy3Z5T9Tt1m':['小1〜小4','47とどうふけん 小4（しゃかい）'],
+ '7cYzSmkUCJTHnZE33P2fB9':['小1〜小5','かたちあそび 小1 ／ はこの かたち 小2 ／ 円・球 小3 ／ 直方体・見取図・展開図 小4 ／ 角柱・円柱 小5 ／ 投影図・正多面体は 中1'],
+ 'GcLxhF1dcazK499fmTkuPs':['年中〜おとな','おぼえる ちから（きおく）の あそび ／ さかさまは むずかしめ'],
+ 'Tp2yvShCnZePgnR8X9fnRW':['年中〜おとな','うんぴつ（せんを かく ちから）・かんがえる ちから ／ 15だんかい'],
+ 'TjXqE3dhRWukWLPbyRnVhs':['小1〜小6','せいかつか 小1・2 ／ りか 小3〜6（もんだいごとに がくねんを ひょうじ） ／ まめちしき'],
+ 'TNs7xxtratYgsCvDYAGF1e':['小1〜小6','ほしの あかるさ・せいざ・つきの かたち 小4 ／ つきと たいよう 小6 ／ わくせいは まめちしき'],
+ 'P1RfDg4iWHrjHzpXJakpnw':['小2〜（はってん）','かけざん 小2・3 ／ おみせの しごと 小3（しゃかい） ／ かぶ・かいしゃは ちゅうがくの こうみん'],
+ '9JhPnBHawvKHdv7LsmhBTa':['年長〜おとな','ろんりてきに かんがえる ちから ／ けいさん モードは たし・ひき 小1'],
+ '2bw8oQMykHwjMESkWsyswC':['年中〜おとな','おなじ すうじを みつける・じゅんばんを まもる あそび'],
+ 'WUSwPq4p67GKAxCuYFJNpB':['小1〜大学','重心 小1 ／ 間取り 小2 ／ 面積 小4 ／ 筋かい 小5 ／ 日影 中学 ／ 図面 高校 ／ 建ぺい率・容積率 大学（一級建築士の科目へ）'],
+ 'L66UWwyGZSXiX7jeAowao1':['年中〜おとな','よく みて くらべる ちから（観察力・しゅうちゅう力） ／ まいかい ちがう もんだい'],
+ 'ACVrqZ4Cu1REqGFLaRpMoK':['年中〜小1','きおく・ことば・かず・かたち・ときと しぜん・ちからだめし（10の しま、ぜんぶ こえで よみあげ）'],
+ 'JfaPtBYtk55eczKsf8Ro1G':['年長〜小3','えあわせ 年長 ／ たし・ひき 小1 ／ 九九 小2 ／ えいご 小3〜'],
+ 'AyEziGEUpAHPFgxjv77HWS':['小2〜おとな','たしざん・グラフの よみかた 小2〜4 ／ パレート最適・囚人のジレンマは 高校「公共」〜大学の 経済学（かんがえかただけ こども向けに）'],
+ 'QbgWrBjMvFdKsAHsUz2Eof':['小3〜おとな','くにの なまえと ちずの いち 小4 ／ せんごくぶしょう・てんかとういつ 小6（れきし） ／ かんじは ぜんぶ ふりがなつき'],
+ '9SLa4UKDHNSmbSBvM81xCa':['年中〜おとな','かたちを よく みて くらべる ちから・ずけいの かんかく ／ 6まい（年中）〜192まい（おとな）']};
+document.getElementById('shelves').innerHTML=SH.map(s=>`<section class="shelf" style="--c:${s.c}"><h2>${s.n}</h2><div class="games">${s.g.map(([e,n,d,id,nw])=>`<a class="g" href="${id}.html"><span class="em">${e}</span><b>${n}${nw?'<span class="new">NEW</span>':''}</b><small>${d}</small>${GR[id]?`<span class="gr" title="${GR[id][1]}">${GR[id][0]}<i>${GR[id][1]}</i></span>`:''}</a>`).join('')}</div></section>`).join('');
+
+/* ---------- セーブ と ロード ---------- */
+const LAST='papagame-lastSave';
+const st=document.getElementById('saveSt');
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function showLast(){let t=null;try{t=localStorage.getItem(LAST)}catch(e){}
+  if(!t){st.textContent='まだ セーブ していません';st.className='st warn';return}
+  const days=Math.floor((Date.now()-new Date(t).getTime())/864e5);st.textContent=`さいごの セーブ：${ymd(new Date(t))}`+(days>=7?`（${days}にち まえ。そろそろ セーブ しよう）`:'');st.className='st'+(days>=7?' warn':'')}
+function collect(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!==LAST)data[k]=localStorage.getItem(k)}return data}
+document.getElementById('saveB').onclick=async()=>{let data;try{data=collect()}catch(e){st.textContent='この ブラウザでは きろくを よめませんでした';return}
+  const n=Object.keys(data).length;const body=JSON.stringify({app:'papagame',v:1,date:new Date().toISOString(),data},null,1);
+  const name=`papagame-save-${ymd(new Date()).replace(/-/g,'')}.json`;const file=new File([body],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'パパゲーム セーブ'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    try{localStorage.setItem(LAST,new Date().toISOString())}catch(e){}showLast();st.textContent+=`　（${n}こ の きろくを セーブ）`}
+  catch(e){st.textContent=(e&&e.name==='AbortError')?'セーブを やめました':'セーブ できませんでした';st.className='st warn'}};
+let pending=null;const dlg=document.getElementById('dlg');
+document.getElementById('loadF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='papagame'||!j.data||typeof j.data!=='object')throw 0;pending=j;
+    document.getElementById('dlgT').textContent='この セーブ ファイルを ロードしますか？';
+    document.getElementById('dlgP').textContent=`${ymd(new Date(j.date))} に セーブした ${Object.keys(j.data).length}こ の きろくです。いまの きろくは、この ファイルの ないように おきかわります。`;dlg.classList.add('on')}
+  catch(err){st.textContent='パパゲームの セーブ ファイルでは ないようです';st.className='st warn'}};
+document.getElementById('dlgNo').onclick=()=>{pending=null;dlg.classList.remove('on')};
+document.getElementById('dlgOk').onclick=()=>{dlg.classList.remove('on');if(!pending)return;let n=0;
+  try{for(const [k,v] of Object.entries(pending.data)){if(typeof v==='string'){localStorage.setItem(k,v);n++}}st.textContent=`ロード できました（${n}こ）。ゲームを ひらくと つづきから あそべます`;st.className='st'}
+  catch(err){st.textContent='ロード できませんでした（ようりょうが いっぱい かも）';st.className='st warn'}pending=null};
+showLast();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{const q=qrcode(0,'M');q.addData(SELF);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+catch(e){document.getElementById('qr').textContent=SELF}
+}
+</script>
+</body>
+</html>
