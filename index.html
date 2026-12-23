@@ -74,6 +74,7 @@ header p{font-size:20px;color:var(--soft);margin:6px 0 20px}
 .dlg .row{display:flex;gap:10px;justify-content:flex-end}
 .dlg button{min-height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-weight:800}
 </style>
+<section id="pvRec" aria-label="パパの こえ"></section>
 <section class="save" aria-labelledby="saveH">
   <h2 id="saveH">セーブ と ロード</h2>
   <p>ぜんぶの ゲームの きろくや さくひんを 1つの ファイルに まとめて「ファイル」アプリに しまえます。iPadを かえた ときや、きろくが きえた ときは「ロード」で もとに もどせます。</p>
@@ -220,5 +221,6 @@ try{const q=qrcode(0,'M');q.addData(SELF);q.make();document.getElementById('qr')
 catch(e){document.getElementById('qr').textContent=SELF}
 }
 </script>
+<script src="pv.js"></script>
 </body>
 </html>
