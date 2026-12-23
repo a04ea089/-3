@@ -152,6 +152,56 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 menu();
 }
 </script>
-<style>.pg-home{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
+<script>
+/* パパゲーム セーブ と ロード（どの ゲームでも おなじ） */
+(()=>{if(window.__pgsv)return;window.__pgsv=1;
+const b64e=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const start=()=>{
+const host=document.createElement('div');host.style.cssText='position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000';
+const sh=host.attachShadow({mode:'open'});
+sh.innerHTML=`<style>
+:host{all:initial}*{box-sizing:border-box;font-family:"Zen Maru Gothic","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+.fab{width:44px;height:44px;border-radius:50%;border:0;background:#1d2b3a;color:#fff;opacity:.55;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0004;touch-action:manipulation}
+.fab:hover,.fab:focus-visible{opacity:1}.fab svg{width:22px;height:22px}
+.bg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px}.bg.on{display:grid}
+.box{background:#fff;color:#1d2b3a;border-radius:20px;padding:18px;width:min(100%,460px);max-height:90vh;overflow:auto;display:grid;gap:10px;font-size:16px;line-height:1.55}
+h2{margin:0;font-size:22px}p{margin:0}.soft{color:#5d6b7c;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.b{min-height:48px;border-radius:14px;border:0;padding:0 16px;font-size:16px;font-weight:700;background:#eef2f7;color:#1d2b3a;cursor:pointer}
+button.main{background:#f07a2a;color:#fff}
+textarea{width:100%;min-height:96px;border-radius:12px;border:2px solid #d5dde8;padding:8px;font:13px/1.4 ui-monospace,monospace;color:#1d2b3a;background:#f8fafc;word-break:break-all}
+.msg{font-weight:700;min-height:1.4em}.ng{color:#d2453b}.ok{color:#2f9e5a}
+[hidden]{display:none!important}
+</style>
+<button class="fab" aria-label="セーブ と ロード" title="セーブ と ロード"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4"/><rect x="7" y="13" width="10" height="6" rx="1"/></svg></button>
+<div class="bg"><div class="box" role="dialog" aria-modal="true" aria-label="セーブ と ロード">
+<h2>セーブ と ロード</h2>
+<p class="soft">この ゲームの きろくを「セーブの もじ」に できます。メモアプリなどに はりつけて とっておくと、きろくが きえても「ロード」で もとに もどせます。</p>
+<div class="row"><button class="b main" id="s">セーブ</button><button class="b" id="l">ロード</button><button class="b" id="x">とじる</button></div>
+<div id="out" hidden><p>この もじを コピーして、メモアプリなどに はりつけてね。</p><textarea id="code" readonly></textarea><div class="row"><button class="b main" id="cp">コピー</button></div></div>
+<div id="inp" hidden><p>セーブした もじを ここに はりつけてね。</p><textarea id="paste" placeholder="PAPA1: で はじまる もじ"></textarea><div class="row"><button class="b main" id="go">ロードする</button></div></div>
+<p class="msg" id="msg" aria-live="polite"></p>
+</div></div>`;
+document.body.appendChild(host);
+const $=s=>sh.querySelector(s),bg=$('.bg'),msg=(t,c)=>{$('#msg').textContent=t;$('#msg').className='msg '+(c||'')};
+const dump=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}return d};
+$('.fab').onclick=()=>{bg.classList.add('on');$('#out').hidden=$('#inp').hidden=true;msg('')};
+$('#x').onclick=()=>bg.classList.remove('on');
+bg.onclick=e=>{if(e.target===bg)bg.classList.remove('on')};
+$('#s').onclick=()=>{$('#inp').hidden=true;let d;try{d=dump()}catch(e){msg('この ばしょでは きろくを よめませんでした','ng');return}
+  const n=Object.keys(d).length;if(!n){msg('まだ セーブする きろくが ないよ。あそんでから セーブしてね','ng');return}
+  $('#code').value='PAPA1:'+b64e(JSON.stringify({app:'papagame',game:document.title,date:new Date().toISOString(),data:d}));$('#out').hidden=false;$('#code').select();msg(`${n}こ の きろくを もじに したよ`,'ok')};
+$('#cp').onclick=async()=>{const t=$('#code');try{await navigator.clipboard.writeText(t.value);msg('コピーしたよ。メモアプリに はりつけてね','ok')}catch(e){t.focus();t.select();msg('もじを ながおしして「コピー」してね','ng')}};
+$('#l').onclick=()=>{$('#out').hidden=true;$('#inp').hidden=false;$('#paste').value='';$('#paste').focus();msg('')};
+$('#go').onclick=()=>{let j;try{const t=$('#paste').value.trim().replace(/\s+/g,'');j=JSON.parse(t.startsWith('PAPA1:')?b64d(t.slice(6)):t);if(j.app!=='papagame'||!j.data)throw 0}catch(e){msg('セーブの もじが ただしく ないみたい','ng');return}
+  if(j.game&&j.game!==document.title){msg(`これは「${j.game}」の セーブだよ。その ゲームで ロードしてね`,'ng');return}
+  try{let n=0;for(const [k,v] of Object.entries(j.data))if(typeof v==='string'){localStorage.setItem(k,v);n++}msg(`ロード できたよ（${n}こ）。よみこみなおすね…`,'ok');setTimeout(()=>location.reload(),900)}
+  catch(e){msg('ロード できませんでした','ng')}};
+};
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<style>.pg-home{display:none;position:fixed;left:60px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483000;width:44px;height:44px;border-radius:50%;background:#1d2b3acc;color:#fff;place-items:center;box-shadow:0 2px 8px #0004;text-decoration:none}@media (display-mode:standalone){.pg-home{display:grid}}.pg-home svg{width:24px;height:24px}</style><a class="pg-home" href="index.html" aria-label="パパゲームに もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></a>
 </body>
 </html>
