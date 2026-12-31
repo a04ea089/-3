@@ -21,15 +21,31 @@ function tx(mode,fn){return db().then(function(d){return new Promise(function(re
 function getAll(){return db().then(function(d){return new Promise(function(res){var o={},t=d.transaction('clips','readonly'),c=t.objectStore('clips').openCursor();c.onsuccess=function(){var k=c.result;if(k){o[k.key]=k.value;k.continue()}};t.oncomplete=function(){res(o)};t.onerror=function(){res({})}})}).catch(function(){return{}})}
 function put(k,v){return tx('readwrite',function(s){return s.put(v,k)})}
 function del(k){return tx('readwrite',function(s){return s.delete(k)})}
-/* ---- さいせい（Web Audio。さいしょの タッチで ならせる ように なる） ---- */
-var ctx=null,bufs={},cur=null,clips={};
-function ac(){if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C()}if(ctx.state==='suspended')ctx.resume();return ctx}
-function unlock(){var c=ac();if(!c)return;try{var b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}}
-function decode(k){if(bufs[k])return Promise.resolve(bufs[k]);var v=clips[k],c=ac();if(!v||!c)return Promise.resolve(null);
- return v.blob.arrayBuffer().then(function(a){return new Promise(function(res){try{var p=c.decodeAudioData(a,res,function(){res(null)});if(p&&p.then)p.then(res,function(){res(null)})}catch(e){res(null)}})}).then(function(b){if(b)bufs[k]=b;return b})}
-function playKey(k){return decode(k).then(function(b){if(!b)return false;var c=ac();if(!c)return false;try{if(cur)cur.stop()}catch(e){}var s=c.createBufferSource(),g=c.createGain();g.gain.value=1.6;s.buffer=b;s.connect(g);g.connect(c.destination);s.start(0);cur=s;return true})}
+/* ---- さいせい ----
+   ほんたいは 1つの <audio>（iPadの しょうおんでも なる）。だめな ときだけ Web Audio。
+   iPadは さいしょの タッチで いちど ならした <audio> だけを、あとから じどうで ならせる。 */
+var ctx=null,cur=null,clips={},urls={},el=null,ready=false,why='';
+function wav(f,rate){var n=f.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),i;function w(o,t){for(var k=0;k<t.length;k++)d.setUint8(o+k,t.charCodeAt(k))}
+ w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+ for(i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]))*32767,true);return b}
+var SILENT=URL.createObjectURL(new Blob([wav(new Float32Array(2205),22050)],{type:'audio/wav'}));
+function audio(){if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');el.preload='auto'}return el}
+function blobOf(v){return v.buf?new Blob([v.buf],{type:v.type||'audio/wav'}):v.blob}
+function setClip(k,v){if(urls[k])URL.revokeObjectURL(urls[k]);delete urls[k];if(!v){delete clips[k];return}clips[k]=v;try{urls[k]=URL.createObjectURL(blobOf(v))}catch(e){}}
+function ac(){if(!ctx||ctx.state==='closed'){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C()}if(ctx.state!=='running'){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}return ctx}
+function unlock(){if(ready||!Object.keys(clips).length)return;var a=audio();a.src=SILENT;var p=a.play();if(p&&p.then)p.then(function(){ready=true},function(){});else ready=true}
+function decode(blob){return blob.arrayBuffer().then(function(a){var O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(1,1,44100);return new Promise(function(res,rej){var p=c.decodeAudioData(a,res,rej);if(p&&p.then)p.then(res,rej)})})}
+function viaCtx(k){var c=ac();if(!c)return Promise.resolve(false);return decode(blobOf(clips[k])).then(function(b){if(c.state!=='running')return false;try{if(cur)cur.stop()}catch(e){}cur=c.createBufferSource();cur.buffer=b;cur.connect(c.destination);cur.start(0);return true}).catch(function(e){why+=' / '+(e&&e.name||e);return false})}
+/* タッチの なかで すぐ play() を よぶ（まつ しょりを まえに いれない） */
+function playKey(k){if(!clips[k])return Promise.resolve(false);why='';if(!urls[k])return viaCtx(k);var a=audio(),p;a.src=urls[k];a.volume=1;try{p=a.play()}catch(e){why=e.name;return viaCtx(k)}
+ if(!p||!p.then){ready=true;return Promise.resolve(true)}
+ return p.then(function(){ready=true;return true},function(e){if(e&&e.name==='AbortError')return true;why=e&&e.name||'';return viaCtx(k)})}
 function playKind(kind){var ks=Object.keys(clips).filter(function(k){return k.indexOf(kind)===0});if(!ks.length)return;playKey(ks[Math.floor(Math.random()*ks.length)])}
-['pointerdown','touchend','keydown','mousedown'].forEach(function(e){document.addEventListener(e,unlock,{capture:true,passive:true})});
+['touchend','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{capture:true,passive:true})});
+/* ろくおんを WAVに そろえ、ちいさい こえは おおきくする。peak=0に ちかければ マイクに はいって いない */
+function tidy(blob){return decode(blob).then(function(b){var x=b.getChannelData(0),m=0,i;for(i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));var g=m>.003?Math.min(12,.95/m):1,f=new Float32Array(x.length);for(i=0;i<x.length;i++)f[i]=x[i]*g;return{v:{buf:wav(f,b.sampleRate),type:'audio/wav',t:Date.now()},peak:m}},
+ function(){return blob.arrayBuffer().then(function(a){return{v:{buf:a,type:blob.type||'audio/mp4',t:Date.now()},peak:1}})})}
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
 
 /* ---- ゲームの がめんに でた ことばで こえを だす ---- */
 var RX={clear:/クリア|はなまる|かんせい|ゴール|ぜんぶ つながった|ステージ.?クリア/,ng:/ちがうよ|ざんねん|おしい|はずれ|まちがい/,ok:/せいかい|すごい|やったね|あたり|できた|さすが/};
@@ -55,18 +71,21 @@ function recUI(box){
  function stopRec(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop()}
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k;
   if(k=b.getAttribute('data-r')){if(rec){var same=rec.k===k;stopRec();if(same)return}
+   try{audio().pause()}catch(_){}session('play-and-record');
    navigator.mediaDevices.getUserMedia({audio:true}).then(function(sm){var types=['audio/mp4','audio/webm;codecs=opus','audio/webm'],ty='';for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){ty=types[i];break}
     var mr=ty?new MediaRecorder(sm,{mimeType:ty}):new MediaRecorder(sm),ch=[];rec={k:k,mr:mr};mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)ch.push(ev.data)};
-    mr.onstop=function(){sm.getTracks().forEach(function(t){t.stop()});clearTimeout(rec&&rec.tm);rec=null;if(!ch.length){stE.textContent='ろくおん できなかったよ';draw();return}var blob=new Blob(ch,{type:mr.mimeType||ty||'audio/mp4'});var v={blob:blob,t:Date.now()};put(k,v).then(function(){clips[k]=v;delete bufs[k];stE.textContent='ろくおん できたよ！ ▶ で きいてみてね';draw()}).catch(function(){stE.textContent='ほぞん できなかったよ';draw()})};
-    mr.start();rec.tm=setTimeout(stopRec,MAXSEC*1000);stE.textContent='ろくおん ちゅう…（'+MAXSEC+'びょうで とまります）';draw()}).catch(function(){stE.textContent='マイクが つかえないよ。せっていで マイクを「きょか」してね';rec=null;draw()});return}
-  if(k=b.getAttribute('data-p')){unlock();playKey(k).then(function(ok){if(!ok)stE.textContent='さいせい できなかったよ'});return}
-  if(k=b.getAttribute('data-d')){del(k).then(function(){delete clips[k];delete bufs[k];stE.textContent='けしたよ';draw()});return}});
+    mr.onstop=function(){sm.getTracks().forEach(function(t){t.stop()});session('auto');clearTimeout(rec&&rec.tm);rec=null;if(!ch.length){stE.textContent='ろくおん できなかったよ';draw();return}
+     stE.textContent='ほぞん ちゅう…';tidy(new Blob(ch,{type:mr.mimeType||ty||'audio/mp4'})).then(function(o){if(o.peak<.003){stE.textContent='こえが はいって いないよ。マイクの せっていを みて、もういちど ろくおん してね';draw();return}
+      return put(k,o.v).then(function(){setClip(k,o.v);stE.textContent='ろくおん できたよ！ ▶ で きいてみてね';draw()})}).catch(function(e){stE.textContent='ほぞん できなかったよ（'+(e&&e.name||e)+'）';draw()})};
+    mr.start();rec.tm=setTimeout(stopRec,MAXSEC*1000);stE.textContent='ろくおん ちゅう…（'+MAXSEC+'びょうで とまります）';draw()}).catch(function(){session('auto');stE.textContent='マイクが つかえないよ。せっていで マイクを「きょか」してね';rec=null;draw()});return}
+  if(k=b.getAttribute('data-p')){if(rec){stE.textContent='さきに ろくおんを とめてね';return}playKey(k).then(function(ok){stE.textContent=ok?'さいせい ちゅう。きこえない ときは iPadの おんりょうを あげてね':'さいせい できなかったよ（'+why+'）。もういちど ろくおん してみてね'});return}
+  if(k=b.getAttribute('data-d')){del(k).then(function(){setClip(k,null);stE.textContent='けしたよ';draw()});return}});
  draw()}
 
 function hello(){if(!clips.hello||!isOn())return;var d=new Date().toDateString(),k='papavoice-hello';try{if(localStorage.getItem(k)===d)return}catch(e){}
- var go=function(){document.removeEventListener('pointerdown',go,true);try{localStorage.setItem(k,d)}catch(e){}unlock();playKey('hello')};document.addEventListener('pointerdown',go,true)}
+ var go=function(){document.removeEventListener('click',go,true);try{localStorage.setItem(k,d)}catch(e){}playKey('hello')};document.addEventListener('click',go,true)}
 
-function start(){getAll().then(function(o){clips=o;var box=document.getElementById('pvRec');if(box){recUI(box);hello()}else if(Object.keys(o).length)watch()})}
+function start(){getAll().then(function(o){Object.keys(o).forEach(function(k){setClip(k,o[k])});var box=document.getElementById('pvRec');if(box){recUI(box);hello()}else if(Object.keys(o).length)watch()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.PapaVoice={play:playKind,kindOf:kindOf};
 })();
