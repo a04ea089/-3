@@ -266,23 +266,29 @@ const TH=[
  ["🔥", "どんどやき", "おしょうがつの かざりを あつめて もやす ぎょうじ。1がつ15にちごろ。その ひで もちを やく ところも ある。", 7],
  ["🎏", "とおかえびす", "1がつ10かごろの えびすさまの おまつり。きょうとや おおさかなどで、ささの えだを もらう。", 7]];
 const KG=[...TH.map(t=>t[1]).filter(n=>n.length>2),'ゆき','つらら','おもち','かがみもち','かどまつ','ししまい','すごろく','ふくわらい','こままわし','おおみそか','スケート','さむい','つめたい','ふゆ'];
-/* かんがえかた：[え, なまえ, 「けしゴム」での れい, しつもん, できごとの おだいでも つかえる] */
+/* かんがえかた：[え, なまえ, 「けしゴム」での れい, しつもん, つかう おだい（0=もの 1=どちらも 2=できごと -1=ださない）, やさしい, かさなる しつもん]
+   じゅんばんは かえない（ほぞんした はいくが ばんごうで おぼえて いる）。あたらしい ものは うしろに たす */
 const LE=[
- ['🎭','{o}に なりきる','ちいさく なっちゃったよ',['{o}に なりきって ひとこと いうなら？','{o}は いま、なにを して ほしい？'],0],
- ['🐜','アリに なって みあげる','しろい ビルみたい',['アリくらい ちいさく なったら、{o}は なにに みえる？','すぐ そばで みると、なにが ある？'],0],
- ['🥁','おとを つくる','きゅむ きゅむ',['{o}は どんな おと？ じぶんで つくって みよう','その おとは いつ なる？'],1],
- ['🔄','にている ものを さがす','おとうふ みたい',['{o}は なにに にている？（たべもの・どうぶつ・ひと…）','どこが にている？'],1],
- ['🌙','よるの ひみつ','ふでばこで おどってる',['みんなが ねた あと、{o}は なにを している？','だれと いっしょ？'],0],
- ['👽','うちゅうじんに きいて みる','これは おかし？',['{o}を しらない うちゅうじんが みたら、なんて いう？','うちゅうじんは つぎに なにを する？'],1],
- ['🔎','じぶんだけの はっけん','かどから まるく なる',['{o}の ことで、じぶんが みつけた ことは？','その とき、どこに いた？'],1],
- ['💬','はなしかける','いたく ないの？',['{o}に ひとつ きくなら、なにを きく？','{o}は なんて こたえる？'],0],
- ['↩️','はんたいに する','けすと じが ふえる',['{o}が いつもと はんたいだったら、どうなる？','それを みた ひとは どんな かお？'],1]];
+ ['🎭','{o}が しゃべったら','ちいさく なっちゃったよ',['{o}が しゃべったら、なんて いう？','{o}は うれしそう？ さむそう？'],0,0,/^$/],
+ ['🐜','ありさんが みたら','わあ、しろい おやまだ',['ちいさな ありさんが {o}を みたら、なんて いう？','ありさんは つぎに なにを する？'],0,0,/^$/],
+ ['👂','どんな おと？','きゅっ きゅっ',['{o}は どんな おと？','いつ その おとが する？'],1,1,/おと/],
+ ['🔄','なにに にてる？','おとうふ みたい',['{o}は なにに にてる？','どこが にてる？'],0,0,/^$/],
+ ['🌙','よるは なにしてる？','ふでばこで ねてる',['よる、{o}は なにを してる？','だれと いっしょ？'],0,0,/だれ/],
+ ['👽','うちゅうじんに きいて みる','これは おかし？',['{o}を しらない うちゅうじんが みたら、なんて いう？','うちゅうじんは つぎに なにを する？'],-1,0,/^$/],
+ ['😲','びっくりした こと','つくえから ころがった',['{o}で びっくりした ことは？','その とき、どんな こえが でた？'],1,0,/びっくり/],
+ ['💬','{o}に はなす','いつも ありがとう',['{o}に なんて いいたい？','{o}は なんて こたえる？'],0,0,/^$/],
+ ['↩️','はんたいに する','けすと じが ふえる',['{o}が いつもと はんたいだったら、どうなる？','それを みた ひとは どんな かお？'],-1,0,/^$/],
+ ['👀','どんな いろ・かたち？','しろくて しかくい',['{o}は どんな いろ？ どんな かたち？','どこに ある？'],0,1,/いろ/],
+ ['✋','さわって みたら','ぷにぷに してる',['{o}に さわったら、どんな かんじ？','つめたい？ あったかい？'],0,1,/てや/],
+ ['👨‍👩‍👧','だれと？','パパと さがした',['だれと いっしょ？','なにを した？'],1,1,/だれ|した？$/],
+ ['📷','なにが みえた？','ゆかに ころころ',['{o}の とき、なにが みえた？','どんな いろだった？'],2,1,/いろ/]];
 /* もの では なく できごと・ようすの おだい（なりきる・はなしかける などは ださない） */
 const EV=new Set('ゆきげしき こはるびより ふゆばれ とうじ だいかん ふゆやすみ くしゃみ ひなたぼっこ ゆざめ かじかむて しもやけ ゆきかき ゆきおろし ゆきがっせん そりすべり スキー スケート スノーボード なわとび おしくらまんじゅう マラソン ラグビー クリスマス おおそうじ すすはらい もちつき おおみそか おしょうがつ がんじつ はつもうで はつゆめ はつわらい なきぞめ かがみびらき たこあげ こままわし はねつき すごろく ふくわらい かきぞめ どんどやき とおかえびす'.split(' '));
 const thing=o=>TH.some(t=>t[1]===o)&&!EV.has(o);
-const lp=()=>thing(D().o)?LE:LE.filter(l=>l[4]);
-const nl=(o=[])=>{const p=lp();return [...shuf(p.filter(l=>!o.includes(l))),...shuf(p.filter(l=>o.includes(l)))].slice(0,3)};
-const SQ=['まわりに なにが みえた？','どんな おとが した？','さわったら どんな かんじ？','どんな においや あじ？','そのとき、かおや てや あしは どうなった？','だれが なにを して いた？','いちばん びっくりした ことは？'];
+const lp=()=>{const n=thing(D().o)?0:2;return LE.filter(l=>l[4]===1||l[4]===n)};
+/* 3つの うち 2つは かならず やさしい しつもん */
+const nl=(o=[])=>{const f=(e,n)=>{const p=lp().filter(l=>l[5]===e);return [...shuf(p.filter(l=>!o.includes(l))),...shuf(p.filter(l=>o.includes(l)))].slice(0,n)};return [...f(1,2),...f(0,1)]};
+const SQ=['どんな いろが みえた？','どんな おとが した？','てや ほっぺは どう なった？','どんな におい？','だれが いた？','びっくりした ことは？','どこに いた？'];
 const DULL=['たのしい','たのしか','うれしい','うれしか','きれい','すごい','おもしろい','おいしい','おいしか'];
 const KEY='haiku-v1';let S={w:[],d:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
@@ -349,7 +355,7 @@ const draw=()=>{const P=$('#panel');P.classList.remove('big');
   if(view!==null)return drawView();
   const d=D();
   if(step===0)P.innerHTML=`<h2>どれで つくる？</h2><p class="soft">おだいは ${TH.length}こ。おすと、ことばの いみが でるよ。</p><div class="kinds">${['🎲 ぜんぶ',...CAT].map((c,i)=>`<button data-g="${i-1}" aria-pressed="${kind===i-1}">${c}</button>`).join('')}</div><div class="cards od">${deal.map(([e,n])=>`<button class="cd" data-t="${n}" aria-pressed="${d.o===n}"><em>${e}</em>${n}</button>`).join('')}</div><div class="row">${all||pool().length<=PER?'':'<button class="btn" data-a="deal">ほかの おだい</button>'}${pool().length>PER?`<button class="btn" data-a="all">${all?'9こずつ みる':`${pool().length}こ ぜんぶ ならべる`}</button>`:''}</div>${exp(true)}<label for="own"><b>じぶんで きめても いいよ（ふゆやすみに あった こと・もの）</b>${fld('own',TH.some(t=>t[1]===d.o)?'':d.o)}</label>${pad()}<div class="row"><button class="btn main" id="n0" data-a="n0" ${d.o?'':'disabled'}>これに する</button></div>`;
-  if(step===1){if(!lens.length)lens=nl();P.innerHTML=`<h2>どの しつもんに こたえる？</h2><p class="soft">「${esc(d.o)}」の しつもんだよ。おもしろそうな ものを 1つ おしてね。</p><div class="qs">${lens.map(l=>{const i=LE.indexOf(l);return `<button data-l="${i}"><em>${l[0]}</em><span><small>${esc(fill(l[1]))}</small><b>${esc(fill(l[3][0]))}</b><small class="ex">れい：「けしゴム」なら →「${l[2]}」</small></span></button>`}).join('')}</div><div class="row"><button class="btn" data-a="lens">ほかの しつもん</button></div>${exp()}`}
+  if(step===1){if(!lens.length)lens=nl();P.innerHTML=`<h2>どの しつもんに こたえる？</h2><p class="soft">「${esc(d.o)}」の しつもんだよ。こたえられそうな ものを 1つ おしてね。</p><div class="qs">${lens.map(l=>{const i=LE.indexOf(l);return `<button data-l="${i}"><em>${l[0]}</em><span><small>${esc(fill(l[1]))}</small><b>${esc(fill(l[3][0]))}</b><small class="ex">れい：「けしゴム」なら →「${l[2]}」</small></span></button>`}).join('')}</div><div class="row"><button class="btn" data-a="lens">ほかの しつもん</button></div>${exp()}`}
   if(step===2)P.innerHTML=`<h2>${LE[d.m][0]} ことばを あつめよう</h2><p class="soft">みじかくて いいよ。へんな こたえも だいかんげい。わからない ところは とばそう。</p>${exp()}${d.q.map((q,i)=>`<label for="a${i}"><b>${esc(fill(q))}</b>${i?'':`<small class="soft">れい：「けしゴム」なら →「${LE[d.m][2]}」</small>`}${fld('a'+i,d.a[i])}</label>`).join('')}${pad()}<div class="row"><button class="btn" data-a="q">しつもんを かえる</button><button class="btn main" data-a="n2" ${d.a.some(x=>x&&x.trim())?'':'disabled'}>くみたてる</button></div>`;
   if(step===3){const w=[d.o,...new Set(d.a.flatMap(x=>(x||'').split(/[\s、。]+/)).filter(Boolean))];
     P.innerHTML=`<h2>5・7・5に くみたてよう</h2><div class="chips">${w.map(x=>`<button data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="chips">${[...'がのはをにでともやよ'].map(x=>`<button class="j" data-w="${x}">${x}</button>`).join('')}</div>${NEED.map((n,i)=>`<div class="ln"><label for="l${i}"><b>${['うえ','まんなか','した'][i]}</b>${fld('l'+i,d.l[i])}</label><div class="box" id="b${i}">${boxes(i)}</div></div>`).join('')}<p class="tip" id="tip" aria-live="polite">${esc(tip())}</p>${pad()}<div class="row"><button class="btn" data-a="say">よんでみる</button><button class="btn main" data-a="n3" ${d.l.every(x=>clean(x))?'':'disabled'}>できた！</button></div>`}
@@ -363,7 +369,7 @@ const pens=()=>{const c=$('#cv');let s=null,el=null;const pt=e=>{const r=c.getBo
 let ask=false;
 const drawView=(big)=>{const w=S.w[view],P=$('#panel');P.classList.toggle('big',!!big);
   P.innerHTML=`<h2>${big?'しゅくだいの かみに うつそう':`${view+1}まいめの はいく`}</h2><div class="art">${pic(w.p)}${vert(w.l)}</div>${big?`<div class="row"><button class="btn main" data-a="ok">かけた！</button><button class="btn" data-a="sm">もどる</button></div>`:`<ul class="find">${finds(w).map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="btn main" data-a="big">おおきく みて うつす</button><button class="btn" data-a="vsay">よみあげる</button><button class="btn" data-a="edit">なおす</button><button class="btn" data-a="del">${ask?'ほんとうに けす':'けす'}</button><button class="btn" data-a="home">ぜんぶを みる</button></div>`}`};
-const pq=()=>{const d=D();d.q=[...LE[d.m][3],...shuf(SQ).slice(0,2)];d.a=[]};
+const pq=()=>{const d=D();d.q=[...LE[d.m][3],...shuf(SQ.filter(q=>!LE[d.m][6].test(q))).slice(0,2)];d.a=[]};
 const A={deal(){all=false;deal=next();draw()},all(){all=!all;deal=next();draw()},exp(){const t=info();say(t[1]+'。'+t[2])},lens(){lens=nl(lens);draw()},
  n0(){D().o=D().o.trim();if(D().o){if(D().m!=null&&!lp().includes(LE[D().m]))D().m=null;lens=nl();go(1)}},n1(){if(D().qm!==D().m||D().qo!==D().o){pq();D().qm=D().m;D().qo=D().o}go(2)},
  q(){const d=D(),f=SQ.filter(q=>!d.q.includes(q)),e=d.q.map((q,i)=>i>1&&!(d.a[i]||'').trim()?i:-1).filter(i=>i>=0);if(!e.length&&d.q.length<6){d.q.push(shuf(f)[0])}else shuf(f).slice(0,e.length).forEach((q,j)=>d.q[e[j]]=q);save();draw()},
